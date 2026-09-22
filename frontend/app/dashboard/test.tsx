@@ -1,6 +1,3 @@
-// function test(a:string)
-// {
-//     console.log(a)
-// }
-let add = (a, b) => a / b;
-console.log(add(10,0))
+let array = [0,1,2,3,4,5,6,7,8,9,10]
+
+console.log(array.map(array => array * 2))
