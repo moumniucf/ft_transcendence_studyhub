@@ -8,11 +8,12 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
-    // private readonly prisma: PrismaService
   ) {}
 
-//   @Get("current")
-//   getCurrent(@currentUser() payload: PayloadType) {
-//     return this.prisma.user.findUnique({ where: { id: payload.id } });
-//   }
+  @Get("current")
+  getCurrent(@currentUser() payload: PayloadType) {
+    return this.usersService.findById(payload.id);
+  }
+
+  
 }
