@@ -8,16 +8,27 @@ datasource db {
 }
 
 enum Role {
-    USER
-    ADMIN
+  USER
+  ADMIN
 }
 
 model User {
-  id        String   @id @default(uuid())
-  username  String   @unique
-  email     String   @unique
-  password  String
-  role      Role     @default(USER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String          @id @default(uuid())
+  username         String          @unique
+  email            String          @unique
+  password         String
+  role             Role            @default(USER)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sentRequests     FriendRequest[] @relation("Sender")
+  receivedRequests FriendRequest[] @relation("Receiver")
+}
+
+model FriendRequest {
+  id         String @id @default(uuid())
+  receiverId String
+  senderId   String
+  sender     User   @relation("Sender", fields: [senderId], references: [id])
+  receiver   User   @relation("Receiver", fields: [receiverId], references: [id])
+  //status     String   @default("pending")
 }
