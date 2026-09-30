@@ -18,9 +18,16 @@ export class FindPeopleService {
 		let result = (await this.prisma.user.findMany({ where: { id: receiverId } })).length;
 		if (!result)
 			throw new NotFoundException("User not found");
-		result = (await this.prisma.friendRequest.findMany({ where: { receiverId } })).length;
+		result = (await this.prisma.friendRequest.findMany({
+			where: {
+				OR: [
+					{ senderId, receiverId },
+					{ senderId: receiverId, receiverId: senderId },
+				],
+			},
+		})).length;
 		if (result)
 			throw new BadRequestException("You can't send same request")
-		return await this.prisma.friendRequest.create({ data: { senderId, receiverId } });
+		return await this.prisma.friendRequest.create({ data: { senderId, receiverId }, select: { receiver: { select: { username: true } } } });
 	}
 }
