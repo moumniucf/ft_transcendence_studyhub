@@ -15,12 +15,12 @@ export class FriendReqController {
 	}
 
 	@Post('accept/:id')
-	acceptFriend(@Param('id') senderId: string, @currentUser() current: PayloadType) {
-		return this.friendReq.acceptFriend(senderId, current.id);
+	acceptFriend(@Param('id') id: string, @currentUser() current: PayloadType) {
+		return this.friendReq.acceptFriend(id, current.id);
 	}
 
 	@Delete('reject/:id')
-	rejectFriend(@Param('id') senderId: string, @currentUser() current: PayloadType) {
-		return this.friendReq.rejectFriend(senderId, current.id);
+	rejectFriend(@Param('id') id: string, @currentUser() current: PayloadType) {
+		return this.friendReq.rejectFriend(id, current.id);
 	}
 }
