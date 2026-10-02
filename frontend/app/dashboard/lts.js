@@ -1,3 +1,6 @@
 "use strict";
-let t = [10, "youssef"];
-console.log(t);
+function test() {
+    console.log("testtttt");
+}
+let x = test();
+console.log(x);
