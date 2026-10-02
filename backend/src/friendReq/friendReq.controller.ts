@@ -1,11 +1,9 @@
-import { Controller, Delete, Get, Param, ParseIntPipe, Post } from "@nestjs/common";
+import { Controller, Delete, Get, Param, Post } from "@nestjs/common";
 import { FriendReqService } from "./friendReq.service.js";
-import { Public } from "../auth/decorator/public.decorator.js";
 import { currentUser } from "../auth/decorator/current-user.decorator.js";
 import type { PayloadType } from "../utils/types.js";
 
 @Controller()
-//@Public()
 export class FriendReqController {
 	constructor(private friendReq: FriendReqService) { }
 

@@ -6,8 +6,6 @@ export class FriendReqService {
 	constructor(private prisma: PrismaService) { }
 
 	async getFriendRequest(id: string) {
-		let u = await this.prisma.user.findMany({ where: { id }, select: { username: true } });
-		// console.log("current user: " + u[0].username);
 		const requests = await this.prisma.friendRequest.findMany({
 			where: {
 				OR: [
@@ -31,19 +29,16 @@ export class FriendReqService {
 		if (!r.length)
 			throw new NotFoundException("Friend request not found");
 		if (r[0].receiverId !== currentID)
-			throw new ForbiddenException("You can't reject this request")
+			throw new ForbiddenException("You can't accept this request")
 		return await this.prisma.$transaction([
-			//* Create new row in Friend Model --( I wall add this Model )--
-			this.prisma.friendRequest.findMany({
-				where: { id },
-				select: {
-					id: true,
-					sender: { select: { id: true, username: true } },
-					receiver: { select: { id: true, username: true } }
-				}
+			this.prisma.friends.create({
+				data: {
+					user1Id: r[0].senderId,
+					user2Id: currentID
+				},
+				select: { id: true }
 			}),
-			//* Delete row from friendRequest Model
-			this.prisma.friendRequest.delete({ where: { id } })
+			this.prisma.friendRequest.delete({ where: { id }, select: { id: true } })
 		])
 	}
 
@@ -53,6 +48,6 @@ export class FriendReqService {
 			throw new NotFoundException("Friend request not found");
 		if (r[0].receiverId !== currentID)
 			throw new ForbiddenException("You can't reject this request")
-		return await this.prisma.friendRequest.delete({ where: { id } });
+		return await this.prisma.friendRequest.delete({ where: { id }, select: { id: true } });
 	}
 }

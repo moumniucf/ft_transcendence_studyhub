@@ -22,13 +22,23 @@ model User {
   updatedAt        DateTime        @updatedAt
   sentRequests     FriendRequest[] @relation("Sender")
   receivedRequests FriendRequest[] @relation("Receiver")
+  user1            Friends[]       @relation("User1")
+  user2            Friends[]       @relation("User2")
 }
 
 model FriendRequest {
   id         String @id @default(uuid())
   receiverId String
   senderId   String
-  sender     User   @relation("Sender", fields: [senderId], references: [id])
-  receiver   User   @relation("Receiver", fields: [receiverId], references: [id])
+  sender     User   @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User   @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
   //status     String   @default("pending")
+}
+
+model Friends {
+  id      String @id @default(uuid())
+  user1Id String
+  user2Id String
+  user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
 }
