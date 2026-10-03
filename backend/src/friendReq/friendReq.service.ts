@@ -1,5 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { Actions } from "../generated/prisma/enums.js";
 
 @Injectable()
 export class FriendReqService {
@@ -25,15 +26,31 @@ export class FriendReqService {
 	}
 
 	async acceptFriend(id: string, currentID: string) {
-		let r = await this.prisma.friendRequest.findMany({ where: { id } });
-		if (!r.length)
+		const r = await this.prisma.friendRequest.findUnique({ where: { id } });
+		if (!r)
 			throw new NotFoundException("Friend request not found");
-		if (r[0].receiverId !== currentID)
+		if (r.receiverId !== currentID)
 			throw new ForbiddenException("You can't accept this request")
+		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId }}))?.username;
+		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID }}))?.username;
 		return await this.prisma.$transaction([
+			this.prisma.activityLogs.create({
+				data: {
+					action: Actions.ACCEPT_FRIEND,
+					message: `You are now friends with ${senderName}`,
+					userID: currentID,
+				}
+			}),
+			this.prisma.activityLogs.create({
+				data: {
+					action: Actions.ACCEPT_FRIEND,
+					message: `You are now friends with ${receiverName}`,
+					userID: r.senderId,
+				}
+			}),
 			this.prisma.friends.create({
 				data: {
-					user1Id: r[0].senderId,
+					user1Id: r.senderId,
 					user2Id: currentID
 				},
 				select: { id: true }
@@ -43,7 +60,7 @@ export class FriendReqService {
 	}
 
 	async rejectFriend(id: string, currentID: string) {
-		let r = await this.prisma.friendRequest.findMany({ where: { id } });
+		const r = await this.prisma.friendRequest.findMany({ where: { id } });
 		if (!r.length)
 			throw new NotFoundException("Friend request not found");
 		if (r[0].receiverId !== currentID)

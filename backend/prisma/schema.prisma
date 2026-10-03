@@ -12,6 +12,11 @@ enum Role {
   ADMIN
 }
 
+enum Actions {
+  ACCEPT_FRIEND
+  // more in future
+}
+
 model User {
   id               String          @id @default(uuid())
   username         String          @unique
@@ -24,6 +29,7 @@ model User {
   receivedRequests FriendRequest[] @relation("Receiver")
   user1            Friends[]       @relation("User1")
   user2            Friends[]       @relation("User2")
+  activityUserLogs ActivityLogs[]  @relation("UserActivity")
 }
 
 model FriendRequest {
@@ -41,4 +47,13 @@ model Friends {
   user2Id String
   user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
   user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+}
+
+model ActivityLogs {
+  id        String   @id @default(uuid())
+  action    String
+  message   String
+  userID    String
+  userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 }
