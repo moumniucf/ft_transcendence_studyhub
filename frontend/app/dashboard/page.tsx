@@ -10,7 +10,8 @@ return (<>
             <div style={{
                 display: 'flex',
                 justifyContent : 'center'
-            }}>test</div>
+            }}>
+            </div>
         </>
 );
 }
