@@ -1,26 +1,25 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
-import type { PayloadType } from "../../utils/types.js";
 import { Reflector } from "@nestjs/core";
 import { IS_PUBLIC } from "../decorator/public.decorator.js";
-import { ROLES_KEY } from "../decorator/roles.decorator.js";
+import { IS_ADMIN } from "../decorator/admin.decorator.js";
+import { UsersService } from "../../users/users.service.js";
+import { Role } from "../../generated/prisma/enums.js";
+import { JwtPayload } from "../decorator/user.decorator.js";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
+    private readonly userService: UsersService,
     private readonly reflactor: Reflector
   ) { }
 
   async canActivate(context: ExecutionContext) {
     const isPublic = this.reflactor.getAllAndOverride(
-      IS_PUBLIC,
-      [
-        context.getHandler(),
-        context.getClass()
-      ]
+      IS_PUBLIC, [context.getHandler(), context.getClass()]
     )
 
     if (isPublic)
@@ -29,13 +28,19 @@ export class AuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const authHeader = request.headers.authorization;
     if (!authHeader)
-      throw new UnauthorizedException("access denied, Missing token");
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, Missing token"
+      });
 
     const [type, token] = authHeader.split(" ");
     if (!token || type !== "Bearer")
-      throw new UnauthorizedException("access denied, invalid token");
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, invalid token"
+      });
 
-    let payload: PayloadType;
+    let payload: JwtPayload;
 
     try {
       payload = await this.jwtService.verifyAsync(
@@ -43,18 +48,29 @@ export class AuthGuard implements CanActivate {
         { secret: this.configService.getOrThrow<string>("JWT_SECRET") }
       )
     } catch (error) {
-      throw new UnauthorizedException("access denied, invalid token");
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, invalid token"
+      });
     }
 
-    const roles = this.reflactor.getAllAndOverride(
-      ROLES_KEY,
-      [
-        context.getHandler(),
-        context.getClass()
-      ]
+    const user = await this.userService.findByIdToAuth(payload.id);
+
+    if (!user) throw new NotFoundException({
+      code: "INVALID_TOKEN",
+      message: "your account no longer exists"
+    })
+
+    if (user.isBlocked) throw new ForbiddenException({
+      code: "INVALID_TOKEN",
+      message: "your account is blocked"
+    })
+
+    const isAdmin = this.reflactor.getAllAndOverride(
+      IS_ADMIN, [context.getHandler(), context.getClass()]
     )
 
-    if (roles && roles.length > 0 && !roles.includes(payload.role))
+    if (isAdmin && user.role != Role.ADMIN)
       throw new ForbiddenException("access denied");
 
     request.user = payload;

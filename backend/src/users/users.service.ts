@@ -1,31 +1,130 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { Role } from "../generated/prisma/enums.js";
+import bcrypt from "bcrypt";
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) { }
 
-  create(data: { username: string, email: string, password: string }) {
-    return this.prisma.user.create({ data })
+  async create(data: { username: string, email: string, password: string }) {
+    return await this.prisma.user.create({ data })
   }
 
-  findById(id: string) {
-    return this.prisma.user.findUnique({ where: { id } })
+  async findById(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id }, omit: { password: true }
+    })
+
+    if (!user)
+      throw new NotFoundException("User not exists");
+
+    return user
   }
 
-  findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+  async findByIdToAuth(id: string) {
+    return await this.prisma.user.findUnique({
+      where: { id }, select: { role: true, isBlocked: true }
+    })
   }
 
-  findByUsernameOrEmail(username: string, email: string) {
-    return this.prisma.user.findFirst({
-      where: {
-        OR: [
-          { username },
-          { email }
-        ]
+  async findByUsernameOrEmail(username: string, email: string) {
+    return await this.prisma.user.findFirst({
+      where: { OR: [{ username }, { email }] }
+    })
+  }
+
+  async findByEmailWithPassword(email: string) {
+    return await this.prisma.user.findUnique({
+      where: { email }, omit: { password: false }
+    })
+  }
+
+  async updateData(id: string, data: { username?: string, email?: string }) {
+    const user = await this.findById(id);
+    if (Object.keys(data).length === 0)
+      return { message: "Nothing to update" };
+
+    if (data.username && data.username !== user.username) {
+      const dbUser = await this.prisma.user.findUnique({
+        where: { username: data.username }
+      })
+
+      if (dbUser)
+        throw new ConflictException("Username already exists");
+
+    }
+
+    if (data.email && data.email !== user.email) {
+      const dbUser = await this.prisma.user.findUnique({
+        where: { email: data.email }
+      })
+
+      if (dbUser)
+        throw new ConflictException("Email already exists");
+
+    }
+
+    await this.prisma.user.update({ data, where: { id } })
+    return { message: "User Updated" };
+
+  }
+
+  async updatePassword(id: string, data: { currentPass: string, newPass: string }) {
+    const user = await this.prisma.user.findUnique({
+      where: { id }, omit: { password: false }
+    })
+
+    if (!user)
+      throw new NotFoundException("User not exists");
+
+    const valid = await bcrypt.compare(data.currentPass, user.password);
+    if (!valid)
+      throw new UnauthorizedException("Wrong current password");
+
+    const hashedPassword = await bcrypt.hash(data.newPass, 12);
+
+    await this.prisma.user.update({
+      data: { password: hashedPassword }, where: { id }
+    })
+
+    return { message: "Password Updated" };
+  }
+
+  async updateRole(id: string, role: Role) {
+    const user = await this.findById(id);
+
+    if (user.role === role)
+      return { message: "Role is already set" };
+
+    await this.prisma.user.update({
+      data: { role }, where: { id }
+    })
+
+    return { message: "Role Updated" };
+  }
+
+  async updateState(id: string, isBlocked: boolean) {
+    const user = await this.findById(id);
+
+    if (user.isBlocked === isBlocked) {
+      return {
+        message: isBlocked ? "User already blocked" : "User already not blocked"
       }
-    });
+    }
+
+    await this.prisma.user.update({
+      data: { isBlocked }, where: { id }
+    })
+
+    return {
+      message: isBlocked ? 'User blocked' : 'User unblocked',
+    };
   }
 
+  async remove(id: string) {
+    await this.findById(id);
+    await this.prisma.user.delete({ where: { id } })
+    return { message: "User deleted" };
+  }
 }

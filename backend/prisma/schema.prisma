@@ -18,6 +18,8 @@ model User {
   email            String          @unique
   password         String
   role             Role            @default(USER)
+  avatar           String          @default("./uploads/avatars/default-avatar.png")
+  isBlocked        Boolean         @default(false)
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   sentRequests     FriendRequest[] @relation("Sender")
