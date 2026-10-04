@@ -1,19 +1,18 @@
 import { Controller, Delete, Get, Param } from "@nestjs/common";
-import { currentUser } from "../auth/decorator/current-user.decorator.js";
-import type { PayloadType } from "../utils/types.js";
 import { FriendsService } from "./friends.service.js";
+import { User } from "../auth/decorator/user.decorator.js";
 
 @Controller()
 export class FriendsController {
 	constructor(private friends: FriendsService) { }
 
 	@Get('get-friends')
-	getMyFriends(@currentUser() current: PayloadType) {
-		return this.friends.getMyFriends(current.id);
+	getMyFriends(@User("id") id: string) {
+		return this.friends.getMyFriends(id);
 	}
 
 	@Delete('delete-friend/:id')
-	deleteFriend(@Param('id') id: string, @currentUser() current: PayloadType) {
-		return this.friends.deleteFriend(id, current.id);
+	deleteFriend(@Param('id') id: string, @User("id") currId: string) {
+		return this.friends.deleteFriend(id, currId);
 	}
 }
