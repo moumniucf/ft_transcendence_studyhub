@@ -1,8 +1,7 @@
 import { Controller, Get, Param, Post } from "@nestjs/common";
 import { FindPeopleService } from "./findPeople.service.js";
 import { Public } from "../auth/decorator/public.decorator.js";
-import { currentUser } from "../auth/decorator/current-user.decorator.js";
-import type { PayloadType } from "../utils/types.js";
+import { User } from "../auth/decorator/user.decorator.js";
 
 @Controller()
 export class FindPeopleController {
@@ -16,7 +15,7 @@ export class FindPeopleController {
 	}
 
 	@Post("send-req/:id")
-	sendRequest(@Param('id') receiverId: string, @currentUser() current: PayloadType) {
-		return this.findPeople.sendRequest(receiverId, current.id);
+	sendRequest(@Param('id') receiverId: string, @User("id") currentId: string) {
+		return this.findPeople.sendRequest(receiverId, currentId);
 	}
 }
