@@ -1,7 +1,7 @@
 :root {
-	--scpecific-color: #467AF0;
+	--specific-color: #ff4800;
 	--dark-mode: #03060D;
-	--light-mode: #e5ebff;
+	--light-mode: #F6F8FE;
 }
 
 body {
@@ -20,7 +20,7 @@ body {
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 30px;
+	row-gap: 30px;
 }
 
 .Header {
@@ -36,34 +36,79 @@ body h1 {
 	margin: 0;
 }
 
+body li {
+	list-style: none;
+}
+
 .Header span {
 	color: #687690;
 }
 
 .AddFriendLink {
-	background-color: var(--scpecific-color);
+	background-color: var(--specific-color);
 	padding: 10px 20px;
-	border-radius: 10px;
+	border-radius: 7px;
 	text-decoration: none;
 	color: white;
 }
 
 .List {
 	width: 100%;
-	padding: 5px;
 	display: flex;
-	gap: 20px;
+	column-gap: 20px;
 	border-bottom: 1px solid #687690;
 }
 
 .List * {
 	background-color: var(--light-mode);
-	padding: 5px;
-	border-radius: 10px;
 	text-decoration: none;
+	padding: 15px;
 	color: #687690;
 }
 
-.List *:hover {
+.inactive:hover {
 	color: #03060D;
+}
+
+.active {
+	color: var(--specific-color);
+	border-bottom: var(--specific-color) solid 3px;
+}
+
+.peoples {
+	padding: 0;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	row-gap: 15px;
+}
+
+
+.user {
+	border: #C1D1FA solid 2px;
+	background-color: #F6F8FE;
+	border-radius: 10px;
+	box-shadow: 3px 3px 5px #afbcdb;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 15px 20px;
+}
+
+.username {
+	text-decoration: none;
+	color: black;
+}
+
+.username:hover {
+	text-decoration: underline;
+}
+
+.user span {
+	background-color: var(--specific-color);
+	padding: 10px 25px;
+	border: none;
+	border-radius: 5px;
+	color: #e5ebff;
+	cursor: pointer;
 }
