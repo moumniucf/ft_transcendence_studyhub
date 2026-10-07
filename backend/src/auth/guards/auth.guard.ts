@@ -1,0 +1,80 @@
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
+import { Reflector } from "@nestjs/core";
+import { IS_PUBLIC } from "../decorator/public.decorator.js";
+import { IS_ADMIN } from "../decorator/admin.decorator.js";
+import { UsersService } from "../../users/users.service.js";
+import { Role } from "../../generated/prisma/enums.js";
+import { JwtPayload } from "../decorator/user.decorator.js";
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly jwtService: JwtService,
+    private readonly userService: UsersService,
+    private readonly reflactor: Reflector
+  ) { }
+
+  async canActivate(context: ExecutionContext) {
+    const isPublic = this.reflactor.getAllAndOverride(
+      IS_PUBLIC, [context.getHandler(), context.getClass()]
+    )
+
+    if (isPublic)
+      return true;
+
+    const request = context.switchToHttp().getRequest();
+    const authHeader = request.headers.authorization;
+    if (!authHeader)
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, Missing token"
+      });
+
+    const [type, token] = authHeader.split(" ");
+    if (!token || type !== "Bearer")
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, invalid token"
+      });
+
+    let payload: JwtPayload;
+
+    try {
+      payload = await this.jwtService.verifyAsync(
+        token,
+        { secret: this.configService.getOrThrow<string>("JWT_SECRET") }
+      )
+    } catch (error) {
+      throw new UnauthorizedException({
+        code: "INVALID_TOKEN",
+        message: "access denied, invalid token"
+      });
+    }
+
+    const user = await this.userService.findByIdToAuth(payload.id);
+
+    if (!user) throw new NotFoundException({
+      code: "INVALID_TOKEN",
+      message: "your account no longer exists"
+    })
+
+    if (user.isBlocked) throw new ForbiddenException({
+      code: "INVALID_TOKEN",
+      message: "your account is blocked"
+    })
+
+    const isAdmin = this.reflactor.getAllAndOverride(
+      IS_ADMIN, [context.getHandler(), context.getClass()]
+    )
+
+    if (isAdmin && user.role != Role.ADMIN)
+      throw new ForbiddenException("access denied");
+
+    request.user = payload;
+
+    return true;
+  }
+}

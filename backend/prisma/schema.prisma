@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Actions {
+  ACCEPT_FRIEND
+  CREATE_ROOM
+  JOIN_ROOM
+  SHARE_NOTE
+  UPLOAD_FILE
+  // more in future
+}
+
+model User {
+  id               String          @id @default(uuid())
+  username         String          @unique
+  email            String          @unique
+  password         String
+  role             Role            @default(USER)
+  avatar           String          @default("./uploads/avatars/default-avatar.png")
+  isBlocked        Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sentRequests     FriendRequest[] @relation("Sender")
+  receivedRequests FriendRequest[] @relation("Receiver")
+  user1            Friends[]       @relation("User1")
+  user2            Friends[]       @relation("User2")
+  activityUserLogs ActivityLogs[]  @relation("UserActivity")
+}
+
+model FriendRequest {
+  id         String @id @default(uuid())
+  receiverId String
+  senderId   String
+  sender     User   @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User   @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+}
+
+model Friends {
+  id      String @id @default(uuid())
+  user1Id String
+  user2Id String
+  user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+}
+
+model ActivityLogs {
+  id        String   @id @default(uuid())
+  action    String
+  message   String
+  userID    String
+  userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
