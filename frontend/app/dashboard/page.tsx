@@ -1,17 +1,17 @@
-export default function dash(){
-return (<>
-            <p>Dashboard</p>
-            <form style={{display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-            }}>
-                <input type="text" />
-            </form>
-            <div style={{
-                display: 'flex',
-                justifyContent : 'center'
-            }}>
-            </div>
-        </>
-);
+function dash()
+{
+    return (<>
+        <p>Dashboard</p>
+        <form>
+            <input type="text" placeholder="Search courses,rooms,notes..."/>
+            <button aria-placeholder="">+ New room</button>
+            <button aria-placeholder="">+ Creat Room</button>
+            <div>Rooms joined</div>
+            <div>Session</div>
+            <div>Hours studied</div>
+            <div>Files shared</div>
+        </form>
+    </>);
 }
+
+export default dash;

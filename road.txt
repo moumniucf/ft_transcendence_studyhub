@@ -1,337 +1,61 @@
-🔴 LEVEL 1 — Must know
-1. Variables
-let
-const
-var → ghir tfhemha, ma tsta3mlhach غالبا
-2. Data Types
-string
-number
-boolean
-null
-undefined
-object
-array
-typeof
-3. Operators
-===
-!==
-&&
-||
-!
-??
-?.
-ternary condition ? a : b
+Components
+   ↓
+JSX
+   ↓
+Props
+   ↓
+State
+   ↓
+Events
+   ↓
+Conditional Rendering + Lists
+   ↓
+Forms
+   ↓
+Hooks
+   ↓
+API / Fetch
+   ↓
+Lifting State + Context
+   ↓
+React + TypeScript
+   ↓
+Routing
+   ↓
+Performance / Advanced
+/////////////////////////////////////
+JSX / TSX Syntax
 
-?. w ?? مهمين بزاف f React/Next.js.
+Components & Props
 
-🔴 LEVEL 2 — Functions
+Conditional Rendering
 
-Khassek tfhem:
+Lists & Keys
 
-function declaration
-function expression
-arrow function
-parameters
-return
-default parameters
-rest parameters
-callbacks
-higher-order functions
+Event Handling
 
-Especially:
+useState
 
-const add = (a, b) => a + b;
+Controlled Components (Forms)
 
-w:
+Lifting State Up
 
-users.map(user => user.name);
-🔴 LEVEL 3 — Arrays
+useEffect & Lifecycle
 
-Hadi wa7da mn ahamm 7wayj f React.
+Data Fetching & Cleanup
 
-Khassek tfhem:
+useRef
 
-map()
-filter()
-find()
-findIndex()
-some()
-every()
-reduce()
-forEach()
-includes()
-slice()
+useMemo & useCallback
 
-Priority:
+React.memo
 
-map       🔥🔥🔥🔥🔥
-filter    🔥🔥🔥🔥
-find      🔥🔥🔥
-reduce    🔥🔥🔥
+useReducer
 
-map() ghadi tsta3mlha constantly bach renderi lists f React.
+Context API (createContext, useContext)
 
-🔴 LEVEL 4 — Objects
+Custom Hooks
 
-Khassek tfhem:
+React Router (SPA Routing)
 
-object creation
-properties
-methods
-nested objects
-accessing properties
-dynamic properties
-
-Example:
-
-const user = {
-    name: "Youssef",
-    age: 22
-};
-🔴 LEVEL 5 — Destructuring
-
-Very important f React/Next.js.
-
-Object:
-
-const { name, age } = user;
-
-Array:
-
-const [count, setCount] = useState(0);
-
-Ila ma fhemtich destructuring, React code ghadi yban lik complicated.
-
-🔴 LEVEL 6 — Spread / Rest
-
-Spread:
-
-const newUser = {
-    ...user,
-    age: 23
-};
-
-Array:
-
-const newUsers = [...users, newUser];
-
-Rest:
-
-function test(...args) {
-}
-
-Spread مهم بزاف f React state updates.
-
-🔴 LEVEL 7 — Scope
-
-Fhem:
-
-global scope
-function scope
-block scope
-lexical scope
-
-Especially الفرق بين:
-
-let
-const
-var
-🔴 LEVEL 8 — DOM basics
-
-Ila ghadi directly l React, ma khassekch tghraq f DOM.
-
-Ghir fhem:
-
-document
-element
-event
-event listener
-
-W علاش React kay3tik abstraction fo9 DOM.
-
-🔴 LEVEL 9 — Async JavaScript
-
-Mandatory.
-
-T3allem b had order:
-
-Synchronous
-      ↓
-Asynchronous
-      ↓
-Callbacks
-      ↓
-Promises
-      ↓
-async / await
-
-Khassek tfhem:
-
-async function getData() {
-    const response = await fetch("/api/users");
-    const data = await response.json();
-
-    return data;
-}
-🔴 LEVEL 10 — Fetch + JSON
-
-Khassek tkon comfortable m3a:
-
-fetch()
-response
-response.json()
-JSON
-try/catch
-
-Example:
-
-const response = await fetch("/api/users");
-const users = await response.json();
-
-Hadchi ghadi tsta3mlo bzaf f Next.js.
-
-🔴 LEVEL 11 — Modules
-
-Mandatory:
-
-export
-import
-
-Example:
-
-export function add(a, b) {
-    return a + b;
-}
-import { add } from "./math";
-
-W fhem الفرق:
-
-named export
-default export
-🟠 LEVEL 12 — JavaScript concepts khassek tfhemhom, walakin ma tghraqch fihom
-this
-
-Fhem chno kay3ni:
-
-this
-
-w especially الفرق bin normal function w arrow function.
-
-Closures
-
-Fhem concept dyal:
-
-function
-    +
-outer variables
-
-Example:
-
-function counter() {
-    let count = 0;
-
-    return () => {
-        count++;
-        return count;
-    };
-}
-Hoisting
-
-Ghir fhem concept, ma khassekch tdi3 wa9t kbir fih.
-
-Prototypes
-
-Ghir fhem:
-
-object
-prototype
-prototype chain
-
-Ma khassekch advanced prototype programming bach tbda Next.js.
-
-Classes
-
-Fhem:
-
-class
-constructor
-extends
-super
-
-Walakin React/Next.js modern code ma kay3tamdch 3lihom بزاف.
-
-🟢 LEVEL 13 — Skip for now
-
-Ila hadafek Next.js, ma tdi3ch lwa9t daba f:
-
-Generators
-Iterators advanced
-Symbols
-WeakMap
-WeakSet
-Proxy
-Reflect
-Metaprogramming
-Web Workers
-Service Workers
-advanced prototype manipulation
-
-T9der ترجع lihom mn ba3d.
-
-🚀 Roadmap exacte li nans7ek biha
-
-Dirha b had tartib:
-
-1. Variables
-      ↓
-2. Data Types
-      ↓
-3. Operators
-      ↓
-4. Conditions
-      ↓
-5. Loops
-      ↓
-6. Functions
-      ↓
-7. Arrow Functions
-      ↓
-8. Arrays
-      ↓
-9. map / filter / find / reduce
-      ↓
-10. Objects
-      ↓
-11. Destructuring
-      ↓
-12. Spread / Rest
-      ↓
-13. Scope
-      ↓
-14. Callbacks
-      ↓
-15. Promises
-      ↓
-16. async / await
-      ↓
-17. try / catch
-      ↓
-18. fetch
-      ↓
-19. JSON
-      ↓
-20. import / export
-      ↓
-21. Closures
-      ↓
-22. this
-      ↓
-23. Hoisting
-      ↓
-24. Basic prototypes/classes
-      ↓
-25. Node.js basics
-      ↓
-26. React
-      ↓
-27. Next.js
+CSR vs SSR Basics
