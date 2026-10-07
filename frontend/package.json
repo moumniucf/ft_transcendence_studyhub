@@ -8,12 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "next": "^16.3.8",
-    "postcss": "^8.5.28",
-=======
     "next": "16.3.8",
->>>>>>> 187fce39ca2a13e3642bfb8163e5a533c79177d8
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "tldraw": "^5.4.2"
@@ -23,21 +18,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-<<<<<<< HEAD
-    "eslint": "^9",
-    "eslint-config-next": "^14.2.35",
-    "tailwindcss": "^4.3.3",
-    "tsc": "^2.0.4",
-    "typescript": "^5.9.3"
-  },
-  "description": "This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).",
-  "main": "index.js",
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
-=======
     "tailwindcss": "^4",
     "typescript": "^5"
   }
->>>>>>> 187fce39ca2a13e3642bfb8163e5a533c79177d8
 }

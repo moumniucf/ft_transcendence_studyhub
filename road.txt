@@ -24,9 +24,11 @@ Routing
    ↓
 Performance / Advanced
 /////////////////////////////////////
-JSX / TSX Syntax
+JSX / TSX
 
-Components & Props
+Components
+
+Props
 
 Conditional Rendering
 
@@ -34,28 +36,30 @@ Lists & Keys
 
 Event Handling
 
-useState
-
-Controlled Components (Forms)
+State (useState)
 
 Lifting State Up
 
-useEffect & Lifecycle
+Controlled & Uncontrolled Components
 
-Data Fetching & Cleanup
+Side Effects (useEffect)
 
-useRef
+Component Lifecycle & Cleanup
 
-useMemo & useCallback
-
-React.memo
-
-useReducer
+Refs (useRef)
 
 Context API (createContext, useContext)
 
+Reducers (useReducer)
+
+Memoization (useMemo, useCallback, React.memo)
+
 Custom Hooks
 
-React Router (SPA Routing)
+Portals (createPortal)
 
-CSR vs SSR Basics
+Error Boundaries
+
+Code Splitting & Lazy Loading (Suspense, lazy)
+
+Virtual DOM & Reconciliation

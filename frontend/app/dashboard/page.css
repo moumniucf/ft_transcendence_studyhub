@@ -1,0 +1,21 @@
+.CreatRoom{
+    color: aliceblue;
+    background-color: slateblue;
+    width: 15%;
+    height: 17%;
+    padding: 7px;
+    border-radius: 50px;
+}
+
+.NewRoom{
+    color: aliceblue;
+    background-color: slateblue;
+    width: 15%;
+    height: 17%;
+    padding: 7px;
+    border-radius: 50px;
+}
+.search{
+    padding: 5px;
+    /* transform: rotate(500deg); */
+}
