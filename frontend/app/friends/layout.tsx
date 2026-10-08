@@ -32,9 +32,6 @@ function Static() {
 			</div>
 			<div className={styles.List}>
 				{Path.map(i => (<Link key={i.name} className={currentPathName === i.path? styles.active: styles.inactive} href={i.path} >{i.name}</Link>))}
-				{/* <Link className={pathName === "/friends"} href={"/friends"}>Your Friends</Link>
-				<Link className={pathName === ""} href={"/friends/requests"}>Requests</Link>
-				<Link className={pathName === ""} href={"/friends/search"}>Find peoples</Link> */}
 			</div>
 		</>
 	);

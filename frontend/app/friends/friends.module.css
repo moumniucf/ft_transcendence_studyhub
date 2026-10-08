@@ -1,5 +1,5 @@
 :root {
-	--specific-color: #ff4800;
+	--specific-color: #0066ff;
 	--dark-mode: #03060D;
 	--light-mode: #F6F8FE;
 }
@@ -75,6 +75,15 @@ body li {
 	border-bottom: var(--specific-color) solid 3px;
 }
 
+.noUsers {
+	height: 200px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	color: #687690;
+	font-size: x-large;
+}
+
 .peoples {
 	padding: 0;
 	width: 100%;
@@ -86,7 +95,7 @@ body li {
 
 .user {
 	border: #C1D1FA solid 2px;
-	background-color: #F6F8FE;
+	background-color: #fdfdfd;
 	border-radius: 10px;
 	box-shadow: 3px 3px 5px #afbcdb;
 	display: flex;
@@ -111,4 +120,18 @@ body li {
 	border-radius: 5px;
 	color: #e5ebff;
 	cursor: pointer;
+}
+
+.search {
+	font-size: 16px;
+	padding: 10px 20px;
+	border-radius: 7px;
+	border: none;
+	outline: none;
+	font-family: Nunito;
+	background-color: #fdfdfd;
+}
+
+.search::placeholder {
+	color: #8d9ab3;
 }
