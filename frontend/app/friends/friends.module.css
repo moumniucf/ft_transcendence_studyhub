@@ -60,7 +60,6 @@ body li {
 }
 
 .List * {
-	background-color: var(--light-mode);
 	text-decoration: none;
 	padding: 15px;
 	color: #687690;
@@ -85,15 +84,28 @@ body li {
 }
 
 .peoples {
-	padding: 0;
+	padding: 20px 0px;
 	width: 100%;
+	height: 500px;
+	overflow-y: auto;
 	display: flex;
 	flex-direction: column;
+	align-items: center;
 	row-gap: 15px;
+}
+
+.peoples::-webkit-scrollbar {
+	width: 5px;
+}
+
+.peoples::-webkit-scrollbar-thumb {
+	background-color: var(--specific-color);
+	border-radius: 5px;
 }
 
 
 .user {
+	width: 90%;
 	border: #C1D1FA solid 2px;
 	background-color: #fdfdfd;
 	border-radius: 10px;
@@ -102,6 +114,13 @@ body li {
 	justify-content: space-between;
 	align-items: center;
 	padding: 15px 20px;
+}
+
+.user div {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	column-gap: 15px;
 }
 
 .username {
@@ -113,7 +132,7 @@ body li {
 	text-decoration: underline;
 }
 
-.user span {
+.btnAddFriend {
 	background-color: var(--specific-color);
 	padding: 10px 25px;
 	border: none;
@@ -122,16 +141,56 @@ body li {
 	cursor: pointer;
 }
 
-.search {
+.searchBar {
+	position: relative;
+}
+
+.searchIcon {
+	position: absolute;
+	left: 10px;
+	top: 50%;
+	translate: 0% -50%;
+}
+
+.searchInput {
+	box-sizing: border-box;
+	width: 100%;
 	font-size: 16px;
-	padding: 10px 20px;
+	padding: 10px 10px 10px 40px;
 	border-radius: 7px;
-	border: none;
+	border: 1px solid #afbcdb;
 	outline: none;
 	font-family: Nunito;
+	/**/
 	background-color: #fdfdfd;
 }
 
-.search::placeholder {
+.searchInput::placeholder {
 	color: #8d9ab3;
+}
+
+.accept,
+.reject {
+	border-radius: 5px;
+	padding: 7px 15px;
+	cursor: pointer;
+	transition: 0.1s;
+}
+
+.accept:hover {
+	opacity: 0.9;
+}
+
+.reject:hover {
+	opacity: 0.9;
+}
+
+.accept {
+	background-color: #0ac91d;
+	color: #fdfdfd;
+}
+
+.reject {
+	background-color: #dc000b;
+	color: #fdfdfd;
 }

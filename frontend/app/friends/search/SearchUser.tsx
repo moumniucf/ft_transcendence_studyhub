@@ -3,7 +3,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "../friends.module.css"
 import { useDebouncedCallback } from "use-debounce";
-
+import Image from "next/image";
+import SearchIcon from "@/public/search-icon.svg"
 
 export default function SearchUser() {
 	const searchParams = useSearchParams();
@@ -11,24 +12,29 @@ export default function SearchUser() {
 	const { replace } = useRouter();
 
 	const handleSearch = useDebouncedCallback((e) => {
-		console.log(e);
 		const params = new URLSearchParams(searchParams);
-		if (e) {
-			params.set('s', e);
-		} else {
-			params.delete('s');
-		}
-		replace(`${pathname}?${params.toString()}`);
-	}, 300)
+		if (e) params.set('username', e);
+		else params.delete('username');
 
-	
+		replace(`${pathname}?${params.toString()}`);
+	}, 400)
+
+
 	return (
-		<input
-			type="search"
-			className={styles.search}
-			maxLength={25}
-			placeholder="Search by username"
-			onChange={(e) => { handleSearch(e.target.value); }}
-		/>
+		<div className={styles.searchBar}>
+			<Image
+				src={SearchIcon}
+				alt="search icon"
+				width={25}
+				className={styles.searchIcon}
+			/>
+			<input
+				className={styles.searchInput}
+				maxLength={25}
+				placeholder="Search by username"
+				onChange={(e) => { handleSearch(e.target.value); }}
+				defaultValue={searchParams.get('username')?.toString()}
+			/>
+		</div>
 	);
 }
