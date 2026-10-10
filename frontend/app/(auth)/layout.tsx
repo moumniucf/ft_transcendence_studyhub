@@ -1,6 +1,6 @@
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full h-screen bg-gray-50 flex">
+    <div className="w-full h-dvh flex bg-gray-50">
       {children}
     </div>
   )
