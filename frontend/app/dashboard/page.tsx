@@ -1,8 +1,11 @@
 import './page.css'
-import {Paragraphe as Td} from './test';
+import Trr, {Paragraphe as Td} from './test';
+import * as AllFile from "./test";
+
 
 
 const name:string = "youssef";
+console.log(AllFile);
 
 function Dashboard()
 {
@@ -18,6 +21,7 @@ function Dashboard()
             <div>Hours studied</div>
             <div>Files shared</div>
             <Td/>
+            <Trr/>
         </form>
     </>);
 }

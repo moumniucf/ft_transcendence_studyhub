@@ -1,28 +1,3 @@
-Components
-   ↓
-JSX
-   ↓
-Props
-   ↓
-State
-   ↓
-Events
-   ↓
-Conditional Rendering + Lists
-   ↓
-Forms
-   ↓
-Hooks
-   ↓
-API / Fetch
-   ↓
-Lifting State + Context
-   ↓
-React + TypeScript
-   ↓
-Routing
-   ↓
-Performance / Advanced
 /////////////////////////////////////
 JSX / TSX
 
