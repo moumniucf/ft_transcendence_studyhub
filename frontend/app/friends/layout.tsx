@@ -1,11 +1,9 @@
 'use client';
 
 import Link from "next/link";
-import styles from "./friends.module.css";
 import { usePathname } from "next/navigation";
-// import clsx from 'clsx';
 
-function Static() {
+function StaticFriendPage() {
 	const Path = [
 		{
 			path: "/friends",
@@ -23,15 +21,22 @@ function Static() {
 	const currentPathName = usePathname();
 	return (
 		<>
-			<div className={styles.Header}>
+			<div className="w-full h-max flex justify-between items-center">
 				<div>
-					<h1>Friends</h1>
-					<span>You have 6 friends</span>
+					<h1 className="text-4xl font-semibold">Friends</h1>
+					<span className="text-[#687690]">You have 6 friends</span>
 				</div>
-				<Link href={"/friends/search"} className={styles.AddFriendLink}>add friends</Link>
+				<Link href={"/friends/search"} className="bg-(--specific-color) py-2.5 px-5 rounded-[7px] text-white">add friends</Link>
 			</div>
-			<div className={styles.List}>
-				{Path.map(i => (<Link key={i.name} className={currentPathName === i.path? styles.active: styles.inactive} href={i.path} >{i.name}</Link>))}
+			<div className="w-full flex gap-x-5 border-b border-solid border-[#687690]">
+				{Path.map(i => (
+					<Link
+						key={i.name}
+						className={`max-md:text-[14px] p-3.5 text-center text-[#687690] ${currentPathName === i.path ? 'text-(--specific-color) border-b-[3px] border-solid border-(--specific-color)' : 'hover:text-black'}`}
+						href={i.path} >
+						{i.name}
+					</Link>
+				))}
 			</div>
 		</>
 	);
@@ -40,8 +45,8 @@ function Static() {
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
 	return (
-		<section className={styles.FriendSection}>
-			<Static />
+		<section className="w-250 max-lg:w-160 max-md:w-100 max-md:px-5 h-full m-auto py-7.5 px-5 flex flex-col items-center gap-y-7.5">
+			<StaticFriendPage />
 			{children}
 		</section>
 	);

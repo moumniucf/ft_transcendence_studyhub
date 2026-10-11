@@ -1,10 +1,9 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import styles from "../friends.module.css"
 import { useDebouncedCallback } from "use-debounce";
-import Image from "next/image";
-import SearchIcon from "@/public/search-icon.svg"
+import { IoSearch } from "react-icons/io5";
+
 
 export default function SearchUser() {
 	const searchParams = useSearchParams();
@@ -21,15 +20,10 @@ export default function SearchUser() {
 
 
 	return (
-		<div className={styles.searchBar}>
-			<Image
-				src={SearchIcon}
-				alt="search icon"
-				width={25}
-				className={styles.searchIcon}
-			/>
+		<div className="relative w-full">
+			<IoSearch className="absolute left-2.5 top-5/10 translate-y-[-50%] " fontSize={25} color="#afbcdb"/>
 			<input
-				className={styles.searchInput}
+				className="w-full text-[16px] py-2.5 px-10 rounded-[7px] border-solid border border-[#afbcdb] outline-none bg-[#fdfdfd] placeholder:text-[#8d9ab3]"
 				maxLength={25}
 				placeholder="Search by username"
 				onChange={(e) => { handleSearch(e.target.value); }}

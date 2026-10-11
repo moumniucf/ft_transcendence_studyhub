@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+@theme {
+	--specific-color: #0066ff;
+	--dark-mode: #03060D;
+	--light-mode: #F6F8FE;
+}
+
+*::-webkit-scrollbar {
+    width: 5px;
+	height: 5px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--specific-color);
+    border-radius: 5px;
+}
