@@ -1,14 +1,14 @@
-export default function Paragraphe2(){
+interface UserTest{
+    name :string,
+    age ?:number,
+    isLogin ?:boolean
+}
+
+function test(usertest:UserTest){
+    console.log("===>" + usertest);
     return (
-        <h6>Moumni</h6>
+        <p>Salam {usertest.name} {usertest.age} {usertest.isLogin}</p>
     );
 }
 
-
-
-export function Paragraphe()
-{
-    return (
-        <p>Hello Word!</p>
-    );
-}
+export default test;
