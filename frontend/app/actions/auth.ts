@@ -1,14 +1,53 @@
-'use server'
+"use server";
 
-import * as z from "zod"; 
-import { FormState, SigninFormSchema } from "../lib/definitions"
+import * as z from "zod";
+import { SigninState, SigninFormSchema } from "../lib/definitions";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-export async function login(state: FormState, formData: FormData) {
-  const validatedFields = SigninFormSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password")
-  })
+export async function login(_state: SigninState, formData: FormData) {
+  const email = String(formData.get("email") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const validatedFields = SigninFormSchema.safeParse({ email, password });
 
   if (!validatedFields.success)
-    return { errors: z.flattenError(validatedFields.error).fieldErrors }
-} 
+    return {
+      errors: z.flattenError(validatedFields.error).fieldErrors,
+      values: { email },
+      message: "",
+    };
+
+  try {
+    const response = await fetch("http://localhost:4000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+    });
+
+    if (!response.ok)
+      return {
+        errors: {},
+        values: { email },
+        message: "Invalid email or password",
+      };
+
+    const data = await response.json();
+
+    const cookieStore = await cookies()
+
+    cookieStore.set("token", data.accessToken, {
+      httpOnly: true,
+      path: "/"
+    })
+
+  } catch (e) {
+    return {
+      errors: {},
+      values: { email },
+      message: "Something went wrong. Please try later.",
+    };
+  }
+
+  redirect("/profile")
+}

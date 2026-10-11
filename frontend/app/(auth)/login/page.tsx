@@ -6,16 +6,16 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 export default function Login() {
-  const [state, action, pending] = useActionState(login, undefined);
+  const [state, action] = useActionState(login, undefined);
 
   return (
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
         <Image
-          src="/dark-logo.svg"
+          src="/logos/dark-logo.svg"
           alt="Logo"
-          width={140}
-          height={140}
+          width={0}
+          height={0}
           className="w-36 h-auto"
           preload
         />
@@ -35,7 +35,7 @@ export default function Login() {
           type="submit"
         >
           <Image
-            src="/google-logo.svg"
+            src="/logos/google-logo.svg"
             alt="logo"
             width={0}
             height={0}
@@ -66,8 +66,10 @@ export default function Login() {
               name="email"
               type="email"
               placeholder="Email"
-              className="w-full px-3 py-2 bg-transparent text-sm border border-border rounded-md shadow-xs"
-              required
+              className={`w-full px-3 py-2 bg-transparent text-sm rounded-md shadow-xs outline-none ${
+                state?.errors?.email ? "border border-red-600" : "border border-border"
+              }`}
+              defaultValue={state?.values?.email}
             />
             {state?.errors?.email && <p className="text-sm text-red-500">{state.errors.email}</p>}
           </div>
@@ -83,17 +85,15 @@ export default function Login() {
               name="password"
               type="password"
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-transparent text-sm border border-border rounded-md shadow-xs "
+              className={`w-full px-3 py-2 bg-transparent text-sm rounded-md shadow-xs outline-none ${
+                state?.errors?.password ? "border border-red-600" : "border border-border"
+              }`}
               minLength={6}
               maxLength={72}
-              required
             />
-            {state?.errors?.password?.map((error) => (
-              <p key={error} className="text-sm text-red-500">
-                {error}
-              </p>
-            ))}
+            {state?.errors?.password && <p className="text-sm text-red-500">{state.errors.password}</p>}
           </div>
+          {state?.message && <p className="text-sm text-center text-red-500">{state.message}</p>}
           <button
             className="
               inline-flex items-center justify-center gap-2 
