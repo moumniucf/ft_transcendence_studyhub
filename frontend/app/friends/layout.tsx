@@ -23,10 +23,10 @@ function StaticFriendPage() {
 		<>
 			<div className="w-full h-max flex justify-between items-center">
 				<div>
-					<h1 className="text-4xl font-semibold">Friends</h1>
-					<span className="text-[#687690]">You have 6 friends</span>
+					<h1 className="max-md:text-3xl text-4xl font-semibold">Friends</h1>
+					<span className="max-md:text-[14px] text-[#687690]">You have 6 friends</span>
 				</div>
-				<Link href={"/friends/search"} className="bg-(--specific-color) py-2.5 px-5 rounded-[7px] text-white">add friends</Link>
+				<Link href={"/friends/search"} className="max-md:text-[14px] max-md:py-2 max-md:px-3 bg-(--specific-color) py-2.5 px-5 rounded-[5px] text-white">add friends</Link>
 			</div>
 			<div className="w-full flex gap-x-5 border-b border-solid border-[#687690]">
 				{Path.map(i => (
