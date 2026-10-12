@@ -1,14 +1,14 @@
 "use server";
 
 import * as z from "zod";
-import { SigninState, SigninFormSchema } from "../lib/definitions";
+import { LoginState, LoginFormSchema } from "@/lib/definitions";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export async function login(_state: SigninState, formData: FormData) {
+export async function loginAction(_state: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  const validatedFields = SigninFormSchema.safeParse({ email, password });
+  const validatedFields = LoginFormSchema.safeParse({ email, password });
 
   if (!validatedFields.success)
     return {
