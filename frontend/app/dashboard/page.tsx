@@ -1,11 +1,8 @@
 import './page.css'
-import Trr, {Paragraphe as Td} from './test';
-import * as AllFile from "./test";
 
-
+import { Button } from "@/components/ui/button";
 
 const name:string = "youssef";
-console.log(AllFile);
 
 function Dashboard()
 {
@@ -20,8 +17,7 @@ function Dashboard()
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            <Td/>
-            <Trr/>
+            <button>Click to change theme mode</button>
         </form>
     </>);
 }
