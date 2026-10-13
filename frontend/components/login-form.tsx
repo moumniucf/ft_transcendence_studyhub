@@ -15,14 +15,14 @@ export default function LoginForm() {
         type="email"
         placeholder="Email"
         defaultValue={state?.values?.email}
-        error={state?.errors?.email?.[0]}
+        error={state?.errors?.email}
       />
       <Field
         lable="Password"
         name="password"
         type="password"
         placeholder="••••••••"
-        error={state?.errors?.password?.[0]}
+        error={state?.errors?.password}
       />
       {state?.message && (
         <p className="text-sm text-red-500">{state?.message}</p>

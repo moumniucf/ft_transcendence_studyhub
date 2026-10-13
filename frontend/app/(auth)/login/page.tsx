@@ -5,15 +5,15 @@ import Link from "next/link";
 
 export default function Login() {
   return (
-    <main className="flex flex-1 flex-col justify-center items-center p-6">
+    <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
-        <Image src="/logos/dark-logo.svg" alt="Logo" width={0} height={0} className="w-36 h-auto" preload />
+        <Image src="dark-logo.svg" alt="Logo" width={0} height={0} className="w-36 h-auto" preload />
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
           <p className="text-sm text-gray-500">Sign in to continue to your workspace.</p>
         </div>
         <Button bgColor="" textColor="text-slate-700" className="border-border shadow-sm">
-          <Image src="/logos/google-logo.svg" alt="logo" width={0} height={0} className="w-4 h-auto" preload />
+          <Image src="google-logo.svg" alt="logo" width={0} height={0} className="w-4 h-auto" preload />
           Google
         </Button>
         <div
@@ -28,11 +28,11 @@ export default function Login() {
         <LoginForm />
         <p className="text-center text-gray-500 text-sm">
           Don't have an account?{" "}
-          <Link href="/" className="text-indigo-500 hover:text-indigo-600 font-medium">
+          <Link href="/register" className="text-indigo-500 hover:text-indigo-600 font-medium">
             Sign up
           </Link>
         </p>
       </div>
-    </main>
+    </div>
   );
 }

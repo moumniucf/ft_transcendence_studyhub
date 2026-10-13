@@ -4,17 +4,10 @@ type FieldTypes = {
   type?: string;
   placeholder?: string;
   defaultValue?: string;
-  error?: string;
+  error?: string[];
 };
 
-export default function Field({
-  lable,
-  name,
-  type,
-  placeholder,
-  defaultValue,
-  error,
-}: FieldTypes) {
+export default function Field({ lable, name, type, placeholder, defaultValue, error }: FieldTypes) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={name} className="text-sm font-medium text-gray-700">
@@ -29,7 +22,12 @@ export default function Field({
           ${error ? "border border-red-600" : "border border-border"}`}
         defaultValue={defaultValue}
       />
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error &&
+        error.map((msg, index) => (
+          <p key={index} className="text-sm text-red-500">
+            {msg}
+          </p>
+        ))}
     </div>
   );
 }
