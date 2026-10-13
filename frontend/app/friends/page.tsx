@@ -4,7 +4,7 @@ import { API } from "../api";
 
 
 async function Friends() {
-	const data: DataUser[] = await API("peoples", "GET"); //!change path
+	const data: DataUser[] = await API("get-friends", "GET"); //!change path
 	
 	if (!data.length) return <div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">You have no friends</div>
 

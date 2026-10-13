@@ -4,6 +4,7 @@
 	--specific-color: #0066ff;
 	--dark-mode: #03060D;
 	--light-mode: #F6F8FE;
+	--color-border: oklch(0.9276 0.0058 264.53)
 }
 
 *::-webkit-scrollbar {
