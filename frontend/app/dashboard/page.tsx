@@ -2,14 +2,12 @@ import './page.css'
 
 import { Button } from "@/components/ui/button";
 
-const name:string = "youssef";
 
 function Dashboard()
 {
     return (<>
         <p>Dashboard</p>
         <form>
-            <h1>{name}</h1>
             <input className="search" type="text" placeholder="Search courses,rooms,notes..."/>
             <button className="NewRoom">+ New room</button>
             <button className="CreatRoom">+ Creat Room</button>
