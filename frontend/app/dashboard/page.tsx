@@ -15,7 +15,7 @@ function Dashboard()
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            <button>Click to change theme mode</button>
+            <Button>Click to change theme mode</Button>
         </form>
     </>);
 }
