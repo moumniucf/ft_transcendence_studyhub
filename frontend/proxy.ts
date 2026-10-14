@@ -1,0 +1,25 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export function proxy(request: NextRequest) {
+  const token = request.cookies.has("token");
+
+  const { pathname } = request.nextUrl;
+
+  console.log(pathname)
+
+  if (!token && pathname != "/login" && pathname != "/register")
+    return NextResponse.redirect(new URL("/login", request.url))
+
+  if (token && (pathname == "/login" || pathname == "/register"))
+    return NextResponse.redirect(new URL("/profile", request.url))
+
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: [
+    "/login",
+    "/register",
+    "/profile"
+  ],
+};
