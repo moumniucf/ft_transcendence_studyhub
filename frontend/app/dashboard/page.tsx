@@ -1,10 +1,11 @@
+import { Button } from '../../@/components/ui/button';
 import './page.css'
-
-// import { Button } from "@/components/ui/button";
-
 
 function Dashboard()
 {
+    function test(){
+        alert("TEASTTT");
+    }
     return (<>
         <p>Dashboard</p>
         <form>
@@ -15,7 +16,7 @@ function Dashboard()
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            {/* <Button>Click to change theme mode</Button> */}
+            <Button onClick={test}>Click to change theme mode</Button>
         </form>
     </>);
 }
