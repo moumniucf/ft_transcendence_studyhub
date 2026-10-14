@@ -15,17 +15,11 @@ export class FriendsService {
 			},
 			select: {
 				id: true,
-				user1Id: true,
-				user2Id: true,
-				user1: { select: { username: true } },
-				user2: { select: { username: true } },
+				user1: { select: { id: true, username: true } },
+				user2: { select: { id: true, username: true } },
 			}
 		});
-		if (!r.length)
-			return "You have no friends"
-		// console.log("currentId: " + (await this.prisma.user.findUnique({ where: { id: currentId } }))?.username);
-		// return r.map(n => n.user1Id === currentId ? n.user2.username : n.user1.username);
-		return r.map(n => n.id);
+		return r;
 	}
 
 	async deleteFriend(id: string, currentId: string) {
@@ -34,6 +28,7 @@ export class FriendsService {
 			throw new NotFoundException("Friend not found");
 		if (r.user1Id !== currentId && r.user2Id !== currentId)
 			throw new ForbiddenException("You can't delete friend");
-		return await this.prisma.friends.delete({ where: { id }, select: { id: true } });
+		await this.prisma.friends.delete({ where: { id } });
+		return { message: "friend deleted" }
 	}
 }

@@ -6,6 +6,11 @@ import { User } from "../auth/decorator/user.decorator.js";
 export class FriendReqController {
 	constructor(private friendReq: FriendReqService) { }
 
+	@Post("send-req/:id")
+	sendRequest(@Param('id') receiverId: string, @User("id") currentId: string) {
+		return this.friendReq.sendRequest(receiverId, currentId);
+	}
+
 	@Get('friend-req')
 	getFriendRequest(@User("id") id: string) {
 		return this.friendReq.getFriendRequest(id);

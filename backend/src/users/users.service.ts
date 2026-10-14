@@ -127,4 +127,10 @@ export class UsersService {
     await this.prisma.user.delete({ where: { id } })
     return { message: "User deleted" };
   }
+
+  async getUsers() {
+		return await this.prisma.user.findMany({
+			select: { id: true, username: true },
+		});
+	}
 }

@@ -8,7 +8,7 @@ export type DataUser = {
 }
 
 async function Users({ query }: { query?: string }) {
-	const data: DataUser[] = await API("peoples", "GET"); //!change path
+	const data: DataUser[] = await API("users", "GET"); //!change path
 	if (!query) return <div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">Try searching for users</div>
 
 	const results = data.filter((user) => user.username.toLowerCase().includes(query.toLowerCase()));

@@ -1,10 +1,40 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Actions } from "../generated/prisma/enums.js";
 
 @Injectable()
 export class FriendReqService {
 	constructor(private prisma: PrismaService) { }
+
+	async sendRequest(receiverId: string, senderId: string) {
+		if (receiverId === senderId)
+			throw new BadRequestException("You can't add yourself");
+		let result = (await this.prisma.user.findMany({ where: { id: receiverId } })).length;
+		if (!result)
+			throw new NotFoundException("User not found");
+		result = (await this.prisma.friendRequest.findMany({
+			where: {
+				OR: [
+					{ senderId, receiverId },
+					{ senderId: receiverId, receiverId: senderId },
+				],
+			},
+		})).length;
+		if (result)
+			throw new BadRequestException("You can't send same request")
+		result = (await this.prisma.friends.findMany({
+			where: {
+				OR: [
+					{ user1Id: receiverId, user2Id: senderId },
+					{ user2Id: receiverId, user1Id: senderId },
+				],
+			}
+		})).length;
+		if (result)
+			throw new BadRequestException("You are already friends")
+		await this.prisma.friendRequest.create({ data: { senderId, receiverId } });
+		return { message: "send request succesfully" };
+	}
 
 	async getFriendRequest(id: string) {
 		const requests = await this.prisma.friendRequest.findMany({
@@ -20,8 +50,6 @@ export class FriendReqService {
 				receiver: { select: { id: true, username: true } }
 			},
 		});
-		if (!requests.length)
-			return "No pending requests";
 		return requests;
 	}
 
@@ -31,32 +59,30 @@ export class FriendReqService {
 			throw new NotFoundException("Friend request not found");
 		if (r.receiverId !== currentID)
 			throw new ForbiddenException("You can't accept this request")
-		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId }}))?.username;
-		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID }}))?.username;
-		return await this.prisma.$transaction([
-			this.prisma.activityLogs.create({
-				data: {
-					action: Actions.ACCEPT_FRIEND,
-					message: `You are now friends with ${senderName}`,
-					userID: currentID,
-				}
-			}),
-			this.prisma.activityLogs.create({
-				data: {
-					action: Actions.ACCEPT_FRIEND,
-					message: `You are now friends with ${receiverName}`,
-					userID: r.senderId,
-				}
-			}),
-			this.prisma.friends.create({
-				data: {
-					user1Id: r.senderId,
-					user2Id: currentID
-				},
-				select: { id: true }
-			}),
-			this.prisma.friendRequest.delete({ where: { id }, select: { id: true } })
-		])
+		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId } }))?.username;
+		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID } }))?.username;
+		await this.prisma.activityLogs.create({
+			data: {
+				action: Actions.ACCEPT_FRIEND,
+				message: `You are now friends with ${senderName}`,
+				userID: currentID,
+			}
+		});
+		await this.prisma.activityLogs.create({
+			data: {
+				action: Actions.ACCEPT_FRIEND,
+				message: `You are now friends with ${receiverName}`,
+				userID: r.senderId,
+			}
+		});
+		await this.prisma.friends.create({
+			data: {
+				user1Id: r.senderId,
+				user2Id: currentID
+			},
+		});
+		await this.prisma.friendRequest.delete({ where: { id } });
+		return { message: "friend request accepted" };
 	}
 
 	async rejectFriend(id: string, currentID: string) {
@@ -65,6 +91,7 @@ export class FriendReqService {
 			throw new NotFoundException("Friend request not found");
 		if (r[0].receiverId !== currentID)
 			throw new ForbiddenException("You can't reject this request")
-		return await this.prisma.friendRequest.delete({ where: { id }, select: { id: true } });
+		await this.prisma.friendRequest.delete({ where: { id } });
+		return { message: "friend request rejected" };
 	}
 }

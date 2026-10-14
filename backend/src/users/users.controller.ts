@@ -6,6 +6,7 @@ import { UpdateRoleDto } from "./dtos/update-role.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
 import { UpdatePassDto } from "./dtos/update-pass.dto.js";
 import { UpdateStateDto } from "./dtos/update-state.dto.js";
+import { Public } from "../auth/decorator/public.decorator.js";
 
 @Controller("users")
 export class UsersController {
@@ -54,4 +55,9 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
+  @Get()
+  @Public()
+  getUsers() {
+    return this.usersService.getUsers();
+  }
 }
