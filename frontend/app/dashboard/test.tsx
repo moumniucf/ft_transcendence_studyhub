@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 interface UserTest{
     name :string,
     age ?:number,
@@ -12,3 +13,5 @@ function test(usertest:UserTest){
 }
 
 export default test;
+=======
+>>>>>>> 7cba465e02247cccd9b5acbcb5de4392dfbb2679
