@@ -1,6 +1,6 @@
 import './page.css'
 
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button";
 
 
 function Dashboard()
@@ -15,7 +15,7 @@ function Dashboard()
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            <Button>Click to change theme mode</Button>
+            {/* <Button>Click to change theme mode</Button> */}
         </form>
     </>);
 }
