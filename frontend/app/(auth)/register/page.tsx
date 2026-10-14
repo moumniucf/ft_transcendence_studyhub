@@ -1,5 +1,4 @@
 import Button from "@/components/button";
-import LoginForm from "@/components/login-form";
 import RegisterForm from "@/components/register-form";
 import Image from "next/image";
 import Link from "next/link";

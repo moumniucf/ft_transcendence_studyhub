@@ -1,19 +1,21 @@
 import Button from "@/components/button";
 import LoginForm from "@/components/login-form";
+import Logo from "@/components/logo";
 import Image from "next/image";
 import Link from "next/link";
+import { FcGoogle } from "react-icons/fc";
 
 export default function Login() {
   return (
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
-        <Image src="dark-logo.svg" alt="Logo" width={0} height={0} className="w-36 h-auto" preload />
+        <Logo dark/>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
           <p className="text-sm text-gray-500">Sign in to continue to your workspace.</p>
         </div>
         <Button bgColor="" textColor="text-slate-700" className="border-border shadow-sm">
-          <Image src="google-logo.svg" alt="logo" width={0} height={0} className="w-4 h-auto" preload />
+          <FcGoogle className="w-5 h-auto"/>
           Google
         </Button>
         <div

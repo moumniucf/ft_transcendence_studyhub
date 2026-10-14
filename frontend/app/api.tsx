@@ -1,10 +1,20 @@
+'use server'
+
+import { cookies } from "next/headers";
+
 export async function API(path: string, method: string) {
-	const res = await fetch("http://localhost:3001/api/" + path, { method });
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
 
-	console.log(res)
+  const res = await fetch("http://localhost:3001/api/" + path, {
+    method,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-cache"
+  });
 
-	if (!res.ok)
-		throw new Error("can not fetch data");
+  console.log(res);
 
-	return res.json();
+  if (!res.ok) throw new Error("can not fetch data");
+
+  return res.json();
 }

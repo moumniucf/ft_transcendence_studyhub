@@ -48,7 +48,7 @@ export async function loginAction(_state: LoginState, formData: FormData) {
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }
 
 export async function registerAction(_state: registerState, formData: FormData) {
@@ -98,5 +98,5 @@ export async function registerAction(_state: registerState, formData: FormData) 
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }
