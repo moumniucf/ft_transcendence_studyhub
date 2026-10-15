@@ -1,7 +1,6 @@
 import Button from "@/components/button";
 import LoginForm from "@/components/login-form";
 import Logo from "@/components/logo";
-import Image from "next/image";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 
@@ -9,7 +8,7 @@ export default function Login() {
   return (
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
-        <Logo dark/>
+        <Logo dark big/>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
           <p className="text-sm text-gray-500">Sign in to continue to your workspace.</p>

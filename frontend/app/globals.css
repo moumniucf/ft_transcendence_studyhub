@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-roboto: "Inter", sans-serif;
   --specific-color: #0066ff;
   --dark-mode: #03060d;
   --light-mode: #f6f8fe;
