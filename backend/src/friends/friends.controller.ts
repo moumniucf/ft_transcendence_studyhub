@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param } from "@nestjs/common";
+import { Controller, Delete, Get, Param, ParseUUIDPipe } from "@nestjs/common";
 import { FriendsService } from "./friends.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 
@@ -12,7 +12,7 @@ export class FriendsController {
 	}
 
 	@Delete('delete-friend/:id')
-	deleteFriend(@Param('id') id: string, @User("id") currId: string) {
+	deleteFriend(@Param('id', ParseUUIDPipe) id: string, @User("id") currId: string) {
 		return this.friends.deleteFriend(id, currId);
 	}
 }

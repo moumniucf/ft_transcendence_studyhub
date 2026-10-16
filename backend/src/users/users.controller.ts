@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Patch } from "@nestjs/common";
+import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Query } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { UpdateUserDto } from "./dtos/update-user.dto.js";
@@ -57,7 +57,11 @@ export class UsersController {
 
   @Get()
   @Public()
-  getUsers() {
-    return this.usersService.getUsers();
+  getUsersByQuery(
+    @Query("q") q: string,
+    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number
+  ) {
+    if (page <= 0) throw new BadRequestException("Validation failed (must be greater than 0)");
+    return this.usersService.getUsersByQuery(q, page);
   }
 }

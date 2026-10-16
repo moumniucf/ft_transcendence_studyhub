@@ -9,7 +9,32 @@ import { DataUser } from "./page";
 import Profile from "@/public/profile.svg";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { API } from "@/app/api";
+import { MdKeyboardArrowLeft } from "react-icons/md";
+import { MdKeyboardArrowRight } from "react-icons/md";
 
+
+export function Pagination({ page }: { page: number }) {
+	const paramSearch = useSearchParams();
+	const pathname = usePathname();
+	const { push } = useRouter();
+
+	function handlePage(value: number) {
+		const params = new URLSearchParams(paramSearch);
+		params.set('page', value.toString());
+		push(`${pathname}?${params.toString()}`);
+	}
+
+
+	const displayPrev = page > 1 ? "block" : "hidden";
+	const displayNext = "block";
+
+	return (
+		<div className="flex items-center justify-center gap-10">
+			<button onClick={() => handlePage(page - 1)} className={`${displayPrev} hover:bg-[#dfe2ea] text-[#687690] pl-0 cursor-pointer duration-200 rounded-[5px] p-2.5 flex justify-center items-center gap-1 text-[17px]`}><MdKeyboardArrowLeft fontSize={25} />Previous</button>
+			<button onClick={() => handlePage(page + 1)} className={`${displayNext} hover:bg-[#dfe2ea] text-[#687690] pr-0 cursor-pointer duration-200 rounded-[5px] p-2.5 flex justify-center items-center gap-1 text-[17px]`}>Next<MdKeyboardArrowRight fontSize={25} /></button>
+		</div>
+	);
+}
 
 export function AddFriendCard({ item }: { item: DataUser }) {
 	return (
@@ -36,8 +61,9 @@ export function SearchUser() {
 
 	const handleSearch = useDebouncedCallback((value) => {
 		const params = new URLSearchParams(searchParams);
-		if (value) params.set('username', value);
-		else params.delete('username');
+		params.delete('page');
+		if (value) params.set('q', value);
+		else params.delete('q');
 
 		replace(`${pathname}?${params.toString()}`);
 	}, 300)
@@ -51,7 +77,7 @@ export function SearchUser() {
 				maxLength={25}
 				placeholder="Search by username"
 				onChange={(e) => { handleSearch(e.target.value); }}
-				defaultValue={searchParams.get('username')?.toString()}
+				defaultValue={searchParams.get('q')?.toString()}
 			/>
 		</div>
 	);

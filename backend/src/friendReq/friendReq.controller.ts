@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, Post } from "@nestjs/common";
+import { Controller, Delete, Get, Param, ParseUUIDPipe, Post } from "@nestjs/common";
 import { FriendReqService } from "./friendReq.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 
@@ -7,7 +7,7 @@ export class FriendReqController {
 	constructor(private friendReq: FriendReqService) { }
 
 	@Post("send-req/:id")
-	sendRequest(@Param('id') receiverId: string, @User("id") currentId: string) {
+	sendRequest(@Param('id', ParseUUIDPipe) receiverId: string, @User("id") currentId: string) {
 		return this.friendReq.sendRequest(receiverId, currentId);
 	}
 
@@ -17,12 +17,12 @@ export class FriendReqController {
 	}
 
 	@Post('accept/:id')
-	acceptFriend(@Param('id') id: string, @User("id") currId: string) {
+	acceptFriend(@Param('id', ParseUUIDPipe) id: string, @User("id") currId: string) {
 		return this.friendReq.acceptFriend(id, currId);
 	}
 
 	@Delete('reject/:id')
-	rejectFriend(@Param('id') id: string, @User("id") currId: string) {
+	rejectFriend(@Param('id', ParseUUIDPipe) id: string, @User("id") currId: string) {
 		return this.friendReq.rejectFriend(id, currId);
 	}
 }
