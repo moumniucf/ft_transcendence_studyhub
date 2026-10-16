@@ -1,10 +1,12 @@
+import Header from "@/components/header";
+
 export default function Profile() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-between p-24">
-      <h1 className="text-4xl font-bold">Welcome to Profile!</h1>
-      <form action="/logout" method="GET">
-        <button className="px-6 py-2 rounded-sm border border-border shadow-sm hover:bg-red-500" type="submit">logout</button>
-      </form> 
-    </main>
-  )
+    <>
+      <Header label="Profile"></Header>
+      <main className="flex">
+        Profile
+      </main>
+    </>
+  );
 }
