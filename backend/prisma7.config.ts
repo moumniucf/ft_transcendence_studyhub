@@ -7,6 +7,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: 'postgres://myuser:mypassword@localhost:5432/mydatabase',
   },
 });

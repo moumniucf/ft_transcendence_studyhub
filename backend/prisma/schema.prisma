@@ -62,3 +62,21 @@ model ActivityLogs {
   userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 }
+
+// chat
+
+model Message {
+  id      Int @id @default(autoincrement())
+  sender  String
+  content String
+  updateAt DateTime @default(now())
+}
+
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
