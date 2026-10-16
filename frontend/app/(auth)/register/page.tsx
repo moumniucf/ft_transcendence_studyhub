@@ -9,6 +9,10 @@ export default function Register() {
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
         <Logo dark big />
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
+          <p className="text-sm text-gray-500">Join thousands of students already collaborating.</p>
+        </div>
         <Button bgColor="" textColor="text-slate-700" className="border-border shadow-sm">
           <FcGoogle className="w-5 h-auto" />
           Google

@@ -17,7 +17,7 @@ const links = [
 
 export default function Aside() {
   return (
-    <aside className="flex flex-col min-w-56 bg-zinc-900 border-r border-zinc-800 sticky">
+    <aside className="flex flex-col min-w-56 h-dvh sticky top-0 bg-zinc-900 border-r border-zinc-800">
       <div className="flex justify-between py-4 px-4 items-center border-b border-zinc-800">
         <Logo />
         <FaAngleLeft className=" text-zinc-500" />
@@ -34,7 +34,19 @@ export default function Aside() {
           ))}
         </ul>
       </nav>
-      <p>dfsdfds</p>
+      <div className="px-3 py-2 border-t border-zinc-800 space-y-0.5">
+        <NavLink to="/profile">
+          <FaAngleLeft></FaAngleLeft>
+          {"profile"}
+        </NavLink>
+        <NavLink to="/setting">
+          <FaAngleLeft></FaAngleLeft>
+          {"setting"}
+        </NavLink>
+        <NavLink to="/louout">
+          <FaAngleLeft></FaAngleLeft>
+        </NavLink>
+      </div>
     </aside>
   );
 }
