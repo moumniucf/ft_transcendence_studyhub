@@ -1,23 +1,28 @@
+"use client"
+// import { count } from 'console';
+import { useState } from "react";
 import { Button } from '../../@/components/ui/button';
 import './page.css'
 
+
 function Dashboard()
 {
+    const [counter, setCounter] = useState(0);
     function test(){
-        alert("TEASTTT");
+        return (setCounter(counter + 1));
     }
     return (<>
         <p>Dashboard</p>
-        <form>
+        {/* <form> */}
             <input className="search" type="text" placeholder="Search courses,rooms,notes..."/>
             <button className="NewRoom">+ New room</button>
-            {/* <button className="CreatRoom">+ Creat Room</button> */}
             <div>Rooms joined</div>
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            <Button onClick={test}>Click to change theme mode</Button>
-        </form>
+            <button className="Button" onClick={test}>Click</button>
+            <p>Counter : {counter}</p>
+        {/* </form> */}
     </>);
 }
 

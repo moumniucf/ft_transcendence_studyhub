@@ -38,3 +38,75 @@ Error Boundaries
 Code Splitting & Lazy Loading (Suspense, lazy)
 
 Virtual DOM & Reconciliation
+////////////////////////////////////////////////////////////////////////////////////////////////
+Phase 1: L'essentiel
+
+1. Components
+Kifach tqsem UI l pieces sghar, reusable, b7al Navbar, Sidebar, RoomCard, Dashboard.
+Essential
+
+
+
+
+2. JSX / TSX
+Kifach tkteb UI dakhel JavaScript/TypeScript, o kifach t3red variables o expressions f JSX.
+Essential
+
+
+
+
+3. Props
+Kifach parent component ysift data l child component, bach t3awed testa3mel nafs component b data mokhtalfa.
+Essential
+
+
+
+
+4. State — useState
+Kifach t7afed 3la data li katetbdel, b7al search input, room name, participants, o kifach had taghyir kayupdate UI.
+Essential
+
+
+
+
+5. Events o Forms
+onClick, onChange, onSubmit, controlled inputs, validation o kifach tdir logique dyal Create Room.
+Essential
+
+
+
+
+6. Conditional Rendering o Lists
+if, ternary, &&, map(), key. Matalan, t3red rooms li jat mn API, ola message ila ma kayn 7ta room.
+Essential
+
+
+
+Phase 2: Hooks
+Hooks homa functions dyal React katkhallik testa3mel capabilities dyal React dakhel function components.
+Hook	Dour dyalo
+useState	Data li katetbdel
+useEffect	Side effects b7al fetch data ola synchronisation m3a external systems
+useContext	Twsel l data shared bla ma tdouz props f kol niveau
+useRef	T7afed 3la value bla ma ttrigger re-render, ola twsel l DOM element
+Custom hooks	Tjme3 logique reusable f function b7al useRooms()
+Mola7ada: ma khassekch t3ref ga3 hooks mn lwel. Bda b useState, mn be3d useEffect, o zid lba9i 7sab l7aja.
+Phase 3: Data o architecture
+Mlli tfhem l'essentiel, zid had concepts:
+- Immutability: kifach tbdel arrays o objects bla ma tmodifyhom directement.
+- Lifting state up: kifach t7et state f parent ila bzaf dyal components khas-hom yst3mloha.
+- API o fetch: kifach tjib o tsift data l backend.
+- Loading / Error states: kifach t3red loading, success, o errors.
+- Routing: kifach t7rek bin pages.
+- React + TypeScript: types dyal props, state, events, o API responses.
+Chno khassek t3ref mzyan 9bel ma tbda project?
+Ila bghiti tkhdem b React o Next.js, rkez b had tartib:
+1. Components + JSX/TSX
+2. Props
+3. State + useState
+4. Events + Forms
+5. Conditional rendering + Lists
+6. useEffect + API
+7. Immutability + Lifting state
+8. TypeScript m3a React
+9. Routing o organisation dyal project

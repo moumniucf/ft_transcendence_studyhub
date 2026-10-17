@@ -19,3 +19,12 @@
     padding: 5px;
     /* transform: rotate(500deg); */
 }
+
+.Button{
+    background-color: black;
+    color: aliceblue;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 60px;
+}
