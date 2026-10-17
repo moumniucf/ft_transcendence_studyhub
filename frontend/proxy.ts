@@ -20,7 +20,13 @@ export const config = {
   matcher: [
     "/login",
     "/register",
+    "/dashboard",
+    "/rooms",
+    "/friends",
+    "/chat",
+    "/files",
     "/profile",
-    "/friends"
+    "/admin",
+    "/settings",
   ],
 };
