@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, ParseUUIDPipe } from "@nestjs/common";
+import { BadRequestException, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Query } from "@nestjs/common";
 import { FriendsService } from "./friends.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 
@@ -6,9 +6,18 @@ import { User } from "../auth/decorator/user.decorator.js";
 export class FriendsController {
 	constructor(private friends: FriendsService) { }
 
-	@Get('get-friends')
-	getMyFriends(@User("id") id: string) {
-		return this.friends.getMyFriends(id);
+	@Get('friends')
+	getMyFriends(
+		@User("id") id: string,
+		@Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number
+	) {
+		if (page <= 0) throw new BadRequestException("Validation failed (must be greater than 0)");
+		return this.friends.getMyFriends(id, page);
+	}
+
+	@Get('number-friends')
+	numberOfFriends(@User("id") id: string) {
+		return this.friends.numberOfFriends(id);
 	}
 
 	@Delete('delete-friend/:id')

@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, ParseUUIDPipe, Post } from "@nestjs/common";
+import { BadRequestException, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query } from "@nestjs/common";
 import { FriendReqService } from "./friendReq.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 
@@ -12,8 +12,17 @@ export class FriendReqController {
 	}
 
 	@Get('friend-req')
-	getFriendRequest(@User("id") id: string) {
-		return this.friendReq.getFriendRequest(id);
+	getFriendRequest(
+		@User("id") id: string,
+		@Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number
+	) {
+		if (page <= 0) throw new BadRequestException("Validation failed (must be greater than 0)");
+		return this.friendReq.getFriendRequest(id, page);
+	}
+
+	@Get('number-friend-req')
+	numberfriendReqs(@User("id") id: string) {
+		return this.friendReq.numberfriendReqs(id);
 	}
 
 	@Post('accept/:id')

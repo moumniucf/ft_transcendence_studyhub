@@ -5,7 +5,8 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
-	async getMyFriends(currentId: string) {
+	async getMyFriends(currentId: string, page: number) {
+		const n = 12;
 		const r = await this.prisma.friends.findMany({
 			where: {
 				OR: [
@@ -17,9 +18,22 @@ export class FriendsService {
 				id: true,
 				user1: { select: { id: true, username: true } },
 				user2: { select: { id: true, username: true } },
-			}
+			},
+			skip: n * (page - 1),
+			take: n,
 		});
 		return r;
+	}
+
+	async numberOfFriends(currentId: string) {
+		return await this.prisma.friends.count({
+			where: {
+				OR: [
+					{ user1Id: currentId },
+					{ user2Id: currentId }
+				],
+			},
+		})
 	}
 
 	async deleteFriend(id: string, currentId: string) {

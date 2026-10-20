@@ -6,7 +6,6 @@ import { UpdateRoleDto } from "./dtos/update-role.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
 import { UpdatePassDto } from "./dtos/update-pass.dto.js";
 import { UpdateStateDto } from "./dtos/update-state.dto.js";
-import { Public } from "../auth/decorator/public.decorator.js";
 
 @Controller("users")
 export class UsersController {
@@ -56,12 +55,19 @@ export class UsersController {
   }
 
   @Get()
-  @Public()
   getUsersByQuery(
-    @Query("q") q: string,
-    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number
+    @User("id") id: string,
+    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query("q") q?: string,
   ) {
+    if (!q) return [];
     if (page <= 0) throw new BadRequestException("Validation failed (must be greater than 0)");
-    return this.usersService.getUsersByQuery(q, page);
+    return this.usersService.getUsersByQuery(q, page, id);
+  }
+
+  @Get("number-users")
+  numberOfUsersByQuery(@User("id") id: string, @Query('q') q?: string) {
+    if (!q) return 0;
+    return this.usersService.numberOfUsersByQuery(q, id);
   }
 }

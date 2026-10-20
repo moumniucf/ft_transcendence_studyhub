@@ -36,7 +36,8 @@ export class FriendReqService {
 		return { message: "send request succesfully" };
 	}
 
-	async getFriendRequest(id: string) {
+	async getFriendRequest(id: string, page: number) {
+		const n = 12;
 		const requests = await this.prisma.friendRequest.findMany({
 			where: {
 				OR: [
@@ -49,8 +50,22 @@ export class FriendReqService {
 				sender: { select: { id: true, username: true } },
 				receiver: { select: { id: true, username: true } }
 			},
+			skip: n * (page - 1),
+			take: n,
+			orderBy: { receiver: { username: "desc" } }
 		});
 		return requests;
+	}
+
+	async numberfriendReqs(id: string) {
+		return await this.prisma.friendRequest.count({
+			where: {
+				OR: [
+					{ senderId: id },
+					{ receiverId: id }
+				]
+			}
+		});
 	}
 
 	async acceptFriend(id: string, currentID: string) {

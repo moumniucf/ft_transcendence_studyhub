@@ -128,13 +128,17 @@ export class UsersService {
     return { message: "User deleted" };
   }
 
-  async getUsersByQuery(q: string, page: number) {
-    const n = 6;
+  async getUsersByQuery(q: string, page: number, id: string) {
+    const n = 12;
     return await this.prisma.user.findMany({
-      where: { username: { contains: q } },
+      where: { NOT:{ id }, username: { contains: q } },
       select: { id: true, username: true },
       skip: n * (page - 1),
       take: n,
     });
+  }
+
+  async numberOfUsersByQuery(q: string, id: string) {
+    return await this.prisma.user.count({ where: { NOT:{ id }, username: { contains: q } }, });
   }
 }
