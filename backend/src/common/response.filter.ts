@@ -1,0 +1,50 @@
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from "@nestjs/common";
+import { Response } from "express";
+
+@Catch()
+export class ResponseExceptionFilter implements ExceptionFilter {
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const context = host.switchToHttp();
+    const response = context.getResponse<Response>();
+
+    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+
+    const exceptionResponse = exception instanceof HttpException ? exception.getResponse() : {};
+
+    const body =
+      typeof exceptionResponse === "object"
+        ? (exceptionResponse as Record<string, unknown>)
+        : {};
+
+    const rawMessage = typeof exceptionResponse === "string" ? exceptionResponse : body["message"];
+
+    const details = Array.isArray(rawMessage) ? rawMessage : undefined;
+
+    const message = typeof rawMessage === "string" ? rawMessage : details ? "Validation failed" : "Request failed";
+
+    const code = typeof body["code"] === "string" ? body["code"] : this.getErrorCode(status);
+
+    response.status(status).json({
+      code,
+      message,
+      ...(details ? { details } : {})
+    });
+  }
+
+  private getErrorCode(status: number): string {
+    switch (status) {
+      case 400:
+        return "BAD_REQUEST";
+      case 401:
+        return "UNAUTHORIZED";
+      case 403:
+        return "FORBIDDEN";
+      case 404:
+        return "NOT_FOUND";
+      case 409:
+        return "CONFLICT";
+      default:
+        return status >= 500 ? "INTERNAL_SERVER_ERROR" : "HTTP_ERROR";
+    }
+  }
+}
