@@ -1,22 +1,20 @@
 import Aside from "@/components/aside";
-import { CurrentUserProvider, User } from "@/lib/auth-provider";
-import { API, ApiError } from "../api";
+import { CurrentUserProvider } from "@/lib/auth-provider";
+import { API } from "../api";
+import { ApiError, User } from "@/lib/types";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  let user: User;
+  let user: User | undefined;
 
   try {
-    const data = await API<User>("users/m", "GET");
-
-    if (!data) return;
-
-    const user: User = {
-      id: data.id,
-      username: data.username,
-      role: data.role,
-    };
+    user = await API<User>("users/me", "GET");
   } catch (error) {
-    console.log(error);
+    if (error instanceof ApiError) {
+      console.log(error.code);
+      console.log(error.message);
+    } else {
+      console.log(error);
+    }
   }
 
   return (

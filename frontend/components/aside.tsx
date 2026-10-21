@@ -42,7 +42,7 @@ export default function Aside() {
       border-r border-zinc-800 bg-zinc-900
       font-medium transition-transform duration-300 ease-in-out
       lg:sticky lg:top-0 lg:z-auto lg:translate-x-0
-      ${ isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0" }
+      -translate-x-full
     `}
     >
       <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">

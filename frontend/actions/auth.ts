@@ -63,7 +63,7 @@ export async function registerAction(_state: registerState, formData: FormData) 
       values: { username, email },
       message: "",
     };
-
+  console.log("sdsd")
   try {
     const response = await fetch("http://localhost:3001/api/auth/register", {
       method: "POST",
@@ -74,7 +74,10 @@ export async function registerAction(_state: registerState, formData: FormData) 
 
     const data = await response.json();
 
+    console.log("1")
+
     if (!response.ok)
+    console.log(response)
       return {
         errors: {
           username: data.message === "Username already exists" ? [data.message] : undefined,
@@ -84,7 +87,11 @@ export async function registerAction(_state: registerState, formData: FormData) 
         values: { username, email },
       };
 
+    console.log("3")
+
     const cookieStore = await cookies();
+
+    console.log("2")
 
     cookieStore.set("token", data.accessToken, {
       httpOnly: true,
