@@ -8,6 +8,7 @@ import { FriendsModule } from "./friends/friends.module.js";
 import { ActivityLogsModule } from "./activityLogs/activityLogs.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { NoteModule } from "./Notes/Note.Module.js";
+import { CategoriesModule } from "./categories/categories.module.js";
 
 @Module({
   imports: [
@@ -19,8 +20,9 @@ import { NoteModule } from "./Notes/Note.Module.js";
     ActivityLogsModule,
     PrismaModule,
     NoteModule,
+    CategoriesModule,
     ConfigModule.forRoot({ isGlobal: true,
-        envFilePath: '.env.example',
+        envFilePath: '.env',
      })
   ],
 })
