@@ -1,16 +1,20 @@
 "use client"
-// import { count } from 'console';
-import { useState } from "react";
 import { Button } from '../../@/components/ui/button';
+import {   Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger, } from '../../@/components/ui/dialog';
 import './page.css'
 
 
 function Dashboard()
 {
-    const [counter, setCounter] = useState(0);
-    function test(){
-        return (setCounter(counter + 1));
-    }
     return (<>
         <p>Dashboard</p>
         {/* <form> */}
@@ -20,9 +24,7 @@ function Dashboard()
             <div>Session</div>
             <div>Hours studied</div>
             <div>Files shared</div>
-            <button className="Button" onClick={test}>Click</button>
-            <p>Counter : {counter}</p>
-        {/* </form> */}
+        </form>
     </>);
 }
 
