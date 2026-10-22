@@ -15,12 +15,12 @@ export class CreateFileDto {
 
     @IsString()
     @IsNotEmpty()
-    @Length(2, 64)
+    @Length(1, 255)
     name: string;
     
     @IsString()
     @IsNotEmpty()
-    @Length(2, 16)
+    @Length(1, 16)
     extension: string;
 
     @IsInt()

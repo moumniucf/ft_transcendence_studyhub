@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, Query } from "@nestjs/common";
 import { CreateFileDto } from "./dto/create-file.dto.js"
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
 import { type File as PrismaFile, Prisma } from "../generated/prisma/client.js";
+import { isString } from "class-validator";
 
 
 @Injectable()
@@ -86,6 +87,33 @@ export class FilesService {
             }
             throw error;
         }
+    }
+
+    async searchFiles(query: string | undefined, uploaderId: string){
+        if (query !== undefined && typeof query !== 'string')
+            throw new BadRequestException("Search query must be a string")
+        const trimmedQuery = query?.trim();
+        if (!trimmedQuery)
+            return [];
+        if (trimmedQuery.length > 255)
+            throw new BadRequestException("Search query is too long")
+        const escapedQuery = trimmedQuery
+            .replaceAll("\\", "\\\\")
+            .replaceAll("%", "\\%")
+            .replaceAll("_", "\\_")
+        const files = await this.prisma.file.findMany({
+            where:{
+                uploaderId,
+                name:{
+                    contains: escapedQuery, 
+                    mode: 'insensitive',
+                }
+            },
+            orderBy:{
+                uploadedAt: 'desc',
+            }
+        })
+        return files.map(file => this.serializeFile(file))
     }
 
     async deleteFileBy(id : string, uploaderId: string){
