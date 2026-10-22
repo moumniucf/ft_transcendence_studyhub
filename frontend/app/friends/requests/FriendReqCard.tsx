@@ -21,12 +21,12 @@ function Receiver({ item }: { item: DataRequest }) {
 			<div className="flex justify-center items-center gap-x-3">
 				<button
 					onClick={async () => {await API(`accept/${item.id}`, "POST"); router.refresh();} }
-					className="rounded-[5px] px-2.5 py-1.75 cursor-pointer duration-100 flex justify-center items-center gap-x-2.5 hover:opacity-80 bg-(--specific-color) text-[#fdfdfd]">
+					className="rounded-md px-2.5 py-1.75 cursor-pointer duration-200 flex justify-center items-center gap-x-2.5 hover:scale-95 bg-(--specific-color) text-[#fdfdfd]">
 					<LuUserRoundCheck fontSize={20} />Accept
 				</button>
 				<button
 					onClick={async () => {await API(`reject/${item.id}`, "DELETE"); router.refresh();} }
-					className="rounded-[5px] px-2.5 py-1.75 cursor-pointer duration-100 flex justify-center items-center gap-x-2.5 hover:opacity-80 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
+					className="rounded-md px-2.5 py-1.75 cursor-pointer duration-200 flex justify-center items-center gap-x-2.5 hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
 					<LuUserRoundX fontSize={20} />Reject
 				</button>
 			</div>
@@ -43,7 +43,7 @@ function Sender({ item }: { item: DataRequest }) {
 					{item.receiver.username.length > 10 ? item.receiver.username.substring(0, 10) + "..." : item.receiver.username}
 				</Link>
 			</div>
-			<div className="w-8/10 rounded-[5px] px-2.5 py-1.75 cursor-wait flex justify-center items-center gap-x-1.25 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">Pending...</div>
+			<div className="w-8/10 rounded-md px-2.5 py-1.75 cursor-wait flex justify-center items-center gap-x-1.25 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">Pending...</div>
 		</li>
 	);
 }

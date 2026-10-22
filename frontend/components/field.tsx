@@ -9,7 +9,7 @@ type FieldTypes = {
 
 export default function Field({ lable, name, type, placeholder, defaultValue, error }: FieldTypes) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 w-full">
       <label htmlFor={name} className="text-sm font-medium text-gray-700">
         {lable}
       </label>

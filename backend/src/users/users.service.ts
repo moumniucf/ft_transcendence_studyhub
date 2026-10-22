@@ -131,7 +131,7 @@ export class UsersService {
   async getUsersByQuery(q: string, page: number, id: string) {
     const n = 12;
     return await this.prisma.user.findMany({
-      where: { NOT:{ id }, username: { contains: q } },
+      where: { NOT: { id }, username: { contains: q } },
       select: { id: true, username: true },
       skip: n * (page - 1),
       take: n,
@@ -139,6 +139,6 @@ export class UsersService {
   }
 
   async numberOfUsersByQuery(q: string, id: string) {
-    return await this.prisma.user.count({ where: { NOT:{ id }, username: { contains: q } }, });
+    return await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q } }, });
   }
 }

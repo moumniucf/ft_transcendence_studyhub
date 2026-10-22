@@ -6,7 +6,26 @@ export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
 	async getMyFriends(currentId: string, page: number) {
+		const where = {
+			OR: [
+				{ user1Id: currentId },
+				{ user2Id: currentId }
+			]
+		}
 		const n = 12;
+		//return await this.prisma.$transaction([
+		//	this.prisma.friends.findMany({
+		//		where,
+		//		select: {
+		//			id: true,
+		//			user1: { select: { id: true, username: true } },
+		//			user2: { select: { id: true, username: true } },
+		//		},
+		//		skip: n * (page - 1),
+		//		take: n,
+		//	}),
+		//	this.prisma.friends.count({ where })
+		//])
 		const r = await this.prisma.friends.findMany({
 			where: {
 				OR: [

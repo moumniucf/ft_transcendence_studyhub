@@ -37,7 +37,27 @@ export class FriendReqService {
 	}
 
 	async getFriendRequest(id: string, page: number) {
+		const where = {
+			OR: [
+				{ senderId: id },
+				{ receiverId: id }
+			]
+		};
 		const n = 12;
+		//return await this.prisma.$transaction([
+		//	this.prisma.friendRequest.findMany({
+		//		where,
+		//		select: {
+		//			id: true,
+		//			sender: { select: { id: true, username: true } },
+		//			receiver: { select: { id: true, username: true } }
+		//		},
+		//		skip: n * (page - 1),
+		//		take: n,
+		//		orderBy: { receiver: { username: "desc" } }
+		//	}),
+		//	this.prisma.friendRequest.count({ where })
+		//])
 		const requests = await this.prisma.friendRequest.findMany({
 			where: {
 				OR: [

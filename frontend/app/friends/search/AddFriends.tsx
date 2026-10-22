@@ -30,7 +30,7 @@ export function AddFriendCard({ item }: { item: DataUser }) {
       </div>
       <button
         onClick={() => sendFriend(item.id)}
-        className="w-full bg-(--specific-color) py-2.5 px-3.75 rounded-[7px] text-[#e5ebff] cursor-pointer duration-200 hover:opacity-80 flex justify-center items-center gap-x-1.25"
+        className="w-full bg-(--specific-color) py-2.5 px-3.75 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 flex justify-center items-center gap-x-1.25"
       >
         <AiOutlineUserAdd fontSize={20} />
         add
@@ -63,7 +63,7 @@ export function SearchUser() {
         color="#afbcdb"
       />
       <input
-        className="w-full text-[16px] py-2.5 px-10 rounded-[7px] border-solid border border-[#afbcdb] outline-none bg-[#fdfdfd] placeholder:text-[#8d9ab3]"
+        className="w-full text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-[#fdfdfd] placeholder:text-[#8d9ab3]"
         maxLength={25}
         placeholder="Search by username"
         onChange={(e) => {
