@@ -7,6 +7,8 @@ import {
     Param,
     ParseUUIDPipe,
     Patch,
+    UploadedFile,
+    Query,
 } from "@nestjs/common";
 
 import { CreateFileDto } from "./dto/create-file.dto.js";
@@ -34,6 +36,14 @@ export class FilesController {
         @User('id') uploaderId: string
     ){
         return this.filesService.createFile(body, uploaderId);
+    }
+
+    @Get('search')
+    searchFiles(
+        @Query('q') query: string,
+        @User('id') UploaderId: string
+    ){
+        return this.filesService.searchFiles(query, UploaderId);
     }
 
     @Get(':id')

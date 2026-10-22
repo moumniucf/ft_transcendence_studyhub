@@ -15,13 +15,13 @@ export class UpdateFileDto {
 
     @IsString()
     @IsNotEmpty()
-    @Length(2, 64)
+    @Length(1, 255)
     @ValidateIf((_, value) => value !== undefined)
     name?: string;
     
     @IsString()
     @IsNotEmpty()
-    @Length(2, 16)
+    @Length(1, 16)
     @ValidateIf((_, value) => value !== undefined)
     extension?: string;
 
