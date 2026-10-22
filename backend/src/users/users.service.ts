@@ -2,91 +2,88 @@ import { ConflictException, Injectable, NotFoundException, UnauthorizedException
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import bcrypt from "bcrypt";
+import { ErrorCode } from "../common/types.js";
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: { username: string, email: string, password: string }) {
-    return await this.prisma.user.create({ data })
+  async create(data: { fullname: string; username: string; email: string; password: string }) {
+    return await this.prisma.user.create({ data });
   }
 
   async findById(id: string) {
     const user = await this.prisma.user.findUnique({
-      where: { id }, omit: { password: true }
-    })
+      where: { id },
+      omit: { password: true },
+    });
 
-    if (!user)
-      throw new NotFoundException("User not exists");
+    if (!user) throw new NotFoundException("User not exists");
 
-    return user
+    return user;
   }
 
   async findByIdToAuth(id: string) {
     return await this.prisma.user.findUnique({
-      where: { id }, select: { role: true, isBlocked: true }
-    })
+      where: { id },
+      select: { role: true, isBlocked: true },
+    });
   }
 
   async findByUsernameOrEmail(username: string, email: string) {
     return await this.prisma.user.findFirst({
-      where: { OR: [{ username }, { email }] }
-    })
+      where: { OR: [{ username }, { email }] },
+    });
   }
 
   async findByEmailWithPassword(email: string) {
     return await this.prisma.user.findUnique({
-      where: { email }, omit: { password: false }
-    })
+      where: { email },
+      omit: { password: false },
+    });
   }
 
-  async updateData(id: string, data: { username?: string, email?: string }) {
+  async updateData(id: string, data: { fullname?: string; username?: string; email?: string; bio?: string }) {
     const user = await this.findById(id);
-    if (Object.keys(data).length === 0)
-      return { message: "Nothing to update" };
+    if (Object.keys(data).length === 0) return { message: "No changes provided" };
 
     if (data.username && data.username !== user.username) {
       const dbUser = await this.prisma.user.findUnique({
-        where: { username: data.username }
-      })
+        where: { username: data.username },
+      });
 
-      if (dbUser)
-        throw new ConflictException("Username already exists");
-
+      if (dbUser) throw new ConflictException({ code: ErrorCode.USERNAME_EXISTS, message: "Username already exists" });
     }
 
     if (data.email && data.email !== user.email) {
       const dbUser = await this.prisma.user.findUnique({
-        where: { email: data.email }
-      })
+        where: { email: data.email },
+      });
 
-      if (dbUser)
-        throw new ConflictException("Email already exists");
-
+      if (dbUser) throw new ConflictException({ code: ErrorCode.EMAIL_EXISTS, message: "Email already exists" });
     }
 
-    await this.prisma.user.update({ data, where: { id } })
-    return { message: "User Updated" };
-
+    await this.prisma.user.update({ data, where: { id } });
+    return { message: "Profile updated successfully" };
   }
 
-  async updatePassword(id: string, data: { currentPass: string, newPass: string }) {
+  async updatePassword(id: string, data: { currentPass: string; newPass: string }) {
     const user = await this.prisma.user.findUnique({
-      where: { id }, omit: { password: false }
-    })
+      where: { id },
+      omit: { password: false },
+    });
 
-    if (!user)
-      throw new NotFoundException("User not exists");
+    if (!user) throw new NotFoundException("User not exists");
 
     const valid = await bcrypt.compare(data.currentPass, user.password);
-    if (!valid)
-      throw new UnauthorizedException("Wrong current password");
+    if (!valid) throw new UnauthorizedException("Wrong current password");
 
     const hashedPassword = await bcrypt.hash(data.newPass, 12);
 
     await this.prisma.user.update({
-      data: { password: hashedPassword }, where: { id }
-    })
+      data: { password: hashedPassword },
+      where: { id },
+    });
 
     return { message: "Password Updated" };
   }
@@ -94,12 +91,12 @@ export class UsersService {
   async updateRole(id: string, role: Role) {
     const user = await this.findById(id);
 
-    if (user.role === role)
-      return { message: "Role is already set" };
+    if (user.role === role) return { message: "Role is already set" };
 
     await this.prisma.user.update({
-      data: { role }, where: { id }
-    })
+      data: { role },
+      where: { id },
+    });
 
     return { message: "Role Updated" };
   }
@@ -109,22 +106,23 @@ export class UsersService {
 
     if (user.isBlocked === isBlocked) {
       return {
-        message: isBlocked ? "User already blocked" : "User already not blocked"
-      }
+        message: isBlocked ? "User already blocked" : "User already not blocked",
+      };
     }
 
     await this.prisma.user.update({
-      data: { isBlocked }, where: { id }
-    })
+      data: { isBlocked },
+      where: { id },
+    });
 
     return {
-      message: isBlocked ? 'User blocked' : 'User unblocked',
+      message: isBlocked ? "User blocked" : "User unblocked",
     };
   }
 
   async remove(id: string) {
-    await this.findById(id);
-    await this.prisma.user.delete({ where: { id } })
+    const user = await this.findById(id);
+    await this.prisma.user.delete({ where: { id } });
     return { message: "User deleted" };
   }
 }

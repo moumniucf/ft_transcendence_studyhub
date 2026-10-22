@@ -1,3 +1,17 @@
+export const ErrorCode = {
+  BAD_REQUEST: "bad_request",
+  UNAUTHORIZED: "unauthorized",
+  FORBIDDEN: "forbidden",
+  NOT_FOUND: "not_found",
+  CONFLICT: "conflict",
+  INTERNAL_ERROR: "internal_error",  
+  EMAIL_EXISTS: "email_exists",
+  USERNAME_EXISTS: "username_exists",
+  INVALID_CREDENTIALS: "invalid_credentials",
+  ACCOUNT_BLOCKED: "account_blocked",
+  INVALID_TOKEN: "invalid_token"
+} as const;
+
 export class ApiError extends Error {
   constructor(
     public code: string,
@@ -9,6 +23,10 @@ export class ApiError extends Error {
   }
 }
 
+export type Token = {
+  accessToken: string;
+};
+
 export type User = {
   id: string;
   username: string;
@@ -19,4 +37,3 @@ export type User = {
   createdAt: string;
   updatedAt: string;
 };
-

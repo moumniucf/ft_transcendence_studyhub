@@ -1,11 +1,12 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from "@nestjs/common";
 import { Response } from "express";
+import { ErrorCode } from "./types.js";
 
 @Catch()
 export class ResponseExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
-    const response = context.getResponse<Response>();
+    const response: Response = context.getResponse();
 
     const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
@@ -34,17 +35,17 @@ export class ResponseExceptionFilter implements ExceptionFilter {
   private getErrorCode(status: number): string {
     switch (status) {
       case 400:
-        return "BAD_REQUEST";
+        return ErrorCode.BAD_REQUEST;
       case 401:
-        return "UNAUTHORIZED";
+        return ErrorCode.UNAUTHORIZED;
       case 403:
-        return "FORBIDDEN";
+        return ErrorCode.FORBIDDEN;
       case 404:
-        return "NOT_FOUND";
+        return ErrorCode.NOT_FOUND;
       case 409:
-        return "CONFLICT";
+        return ErrorCode.CONFLICT;
       default:
-        return status >= 500 ? "INTERNAL_SERVER_ERROR" : "HTTP_ERROR";
+        return ErrorCode.INTERNAL_ERROR;
     }
   }
 }

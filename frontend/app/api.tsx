@@ -1,6 +1,6 @@
 "use server";
 
-import { ApiError } from "@/lib/types";
+import { ApiError, ErrorCode } from "@/lib/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -23,7 +23,7 @@ export async function API<T>(path: string, method: string = "GET", body?: unknow
   const data = await res.json();
 
   if (!res.ok) {
-    if (data.code == "INVALID_TOKEN") redirect("/login");
+    if (data.code == ErrorCode.INVALID_TOKEN) redirect("/login");
 
     throw new ApiError(data.code, data.message, data.details);
   }

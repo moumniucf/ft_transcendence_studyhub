@@ -1,4 +1,4 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { Reflector } from "@nestjs/core";
@@ -6,7 +6,7 @@ import { IS_PUBLIC } from "../decorator/public.decorator.js";
 import { IS_ADMIN } from "../decorator/admin.decorator.js";
 import { UsersService } from "../../users/users.service.js";
 import { Role } from "../../generated/prisma/enums.js";
-import { JwtPayload } from "../decorator/user.decorator.js";
+import { ErrorCode, JwtPayload } from "../../common/types.js";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -29,15 +29,15 @@ export class AuthGuard implements CanActivate {
     const authHeader = request.headers.authorization;
     if (!authHeader)
       throw new UnauthorizedException({
-        code: "INVALID_TOKEN",
+        code: ErrorCode.INVALID_TOKEN,
         message: "access denied, Missing token"
       });
 
     const [type, token] = authHeader.split(" ");
     if (!token || type !== "Bearer")
       throw new UnauthorizedException({
-        code: "INVALID_TOKEN",
-        message: "access denied, invalid token"
+        code: ErrorCode.INVALID_TOKEN,
+        message: "access denied, Missing token"
       });
 
     let payload: JwtPayload;
@@ -49,20 +49,20 @@ export class AuthGuard implements CanActivate {
       )
     } catch (error) {
       throw new UnauthorizedException({
-        code: "INVALID_TOKEN",
+        code: ErrorCode.INVALID_TOKEN,
         message: "access denied, invalid token"
       });
     }
 
     const user = await this.userService.findByIdToAuth(payload.id);
 
-    if (!user) throw new NotFoundException({
-      code: "INVALID_TOKEN",
-      message: "your account no longer exists"
+    if (!user) throw new UnauthorizedException({
+      code: ErrorCode.INVALID_TOKEN,
+      message: "account no longer exists"
     })
 
     if (user.isBlocked) throw new ForbiddenException({
-      code: "INVALID_TOKEN",
+      code: ErrorCode.ACCOUNT_BLOCKED,
       message: "your account is blocked"
     })
 
