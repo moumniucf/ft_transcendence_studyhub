@@ -18,7 +18,7 @@ export function Pagination({ page, total }: { page: number; total: number }) {
 	}
 
 	return (
-		<div className="w-full flex items-center justify-center gap-10">
+		<div className="w-full mt-5 flex items-center justify-center gap-10">
 			<button
 				onClick={() => (displayPrev ? handlePage(page - 1) : null)}
 				className={`text-[#687690] pl-0 ${displayPrev ? ('cursor-pointer hover:bg-[#F1F3F8] hover:text-gray-900') : 'text-gray-400'} duration-200 rounded-[5px] p-2.5 flex justify-center items-center gap-1 text-[17px]`}
