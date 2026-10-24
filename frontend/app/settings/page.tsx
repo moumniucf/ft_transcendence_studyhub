@@ -7,8 +7,7 @@ import Button from "@/components/button";
 import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { GoTrash } from "react-icons/go";
-import { ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
-
+import { ConfirmToaster, ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
 
 function DeleteAccount() {
 	return (
@@ -16,7 +15,7 @@ function DeleteAccount() {
 			<h3 className="w-full text-[20px] font-semibold">Delete Account</h3>
 			<p className="w-full text-gray-500 text-sm pb-2">You are about to permanently delete your account and all associated data. We can not restore it after this step</p>
 			<Button
-				onClick={() => WarningToaster("Account Deleted")}
+				onClick={() => ConfirmToaster("Are you sure you want to delete your account?", () => SuccessToaster("Account Deleted"))}
 				textColor="text-red-500"
 				bgColor="bg-white"
 				className="w-max cursor-pointer hover:bg-red-500 hover:text-white duration-300">
@@ -34,7 +33,7 @@ function Password() {
 			<Field lable="Current Password" name="current password" type="password" />
 			<Field lable="New Password" name="new password" type="password" />
 			<Button
-				onClick={() => SuccessToaster("Data Changed")}
+				onClick={() => WarningToaster("Data Changed")}
 				textColor="text-white"
 				bgColor="bg-(--specific-color)"
 				className="cursor-pointer hover:scale-95 duration-300" >

@@ -5,8 +5,9 @@ import Button from './button';
 export function SuccessToaster(message: string, duration: number = 2000) {
 	toast.success(message, {
 		classNames: {
-			toast: "!border-green-500 !bg-green-200",
-			title: "!font-semibold"
+			toast: "!border-[#22BB33] !bg-[#22BB33]",
+			title: "!font-semibold !text-white",
+			icon: "!text-white"
 		},
 		duration,
 		toasterId: "toastNormal",
@@ -16,8 +17,9 @@ export function SuccessToaster(message: string, duration: number = 2000) {
 export function ErrorToaster(message: string, duration: number = 2000) {
 	toast.error(message, {
 		classNames: {
-			toast: "!border-red-500 !bg-red-200",
-			title: "!font-semibold"
+			toast: "!border-[#bb2124] !bg-[#bb2124]",
+			title: "!font-semibold !text-white",
+			icon: "!text-white"
 		},
 		duration,
 		toasterId: "toastNormal",
@@ -28,8 +30,9 @@ export function ErrorToaster(message: string, duration: number = 2000) {
 export function WarningToaster(message: string, duration: number = 2000) {
 	toast.warning(message, {
 		classNames: {
-			toast: "!border-amber-500 !bg-[#FFF1B8]",
-			title: "!font-semibold"
+			toast: "!border-[#FFCC00] !bg-[#FFCC00]",
+			title: "!font-semibold ",
+			icon: ""
 		},
 		duration,
 		toasterId: "toastNormal",
@@ -39,7 +42,7 @@ export function WarningToaster(message: string, duration: number = 2000) {
 export function InfoToaster(message: string, duration: number = 2000) {
 	toast.info(message, {
 		classNames: {
-			toast: "!border-[#0066ff] !bg-[#B8D4FF]",
+			toast: "!border-[#5bc0de] !bg-[#5bc0de]",
 			title: "!font-semibold"
 		},
 		duration,
@@ -47,15 +50,28 @@ export function InfoToaster(message: string, duration: number = 2000) {
 	});
 }
 
-export function Confirm(message: string = "Are you user?") {
-	toast(message, {
+export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () => void) {
+	const id = toast(message, {
 		classNames: {
-			toast: "!border-gray-700 !bg-gray-200",
-			title: "!font-semibold"
+			toast: "!border-(--specific-color) !bg-[#E3F2FD] !gap-5 !flex !flex-col",
+			title: "!font-semibold !text-center",
+			closeButton: "!bg-(--specific-color) !text-white !border-(--specific-color) hover:!text-(--specific-color) hover:!bg-white"
 		},
 		toasterId: "toastConfirm",
 		duration: Infinity,
-		action: <Button bgColor='bg-(--specific-color)' textColor='text-white' className='cursor-pointer hover:scale-95 border-(--specific-color)'>confirm</Button>,
-		cancel: <Button bgColor='bg-white' textColor='text-black' className='cursor-pointer hover:scale-95'>cancel</Button>
+		action: (
+			<Button
+				onClick={() => {
+					onConfirm();
+					toast.dismiss(id)
+				}}
+				bgColor='bg-(--specific-color)'
+				textColor='text-white'
+				className='px-5 self-end cursor-pointer hover:scale-95 border-(--specific-color)'
+			>
+				confirm
+			</Button>
+		),
+		closeButton: true,
 	});
 }

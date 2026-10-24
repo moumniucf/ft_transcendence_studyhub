@@ -30,7 +30,7 @@ export function AddFriendCard({ item }: { item: DataUser }) {
       </div>
       <button
         onClick={() => sendFriend(item.id)}
-        className="w-full bg-(--specific-color) py-2.5 px-3.75 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 flex justify-center items-center gap-x-1.25"
+        className="w-full bg-(--specific-color) py-2.5 px-3.75 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
       >
         <AiOutlineUserAdd fontSize={20} />
         add
