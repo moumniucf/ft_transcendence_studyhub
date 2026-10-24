@@ -1,34 +1,33 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from '../users/users.service.js';
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { UsersService } from "../users/users.service.js";
 import bcrypt from "bcrypt";
-import { JwtService } from '@nestjs/jwt';
-import { RegisterDto } from './dtos/register.dto.js';
-import { LoginDto } from './dtos/login.dto.js';
-import { JwtPayload } from './decorator/user.decorator.js';
+import { JwtService } from "@nestjs/jwt";
+import { RegisterDto } from "./dtos/register.dto.js";
+import { LoginDto } from "./dtos/login.dto.js";
+import { ErrorCode, JwtPayload } from "../common/types.js";
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly users: UsersService,
-    private readonly jwt: JwtService
-  ) { }
+    private readonly jwt: JwtService,
+  ) {}
 
   async register(registerDto: RegisterDto) {
-  
-    const dbUser = await this.users.findByUsernameOrEmail(registerDto.username,registerDto.email)
+    const dbUser = await this.users.findByUsernameOrEmail(registerDto.username, registerDto.email);
     if (dbUser) {
       if (registerDto.username === dbUser.username)
-        throw new ConflictException("Username already exists")
-      else
-        throw new ConflictException("Email already exists")
+        throw new ConflictException({ code: ErrorCode.USERNAME_EXISTS, message: "Username already exists" });
+      else throw new ConflictException({ code: ErrorCode.EMAIL_EXISTS, message: "Email already exists" });
     }
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 12);
 
     const newUser = await this.users.create({
+      fullname: registerDto.fullname,
       username: registerDto.username,
       email: registerDto.email,
-      password: hashedPassword
+      password: hashedPassword,
     });
 
     const payload: JwtPayload = { id: newUser.id };
@@ -38,18 +37,18 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-
     const user = await this.users.findByEmailWithPassword(loginDto.email);
 
-    const valid = user && await bcrypt.compare(loginDto.password, user.password);
-    if (!user || !valid) throw new UnauthorizedException("Invalid email or password");
+    const valid = user && (await bcrypt.compare(loginDto.password, user.password));
+    if (!user || !valid)
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS, message: "Invalid email or password" });
 
-    if (user.isBlocked) throw new ForbiddenException("Your account is blocked");
+    if (user.isBlocked)
+      throw new ForbiddenException({ code: ErrorCode.ACCOUNT_BLOCKED, message: "Your account has been blocked" });
 
     const payload: JwtPayload = { id: user.id };
     const accessToken = await this.jwt.signAsync(payload);
 
     return { accessToken };
   }
-
 }

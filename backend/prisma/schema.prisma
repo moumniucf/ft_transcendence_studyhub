@@ -23,11 +23,13 @@ enum Actions {
 
 model User {
   id               String          @id @default(uuid())
+  fullname         String
   username         String          @unique
   email            String          @unique
   password         String
-  role             Role            @default(USER)
+  bio              String          @default("I'm new here")
   avatar           String          @default("./uploads/avatars/default-avatar.png")
+  role             Role            @default(USER)
   isBlocked        Boolean         @default(false)
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
