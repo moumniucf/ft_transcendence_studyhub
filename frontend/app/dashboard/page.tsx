@@ -1,4 +1,5 @@
 "use client"
+import {Label} from '../../@/components/ui/label';
 import {Button} from '../../@/components/ui/button';
 import {Dialog,
   DialogContent,
@@ -12,31 +13,38 @@ import {Select,
     SelectValue,
     SelectContent,
     SelectGroup} from '../../@/components/ui/select'
-import './page.css'
+import { useState } from 'react';
+// import './page.css'
 
 
 function CreatRoom()
 {
+    const[roomName,setRoomName] = useState("");
+    const[category,setCategory] = useState("");
+    const[description,setDescrption] = useState("");
+    // const[privte,setPrivate] = useState(false);
     return (<>
     <Dialog >
         <DialogTrigger>
             <Button className="NewRoom">+ New room</Button>
         </DialogTrigger>
         <DialogContent>
+        <form action="">
             <DialogHeader>
                 <DialogTitle>Create a study room</DialogTitle>
             </DialogHeader>
-            <p>Room name</p>
-            <form>
-                <Input type="text" placeholder='e.g. Algorithms Study Group'/>
-            </form>
-            <p>Category</p>
-            <Select>
+            <div className="space-y-2">
+                <Label>Room name</Label>
+                <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group'/>
+                {/* <p>{roomName}</p> */}
+            </div>
+            <Label>Category</Label>
+            <Select value={category} onValueChange={(value) => setCategory(value)}>
                 <SelectTrigger>
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectGroup /*className="bg-white"*/>
+                    <SelectGroup>
                         <SelectItem value="Computer Science">Computer Science</SelectItem>
                         <SelectItem value="Mathematics">Mathematics</SelectItem>
                         <SelectItem value="Chemistry">Chemistry</SelectItem>
@@ -51,11 +59,11 @@ function CreatRoom()
                 </SelectContent>
             </Select>
             <p>Description</p>
-            <form>
-                <Input type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
-            </form>
-            <Button>Creat Room</Button>
+            <Input value={description} onChange={e => setDescrption(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
+            {/* <p>{description}</p> */}
+            <Button type="submit">Create Room</Button>
             {/* <input type="checkbox"/> */}
+        </form>
         </DialogContent>
     </Dialog>
     </>);

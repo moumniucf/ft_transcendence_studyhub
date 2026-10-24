@@ -110,3 +110,213 @@ Ila bghiti tkhdem b React o Next.js, rkez b had tartib:
 7. Immutability + Lifting state
 8. TypeScript m3a React
 9. Routing o organisation dyal project
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////
+1️⃣ Build UI
+Awel haja, 9ad interface.
+Dialog
+
+↓
+
+Form
+
+↓
+
+Inputs
+
+↓
+
+Button
+
+🎯 Goal: user y9der y3ammer form.
+2️⃣ Create State
+Kol field khaso state.
+Room Name
+
+Category
+
+Description
+
+Visibility
+
+🎯 Goal: React y3rf ach user kaykteb.
+3️⃣ Connect Inputs
+Kol Input khaso:
+value
+
+↓
+
+onChange
+
+↓
+
+state
+
+🎯 Goal: data tb9a synchronized m3a React.
+4️⃣ Validation
+Qbl submit.
+
+Example:
+Room Name
+
+↓
+
+required
+
+Category
+
+↓
+
+required
+
+Description
+
+↓
+
+optional
+
+🎯 Goal: maytsiftech data ghalta.
+5️⃣ Submit
+User kayklik:
+Create Room
+
+↓
+handleSubmit()
+
+🎯 Goal: tjm3 data.
+6️⃣ Build Object
+{
+
+name,
+
+category,
+
+description,
+
+visibility
+
+}
+
+🎯 Goal: had object howa li ghadi tsifto l backend.
+7️⃣ API Call
+POST /rooms
+
+🎯 Goal: room ttsna3 f database.
+8️⃣ Loading
+Mlli user yklik.
+
+Button
+Create Room
+
+↓
+Creating...
+
+🎯 Goal: mayklikch 10 mrat.
+9️⃣ Success
+Backend rja3 success.
+
+↓
+
+Toast
+Room created successfully
+
+🎯 Goal: feedback l user.
+🔟 Close Dialog
+Success
+
+↓
+
+Dialog katsdd.
+1️⃣1️⃣ Redirect
+/rooms/:id
+
+🎯 Goal: user ydkhol direct l room li sna3.
+1️⃣2️⃣ Error Handling
+Ila backend rja3 error.
+
+↓
+
+Toast
+Room already exists
+
+Aw
+Something went wrong
+
+🎯 Goal: user y3rf chno w93.
+Flow kaml
+User
+
+↓
+
+Open Dialog
+
+↓
+
+Fill Form
+
+↓
+
+State Updates
+
+↓
+
+Validation
+
+↓
+
+Submit
+
+↓
+
+Create Object
+
+↓
+
+POST /rooms
+
+↓
+
+Loading
+
+↓
+
+Success
+
+↓
+
+Toast
+
+↓
+
+Close Dialog
+
+↓
+
+Navigate to Room
+
+F frontend dyalk daba (qbl backend)
+Khassek ghir had 6 steps:
+
+✅ UI
+
+↓
+
+✅ useState
+
+↓
+
+✅ onChange
+
+↓
+
+✅ handleSubmit
+
+↓
+
+✅ console.log(data)
+
+↓
+
+✅ Validation
+
+Mlli ykml backend, bddl console.log() b fetch/axios, w zid loading, toast, w redirect. Hadi hiya logique standard f Next.js applications b7al StudyHub.
