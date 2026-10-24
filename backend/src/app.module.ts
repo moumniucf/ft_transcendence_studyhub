@@ -6,6 +6,10 @@ import { FriendReqtModule } from "./friendReq/friendReq.module.js";
 import { FindPeopleModule } from "./findPeople/findPeople.module.js";
 import { FriendsModule } from "./friends/friends.module.js";
 import { ActivityLogsModule } from "./activityLogs/activityLogs.module.js";
+import { PrismaModule } from "./prisma/prisma.module.js";
+import { NoteModule } from "./Notes/Note.Module.js";
+import { CategoriesModule } from "./categories/categories.module.js";
+import { FilesModule } from "./files/files.module.js";
 
 @Module({
   imports: [
@@ -15,7 +19,13 @@ import { ActivityLogsModule } from "./activityLogs/activityLogs.module.js";
     FindPeopleModule,
     FriendsModule,
     ActivityLogsModule,
-    ConfigModule.forRoot({ isGlobal: true })
+    PrismaModule,
+    NoteModule,
+    CategoriesModule,
+    FilesModule,
+    ConfigModule.forRoot({ isGlobal: true,
+        envFilePath: '.env',
+     })
   ],
 })
 export class AppModule {}

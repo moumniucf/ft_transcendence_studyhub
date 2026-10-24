@@ -38,6 +38,7 @@ model User {
   user1            Friends[]       @relation("User1")
   user2            Friends[]       @relation("User2")
   activityUserLogs ActivityLogs[]  @relation("UserActivity")
+  uploadedFiles    File[]
 }
 
 model FriendRequest {
@@ -63,4 +64,40 @@ model ActivityLogs {
   userID    String
   userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+}
+
+// chat
+
+model Message {
+  id       Int      @id @default(autoincrement())
+  sender   String
+  content  String
+  updateAt DateTime @default(now())
+}
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  files File[]
+}
+
+model File {
+  id          String    @id @default(uuid())
+  name        String
+  extension   String
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  uploaderId  String?
+  uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  size        BigInt?
+  description String?
+  uploadedAt  DateTime  @default(now())
 }
