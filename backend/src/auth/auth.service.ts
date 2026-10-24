@@ -5,6 +5,7 @@ import { JwtService } from "@nestjs/jwt";
 import { RegisterDto } from "./dtos/register.dto.js";
 import { LoginDto } from "./dtos/login.dto.js";
 import { ErrorCode, JwtPayload } from "../common/types.js";
+import { AuthResponseDto } from "./dtos/auth.dto.js";
 
 @Injectable()
 export class AuthService {
@@ -31,9 +32,9 @@ export class AuthService {
     });
 
     const payload: JwtPayload = { id: newUser.id };
-    const accessToken = await this.jwt.signAsync(payload);
+    const token = await this.jwt.signAsync(payload);
 
-    return { accessToken };
+    return { token };
   }
 
   async login(loginDto: LoginDto) {
@@ -47,8 +48,8 @@ export class AuthService {
       throw new ForbiddenException({ code: ErrorCode.ACCOUNT_BLOCKED, message: "Your account has been blocked" });
 
     const payload: JwtPayload = { id: user.id };
-    const accessToken = await this.jwt.signAsync(payload);
+    const token = await this.jwt.signAsync(payload);
 
-    return { accessToken };
+    return { token };
   }
 }

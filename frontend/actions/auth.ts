@@ -19,14 +19,13 @@ export async function loginAction(_state: LoginState, formData: FormData) {
       message: "",
     };
 
-  let data: Token;
-
   try {
-    data = await API<Token>("auth/login", "POST", { email, password });
+
+    const data = await API<Token>("auth/login", "POST", { email, password });
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", data.token, {
       httpOnly: true,
       path: "/",
     });
@@ -65,14 +64,12 @@ export async function registerAction(_state: registerState, formData: FormData) 
       message: "",
     };
 
-  let data: Token;
-
   try {
-    data = await API<Token>("auth/register", "POST", { fullname, username, email, password });
+    const data = await API<Token>("auth/register", "POST", { fullname, username, email, password });
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", data.token, {
       httpOnly: true,
       path: "/",
     });
