@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import {Label} from '../../@/components/ui/label';
 import {Button} from '../../@/components/ui/button';
 import {Dialog,
@@ -19,24 +19,24 @@ import { useState } from 'react';
 
 function CreatRoom()
 {
+
     const[roomName,setRoomName] = useState("");
     const[category,setCategory] = useState("");
     const[description,setDescrption] = useState("");
-    // const[privte,setPrivate] = useState(false);
+
     return (<>
     <Dialog >
         <DialogTrigger>
             <Button className="NewRoom">+ New room</Button>
         </DialogTrigger>
         <DialogContent>
-        <form action="">
+        <form>
             <DialogHeader>
                 <DialogTitle>Create a study room</DialogTitle>
             </DialogHeader>
             <div className="space-y-2">
                 <Label>Room name</Label>
                 <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group'/>
-                {/* <p>{roomName}</p> */}
             </div>
             <Label>Category</Label>
             <Select value={category} onValueChange={(value) => setCategory(value)}>
@@ -61,7 +61,7 @@ function CreatRoom()
             <p>Description</p>
             <Input value={description} onChange={e => setDescrption(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
             {/* <p>{description}</p> */}
-            <Button type="submit">Create Room</Button>
+            <Button disabled={!roomName.trim() || !category || !description.trim()}  type="submit">Create Room</Button>
             {/* <input type="checkbox"/> */}
         </form>
         </DialogContent>
@@ -70,3 +70,29 @@ function CreatRoom()
 }
 
 export default CreatRoom;
+
+
+    // const[privte,setPrivate] = useState(false);
+//     function submitValidation(){
+//         let newError = {roomName:"", category:"", description:""};
+//         if (!roomName.trim())
+//             newError.roomName = "Room Name is required";
+//         if (!category)
+//             newError.category = "Category is required";
+//         if (!description.trim())
+//             newError.description = "Description is required";
+//         setErrors(newError);
+//         return (Object.values(newError).every(error => error === ""));
+//     }
+
+
+//     function handleSubmit(e){
+//         e.preventDefault();
+//         const isValid = submitValidation();
+//         if (!isValid)
+//         {
+//             console.log("Failed");
+//             return;
+//         }
+//         console.log("Succes");
+// }
