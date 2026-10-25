@@ -3,16 +3,19 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import bcrypt from "bcrypt";
 import { ErrorCode } from "../common/types.js";
+import { CreateUserDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
+import { UserResDto } from "./dtos/response.dto.js";
+import { MessageResDto } from "../common/response.dto.js";
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: { fullname: string; username: string; email: string; password: string }) {
+  async create(data: CreateUserDto) {
     return await this.prisma.user.create({ data });
   }
 
-  async findById(id: string) {
+  async findById(id: string): Promise<UserResDto> {
     const user = await this.prisma.user.findUnique({
       where: { id },
       omit: { password: true },
@@ -43,7 +46,7 @@ export class UsersService {
     });
   }
 
-  async updateData(id: string, data: { fullname?: string; username?: string; email?: string; bio?: string }) {
+  async updateData(id: string, data: UpdateUserDto): Promise<MessageResDto> {
     const user = await this.findById(id);
     if (Object.keys(data).length === 0) return { message: "No changes provided" };
 
@@ -67,7 +70,7 @@ export class UsersService {
     return { message: "Profile updated successfully" };
   }
 
-  async updatePassword(id: string, data: { currentPass: string; newPass: string }) {
+  async updatePassword(id: string, data: UpdatePasswordDto): Promise<MessageResDto> {
     const user = await this.prisma.user.findUnique({
       where: { id },
       omit: { password: false },
@@ -75,10 +78,10 @@ export class UsersService {
 
     if (!user) throw new NotFoundException("User not exists");
 
-    const valid = await bcrypt.compare(data.currentPass, user.password);
+    const valid = await bcrypt.compare(data.password, user.password);
     if (!valid) throw new UnauthorizedException("Wrong current password");
 
-    const hashedPassword = await bcrypt.hash(data.newPass, 12);
+    const hashedPassword = await bcrypt.hash(data.newPasword, 12);
 
     await this.prisma.user.update({
       data: { password: hashedPassword },
@@ -88,7 +91,7 @@ export class UsersService {
     return { message: "Password Updated" };
   }
 
-  async updateRole(id: string, role: Role) {
+  async updateRole(id: string, role: Role): Promise<MessageResDto> {
     const user = await this.findById(id);
 
     if (user.role === role) return { message: "Role is already set" };
@@ -101,7 +104,7 @@ export class UsersService {
     return { message: "Role Updated" };
   }
 
-  async updateState(id: string, isBlocked: boolean) {
+  async updateState(id: string, isBlocked: boolean): Promise<MessageResDto> {
     const user = await this.findById(id);
 
     if (user.isBlocked === isBlocked) {
@@ -120,7 +123,7 @@ export class UsersService {
     };
   }
 
-  async remove(id: string) {
+  async remove(id: string): Promise<MessageResDto> {
     const user = await this.findById(id);
     await this.prisma.user.delete({ where: { id } });
     return { message: "User deleted" };

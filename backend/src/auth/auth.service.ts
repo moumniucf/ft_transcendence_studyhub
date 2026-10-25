@@ -2,10 +2,9 @@ import { ConflictException, ForbiddenException, Injectable, UnauthorizedExceptio
 import { UsersService } from "../users/users.service.js";
 import bcrypt from "bcrypt";
 import { JwtService } from "@nestjs/jwt";
-import { RegisterDto } from "./dtos/register.dto.js";
-import { LoginDto } from "./dtos/login.dto.js";
 import { ErrorCode, JwtPayload } from "../common/types.js";
-import { AuthResponseDto } from "./dtos/auth.dto.js";
+import { LoginDto, RegisterDto } from "./dtos/auth.dto.js";
+import { AuthResDto } from "./dtos/response.dto.js";
 
 @Injectable()
 export class AuthService {
@@ -14,7 +13,7 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto): Promise<AuthResDto> {
     const dbUser = await this.users.findByUsernameOrEmail(registerDto.username, registerDto.email);
     if (dbUser) {
       if (registerDto.username === dbUser.username)
@@ -37,7 +36,7 @@ export class AuthService {
     return { token };
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto): Promise<AuthResDto> {
     const user = await this.users.findByEmailWithPassword(loginDto.email);
 
     const valid = user && (await bcrypt.compare(loginDto.password, user.password));

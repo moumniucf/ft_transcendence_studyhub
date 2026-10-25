@@ -30,7 +30,6 @@ export async function loginAction(_state: LoginState, formData: FormData) {
       path: "/",
     });
   } catch (error) {
-    console.log(error);
     if (error instanceof ApiError) {
       if (error.code === ErrorCode.INVALID_CREDENTIALS || error.code === ErrorCode.ACCOUNT_BLOCKED)
         return {

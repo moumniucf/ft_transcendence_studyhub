@@ -25,15 +25,6 @@ export class ApiError extends Error {
   }
 }
 
-export type Token = components["schemas"]["AuthResponseDto"];
-
-export type User = {
-  id: string;
-  username: string;
-  email: string;
-  role: "admin" | "user";
-  avatar: string;
-  isBlocked: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Token = components["schemas"]["AuthResDto"];
+export type User = components["schemas"]["UserResDto"];
+export type Message = components["schemas"]["MessageResDto"];

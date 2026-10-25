@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "gen:types": "openapi-typescript http://localhost:3001/api-json -o lib/api.d.ts"
+    "gen:types": "openapi-typescript http://localhost:3000/api-json -o lib/api.d.ts"
   },
   "dependencies": {
     "next": "16.3.8",

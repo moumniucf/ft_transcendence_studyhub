@@ -360,15 +360,72 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UpdateUserDto: Record<string, never>;
-        UpdatePassDto: Record<string, never>;
-        UpdateRoleDto: Record<string, never>;
-        UpdateStateDto: Record<string, never>;
-        RegisterDto: Record<string, never>;
-        AuthResponseDto: {
+        UserResDto: {
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
+            /** @example /uploads/avatar.png */
+            avatar: string;
+            /** @example false */
+            isBlocked: boolean;
+            /** @example USER */
+            role: string;
+            /**
+             * Format: date-time
+             * @example date
+             */
+            createdAt: string;
+        };
+        UpdateUserDto: {
+            /** @example ahmed rasta */
+            fullname?: string;
+            /** @example rasta2000 */
+            username?: string;
+            /** @example rasta@gmail.com */
+            email?: string;
+            /** @example i am new here */
+            bio?: string;
+        };
+        MessageResDto: {
+            /** @example success */
+            message: string;
+        };
+        UpdatePasswordDto: {
+            /** @example 123456a */
+            password: string;
+        };
+        UpdateRoleDto: {
+            /** @example USER */
+            role: string;
+        };
+        UpdateStateDto: {
+            /** @example false */
+            isBlocked: boolean;
+        };
+        AuthResDto: {
             token: string;
         };
-        LoginDto: Record<string, never>;
+        RegisterDto: {
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example 123456a */
+            password: string;
+        };
+        LoginDto: {
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example 123456a */
+            password: string;
+        };
         CreateNoteDto: Record<string, never>;
         UpdateNoteDto: Record<string, never>;
         CreateCategoryDto: Record<string, never>;
@@ -393,11 +450,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserResDto"];
+                };
             };
         };
     };
@@ -410,11 +469,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -431,11 +492,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -448,15 +511,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdatePassDto"];
+                "application/json": components["schemas"]["UpdatePasswordDto"];
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -475,11 +540,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -498,11 +565,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -517,11 +586,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -538,12 +609,18 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponseDto"];
+                    "application/json": components["schemas"]["AuthResDto"];
                 };
             };
         };
@@ -561,12 +638,18 @@ export interface operations {
             };
         };
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponseDto"];
+                    "application/json": components["schemas"]["AuthResDto"];
                 };
             };
         };

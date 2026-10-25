@@ -12,14 +12,22 @@ export default async function Layout({ children }: { children: React.ReactNode }
   let user: User | undefined;
 
   try {
-    user = await API<User>("users/me", "GET");
+    const res = await API<User>("users/me", "GET");
+
+    if (res.ok)
+      user = res.data;
+    else
+      throw new ApiError(res.error.code, res.error.message, res.error.details)
+
   } catch (error) {
     // this line is requierd for redirection to work in case of invalid token
     if (isRedirectError(error)) throw error;
 
+    // this is backend response with error code ( handle it as you want )
     if (error instanceof ApiError && error.code === ErrorCode.NOT_FOUND)
       redirect("/logout");
 
+    // this is general error ( handle it as you want )
     throw new Error("Oops! Something went wrong");
   }
 

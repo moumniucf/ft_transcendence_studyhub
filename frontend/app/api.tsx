@@ -6,7 +6,9 @@ import { redirect } from "next/navigation";
 
 const API_URL = "http://localhost:3000/api/";
 
-export async function API<T>(path: string, method: string = "GET", body?: unknown): Promise<T> {
+export type ApiResult<T> = { ok: true; data: T, error: { code: string; message: string; details?: string[] }}
+
+export async function API<T>(path: string, method: string = "GET", body?: unknown): Promise<ApiResult<T>> {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
@@ -25,8 +27,8 @@ export async function API<T>(path: string, method: string = "GET", body?: unknow
   if (!res.ok) {
     if (data.code == ErrorCode.INVALID_TOKEN || data.code == ErrorCode.ACCOUNT_BLOCKED) redirect("/logout");
 
-    throw new ApiError(data.code, data.message, data.details);
+    return { ok: false, error: { code: data.code, message: data.message, details: data.details } };
   }
 
-  return data;
+  return { ok: true, data };
 }
