@@ -26,11 +26,12 @@ model User {
   fullname         String
   username         String          @unique
   email            String          @unique
-  password         String
+  password         String?
   bio              String          @default("I'm new here")
   avatar           String          @default("./uploads/avatars/default-avatar.png")
   role             Role            @default(USER)
   isBlocked        Boolean         @default(false)
+  googleId         String?         @unique
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   sentRequests     FriendRequest[] @relation("Sender")

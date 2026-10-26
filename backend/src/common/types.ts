@@ -13,5 +13,6 @@ export const ErrorCode = {
   USERNAME_EXISTS: "username_exists",
   INVALID_CREDENTIALS: "invalid_credentials",
   ACCOUNT_BLOCKED: "account_blocked",
-  INVALID_TOKEN: "invalid_token"
+  INVALID_TOKEN: "invalid_token",
+  OAUTH_LOGIN: "oauth_login"
 } as const;
