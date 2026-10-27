@@ -116,6 +116,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_googleCallBack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/friend-req": {
         parameters: {
             query?: never;
@@ -361,20 +393,20 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         UserResDto: {
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
             /** @example ahmed rasta */
             fullname: string;
             /** @example rasta2000 */
             username: string;
             /** @example rasta@gmail.com */
             email: string;
-            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
-            id: string;
             /** @example /uploads/avatar.png */
             avatar: string;
-            /** @example false */
-            isBlocked: boolean;
             /** @example USER */
             role: string;
+            /** @example false */
+            isBlocked: boolean;
             /**
              * Format: date-time
              * @example date
@@ -407,9 +439,6 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
         };
-        AuthResDto: {
-            token: string;
-        };
         RegisterDto: {
             /** @example ahmed rasta */
             fullname: string;
@@ -419,6 +448,9 @@ export interface components {
             email: string;
             /** @example 123456a */
             password: string;
+        };
+        AuthResDto: {
+            token: string;
         };
         LoginDto: {
             /** @example rasta@gmail.com */
@@ -609,12 +641,6 @@ export interface operations {
             };
         };
         responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -638,12 +664,6 @@ export interface operations {
             };
         };
         responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -651,6 +671,42 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuthResDto"];
                 };
+            };
+        };
+    };
+    AuthController_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_googleCallBack: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

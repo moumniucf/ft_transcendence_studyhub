@@ -1,9 +1,9 @@
-import { ApiProperty, OmitType, PickType } from "@nestjs/swagger";
+import { ApiProperty, IntersectionType, OmitType, PickType } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsString, Matches, MaxLength, MinLength } from "class-validator";
-import { CreateUserDto } from "../../users/dtos/user.dto.js";
+import { NormalPasswordDto, UserDto } from "../../users/dtos/user.dto.js";
 
-export class RegisterDto extends OmitType(CreateUserDto, ["password"] as const) {
+export class RegisterDto extends UserDto {
   @ApiProperty({example: "123456a"})
   @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
@@ -18,4 +18,4 @@ export class RegisterDto extends OmitType(CreateUserDto, ["password"] as const) 
   password: string;
 }
 
-export class LoginDto extends PickType(CreateUserDto, ["email", "password"] as const) {}
+export class LoginDto extends IntersectionType( PickType(UserDto, ["email"] as const), NormalPasswordDto) {}

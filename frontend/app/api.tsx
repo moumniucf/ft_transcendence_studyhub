@@ -1,12 +1,10 @@
 "use server";
 
-import { ApiError, ErrorCode } from "@/lib/types";
+import { ApiResult, ErrorCode } from "@/lib/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-const API_URL = "http://localhost:3000/api/";
-
-export type ApiResult<T> = { ok: true; data: T, error: { code: string; message: string; details?: string[] }}
+const API_URL = "http://localhost:3001/api/";
 
 export async function API<T>(path: string, method: string = "GET", body?: unknown): Promise<ApiResult<T>> {
   const cookieStore = await cookies();

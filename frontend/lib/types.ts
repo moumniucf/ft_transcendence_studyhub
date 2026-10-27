@@ -11,19 +11,12 @@ export const ErrorCode = {
   USERNAME_EXISTS: "username_exists",
   INVALID_CREDENTIALS: "invalid_credentials",
   ACCOUNT_BLOCKED: "account_blocked",
+  LOGIN_BLOCKED: "login_blocked",
   INVALID_TOKEN: "invalid_token",
+  OAUTH_LOGIN: "oauth_login"
 } as const;
 
-export class ApiError extends Error {
-  constructor(
-    public code: string,
-    message: string,
-    public details?: string[],
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string; details?: string[] } };
 
 export type Token = components["schemas"]["AuthResDto"];
 export type User = components["schemas"]["UserResDto"];

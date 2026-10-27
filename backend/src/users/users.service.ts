@@ -3,7 +3,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import bcrypt from "bcrypt";
 import { ErrorCode } from "../common/types.js";
-import { CreateUserDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
+import { UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 
@@ -11,7 +11,7 @@ import { MessageResDto } from "../common/response.dto.js";
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserDto) {
+  async create(data: { fullname: string; username: string; email: string; password?: string, googleId?: string }) {
     return await this.prisma.user.create({ data });
   }
 
@@ -24,6 +24,13 @@ export class UsersService {
     if (!user) throw new NotFoundException("User not exists");
 
     return user;
+  }
+
+  async findByGoogleId(googleId: string) {
+    return await this.prisma.user.findUnique({
+      where: { googleId },
+      omit: { password: true },
+    });
   }
 
   async findByIdToAuth(id: string) {
@@ -39,10 +46,23 @@ export class UsersService {
     });
   }
 
+  async findByEmail(email: string) {
+    return await this.prisma.user.findUnique({
+      where: { email },
+    });
+  }
+
   async findByEmailWithPassword(email: string) {
     return await this.prisma.user.findUnique({
       where: { email },
       omit: { password: false },
+    });
+  }
+
+  async updateGoogleId(id: string, googleId: string) {
+    return await this.prisma.user.update({
+      where: { id },
+      data: { googleId }
     });
   }
 
@@ -78,7 +98,9 @@ export class UsersService {
 
     if (!user) throw new NotFoundException("User not exists");
 
-    const valid = await bcrypt.compare(data.password, user.password);
+    if (!user.password) return { message: "Google Users Can't set Password" };
+
+    const valid = await bcrypt.compare(data.newPasword, user.password);
     if (!valid) throw new UnauthorizedException("Wrong current password");
 
     const hashedPassword = await bcrypt.hash(data.newPasword, 12);

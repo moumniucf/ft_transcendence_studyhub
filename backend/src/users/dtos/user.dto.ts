@@ -1,18 +1,33 @@
-import { ApiProperty, ApiPropertyOptional, OmitType, PartialType, PickType } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import {
-  IsBoolean,
-  IsEmail,
-  IsOptional,
-  IsString,
-  MaxLength,
-  MinLength,
-  IsEnum,
-  Matches
-} from "class-validator";
+import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength, IsEnum, Matches } from "class-validator";
 import { Role } from "../../generated/prisma/enums.js";
 
-export class CreateUserDto {
+export class NormalPasswordDto {
+  @ApiProperty({ example: "123456a" })
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MinLength(6)
+  @MaxLength(72)
+  password: string;
+}
+
+export class StrictPasswordDto {
+  @ApiProperty({ example: "123456a" })
+  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MinLength(6)
+  @MaxLength(72)
+  @Matches(/[a-zA-Z]/, {
+    message: "Password must contain a letter.",
+  })
+  @Matches(/[0-9]/, {
+    message: "Password must contain a number.",
+  })
+  password: string;
+}
+
+export class UserDto {
   @ApiProperty({ example: "ahmed rasta" })
   @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
@@ -32,16 +47,9 @@ export class CreateUserDto {
   @IsEmail()
   @MaxLength(254)
   email: string;
-
-  @ApiProperty({ example: "123456a" })
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
-  @IsString()
-  @MinLength(6)
-  @MaxLength(72)
-  password: string;
 }
 
-export class UpdateUserDto extends PartialType(OmitType(CreateUserDto, ["password"] as const)) {
+export class UpdateUserDto extends PartialType(UserDto) {
   @ApiPropertyOptional({ example: "i am new here" })
   @IsString()
   @IsOptional()
@@ -62,7 +70,7 @@ export class UpdateRoleDto {
   role: Role;
 }
 
-export class UpdatePasswordDto extends PickType(CreateUserDto, ["password"] as const) {
+export class UpdatePasswordDto extends NormalPasswordDto {
   @IsString()
   @MinLength(6)
   @MaxLength(72)

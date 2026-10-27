@@ -16,6 +16,7 @@ export default function Login() {
         <Button bgColor="" textColor="text-slate-700" className="border-border shadow-sm">
           <FcGoogle className="w-5 h-auto"/>
           Google
+          <Link href="http://localhost:3001/api/auth/google"> Gooooogle</Link>
         </Button>
         <div
           className="
