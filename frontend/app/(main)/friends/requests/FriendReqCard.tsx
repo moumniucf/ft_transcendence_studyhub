@@ -8,7 +8,6 @@ import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
 import { API } from "@/app/api";
 import { useRouter } from "next/navigation";
 import { FriendReqDto } from "@/lib/types";
-import { CheckActions } from "@/actions/checkActions";
 
 async function acceptFriend(path: string, method: string) {
 	const res = await API(path, method);
@@ -31,7 +30,7 @@ async function rejectFriend(path: string, method: string) {
 function Receiver({ item }: { item: FriendReqDto }) {
 	const router = useRouter();
 	return (
-		<li className="max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+		<li className="bg-white max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<div className="max-md:gap-4 gap-2 flex items-center ">
 				<Image src={Profile} alt="profile" width={70} preload />
 				<div className="flex flex-col gap-1">
@@ -74,7 +73,7 @@ function Receiver({ item }: { item: FriendReqDto }) {
 
 function Sender({ item }: { item: FriendReqDto }) {
 	return (
-		<li className="max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+		<li className="bg-white max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<div className="max-md:gap-4 gap-2 flex items-center ">
 				<Image src={Profile} alt="profile" width={70} preload />
 				<div className="flex flex-col gap-1">

@@ -10,7 +10,6 @@ import Profile from "@/public/profile.svg";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { ErrorCode, SearchDto } from "@/lib/types";
 import { ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
-import { CheckActions } from "@/actions/checkActions";
 import { API } from "@/app/api";
 
 async function sendFriend(id: string, method: string) {
@@ -38,7 +37,7 @@ async function sendFriend(id: string, method: string) {
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
   return (
-    <li className="max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+    <li className="bg-white max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
       <div className="max-md:gap-4 gap-2 flex items-center ">
         <Image src={Profile} alt="profile" width={70} preload />
         <div className="flex flex-col gap-1">

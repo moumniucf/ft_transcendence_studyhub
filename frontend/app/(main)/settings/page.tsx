@@ -8,13 +8,12 @@ import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { GoTrash } from "react-icons/go";
 import { ConfirmToaster, ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
-import Header from "@/components/header";
 
 function DeleteAccount() {
   return (
-    <div className="w-full flex flex-col items-end gap-2 border border-solid border-border rounded-[10px] p-5">
-      <h3 className="w-full text-[20px] font-semibold">Delete Account</h3>
-      <p className="w-full text-gray-500 text-sm pb-2">You are about to permanently delete your account and all associated data. We can not restore it after this step</p>
+    <div className="w-full bg-white flex flex-col items-end gap-2 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
+      <h3 className="w-full max-md:text-[18px] text-[20px] font-semibold">Delete Account</h3>
+      <p className="w-full text-gray-500 max-md:text-[11px] text-sm pb-2">You are about to permanently delete your account and all associated data. We can not restore it after this step</p>
       <Button
         onClick={() => ConfirmToaster("Are you sure you want to delete your account?", () => SuccessToaster("Account Deleted"))}
         textColor="text-red-500"
@@ -29,8 +28,8 @@ function DeleteAccount() {
 
 function Password() {
   return (
-    <div className="w-full flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] p-5">
-      <h3 className="text-[20px] font-semibold w-full">Change Password</h3>
+    <div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
+      <h3 className="max-md:text-[18px] text-[20px] font-semibold w-full">Change Password</h3>
       <Field lable="Current Password" name="current password" type="password" />
       <Field lable="New Password" name="new password" type="password" />
       <Button
@@ -47,8 +46,8 @@ function Password() {
 
 function Info() {
   return (
-    <div className="w-full flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] p-5">
-      <h3 className="text-[20px] font-semibold w-full">Basic Information</h3>
+    <div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
+      <h3 className="max-md:text-[18px] text-[20px] font-semibold w-full">Basic Information</h3>
       <Field lable="Full Name" name="Full Name" type="text" />
       <Field lable="Username" name="Username" type="text" />
       <Field lable="Email Address" name="Email Address" type="email" />
@@ -68,23 +67,18 @@ function Info() {
   );
 }
 
-function ProfilePicture() {
+function Avatar() {
   return (
-    <div className="w-full relative h-70 border border-solid border-border rounded-[10px] p-5">
-      <h3 className="mb-4 text-[20px] font-semibold">Profile Picture</h3>
-      <div className="w-full h-5/10 bg-(--specific-color) rounded-t-[10px]"></div>
-      <div className="absolute bottom-5 left-10 w-max flex items-end gap-10">
-        <div className="w-max relative">
-          <Image className="border-4 border-white rounded-full shadow-[0px_5px_5px_#afbcdb]" src={Profile} alt="profile" width={100} preload />
-          <button
-            onClick={() => ErrorToaster("Upload Failed. Try again")}
-            className="hover:scale-90 absolute -bottom-1.25 -right-3 rounded-full duration-300  cursor-pointer bg-(--specific-color) text-white p-2">
-            <TbUpload fontSize={20} />
-          </button>
-        </div>
-        <div className="flex flex-col">
-          <p className="text-gray-800 text-[17px] font-semibold">name of user</p>
-          <p className="text-gray-600 text-[15px]">email of user</p>
+    <div className="w-full flex flex-col gap-5 bg-white relative border border-solid border-border rounded-[10px] max-md:p-3 p-5">
+      <h3 className="max-md:text-[18px] text-[20px] font-semibold">Change Avatar</h3>
+      <div className="flex items-center gap-5">
+        <Image className="border-4 border-white rounded-full shadow-[0px_5px_5px_#afbcdb]" src={Profile} alt="profile" width={100} preload />
+        <div className="flex flex-col gap-5">
+          <p className="text-gray-500 text-sm">chi7aja 4anzidoha mn be3d b7al support PNG JPG ...</p>
+          <div className="flex gap-3">
+            <Button className="cursor-pointer hover:scale-95" bgColor="bg-(--specific-color)">change avatar</Button>
+            <Button className="cursor-pointer hover:scale-95" bgColor="bg-[#F6F8FE] border-2 border-solid border-[#afbcdb]" textColor="text-[#687690]">remove avatar</Button>
+          </div>
         </div>
       </div>
     </div>
@@ -94,22 +88,17 @@ function ProfilePicture() {
 
 export default function Settings() {
   return (
-    <>
-      <Header label="Settings"></Header>
-      <main className="flex-1">
-        <section className="max-md:px-5 m-auto py-7.5 px-5 flex flex-col items-center gap-y-7.5">
-          <div className="flex flex-col gap-1.5 w-full">
-            <h1 className="text-4xl font-semibold">Settings</h1>
-            <p className="text-[#687690]">Manage your account preferences</p>
-          </div>
-          <div className="w-full lg:w-7/10 flex flex-col justify-center items-start gap-y-5 pb-10">
-            <ProfilePicture />
-            <Info />
-            <Password />
-            <DeleteAccount />
-          </div>
-        </section>
-      </main>
-    </>
+    <section className="w-200 max-lg:w-150 max-md:w-80 h-full m-auto p-7 flex flex-col items-center gap-y-7.5">
+      <div className="flex flex-col gap-1.5 w-full">
+        <h1 className="max-md:text-3xl text-4xl font-semibold">Settings</h1>
+        <p className="text-[#687690]">Manage your account preferences</p>
+      </div>
+      <div className="w-full flex flex-col justify-center items-start gap-y-5 pb-10">
+        <Avatar />
+        <Info />
+        <Password />
+        <DeleteAccount />
+      </div>
+    </section>
   );
 }

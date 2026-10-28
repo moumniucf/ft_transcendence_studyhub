@@ -10,14 +10,21 @@ export default async function Layout({ children }: { children: React.ReactNode }
 
   let user
 
-  try {
-    user = await API<User>("users/me", "GET");
-    user = user.data
-  } catch (error) {
-    if (error instanceof ApiError && error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+  const res = await API<User>("users/me", "GET");
+  if (!res.ok) {
+		if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
-    throw new Error("Oops! Something went wrong");
-  }
+		throw new Error("Oops! Something went wrong")
+	}
+  user = res.data;
+  //try {
+  //  user = await API<User>("users/me", "GET");
+  //  user = user.data
+  //} catch (error) {
+  //  if (error instanceof ApiError && error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+
+  //  throw new Error("Oops! Something went wrong");
+  //}
 
   return (
     <div className="flex min-h-dvh w-full text-sm bg-gray-50">
