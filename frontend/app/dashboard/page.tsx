@@ -14,7 +14,6 @@ import {Select,
     SelectContent,
     SelectGroup} from '../../@/components/ui/select'
 import { useState } from 'react';
-// import './page.css'
 
 
 function CreatRoom()
@@ -35,10 +34,10 @@ function CreatRoom()
     return (<>
     <Dialog >
         <DialogTrigger>
-            <Button className="NewRoom">+ New room</Button>
+            <Button className="h-[32px] w-[130.6px] bg-[#615fff] text-white font-mediuam">+ New room</Button>
         </DialogTrigger>
-        <DialogContent>
-        <form onSubmit={handleSubmit}>
+        <DialogContent className="h-[] w-[398px]">
+        <form onSubmit={handleSubmit} className="space-y-4">
             <DialogHeader>
                 <DialogTitle>Create a study room</DialogTitle>
             </DialogHeader>
