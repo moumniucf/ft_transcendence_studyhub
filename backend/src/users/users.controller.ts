@@ -6,6 +6,8 @@ import { UpdateRoleDto } from "./dtos/update-role.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
 import { UpdatePassDto } from "./dtos/update-pass.dto.js";
 import { UpdateStateDto } from "./dtos/update-state.dto.js";
+import { ApiResponse } from "@nestjs/swagger";
+import { GetUsersResDto, TotalUsersResDto } from "./dtos/get-users.dto.js";
 
 @Controller("users")
 export class UsersController {
@@ -55,6 +57,7 @@ export class UsersController {
   }
 
   @Get()
+  @ApiResponse({ type: GetUsersResDto})
   getUsersByQuery(
     @User("id") id: string,
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -66,6 +69,7 @@ export class UsersController {
   }
 
   @Get("number-users")
+  @ApiResponse({ type: TotalUsersResDto})
   numberOfUsersByQuery(@User("id") id: string, @Query('q') q?: string) {
     if (!q) return 0;
     return this.usersService.numberOfUsersByQuery(q, id);

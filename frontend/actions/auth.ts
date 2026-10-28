@@ -4,6 +4,8 @@ import * as z from "zod";
 import { LoginState, LoginFormSchema, registerState, RegisterFormSchema } from "@/lib/definitions";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { API } from "@/app/api";
+import { ApiError, ErrorCode, Token } from "@/lib/types";
 
 export async function loginAction(_state: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
@@ -17,30 +19,28 @@ export async function loginAction(_state: LoginState, formData: FormData) {
       message: "",
     };
 
+  let data;
+
   try {
-    const response = await fetch("http://localhost:3001/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      cache: "no-store",
-    });
-
-    if (!response.ok)
-      return {
-        errors: {},
-        values: { email },
-        message: "Invalid email or password",
-      };
-
-    const data = await response.json();
+    data = await API<Token>("auth/login", "POST", { email, password });
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", data.data.accessToken, {
       httpOnly: true,
       path: "/",
     });
-  } catch (e) {
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ApiError) {
+      if (error.code === ErrorCode.INVALID_CREDENTIALS || error.code === ErrorCode.ACCOUNT_BLOCKED)
+        return {
+          errors: {},
+          values: { email },
+          message: error.message,
+        };
+    }
+
     return {
       errors: {},
       values: { email },
@@ -48,41 +48,27 @@ export async function loginAction(_state: LoginState, formData: FormData) {
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }
 
 export async function registerAction(_state: registerState, formData: FormData) {
+  const fullname = String(formData.get("fullname") ?? "");
   const username = String(formData.get("username") ?? "");
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  const validatedFields = RegisterFormSchema.safeParse({ username, email, password });
+  const validatedFields = RegisterFormSchema.safeParse({ fullname, username, email, password });
 
   if (!validatedFields.success)
     return {
       errors: z.flattenError(validatedFields.error).fieldErrors,
-      values: { username, email },
+      values: { fullname, username, email },
       message: "",
     };
 
+  let data: Token;
+
   try {
-    const response = await fetch("http://localhost:3001/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-      cache: "no-store",
-    });
-
-    const data = await response.json();
-
-    if (!response.ok)
-      return {
-        errors: {
-          username: data.message === "Username already exists" ? [data.message] : undefined,
-          email: data.message === "Email already exists" ? [data.message] : undefined,
-          password: undefined
-        },
-        values: { username, email },
-      };
+    data = await API<Token>("auth/register", "POST", { fullname, username, email, password });
 
     const cookieStore = await cookies();
 
@@ -90,13 +76,26 @@ export async function registerAction(_state: registerState, formData: FormData) 
       httpOnly: true,
       path: "/",
     });
-  } catch (e) {
+  } catch (error) {
+    console.log(error);
+    if (error instanceof ApiError) {
+      if (error.code === ErrorCode.USERNAME_EXISTS || error.code === ErrorCode.EMAIL_EXISTS)
+        return {
+          errors: {
+            username: error.code === ErrorCode.USERNAME_EXISTS ? [error.message] : undefined,
+            email: error.code === ErrorCode.EMAIL_EXISTS ? [error.message] : undefined,
+          },
+          values: { fullname, username, email },
+          message: "",
+        };
+    }
+
     return {
       errors: {},
-      values: { username, email },
+      values: { fullname, username, email },
       message: "Something went wrong. Please try later.",
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }

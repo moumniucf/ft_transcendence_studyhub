@@ -2,50 +2,27 @@ import { toast } from 'sonner';
 import { MdCancel } from "react-icons/md";
 import Button from './button';
 
-export function SuccessToaster(message: string, duration: number = 2000) {
+export function SuccessToaster(message: string) {
 	toast.success(message, {
-		classNames: {
-			toast: "!border-[#22BB33] !bg-[#22BB33]",
-			title: "!font-semibold !text-white",
-			icon: "!text-white"
-		},
-		duration,
 		toasterId: "toastNormal",
 	});
 }
 
-export function ErrorToaster(message: string, duration: number = 2000) {
+export function ErrorToaster(message: string) {
 	toast.error(message, {
-		classNames: {
-			toast: "!border-[#bb2124] !bg-[#bb2124]",
-			title: "!font-semibold !text-white",
-			icon: "!text-white"
-		},
-		duration,
 		toasterId: "toastNormal",
 		icon: <MdCancel fontSize={20} />
 	});
 }
 
-export function WarningToaster(message: string, duration: number = 2000) {
+export function WarningToaster(message: string) {
 	toast.warning(message, {
-		classNames: {
-			toast: "!border-[#FFCC00] !bg-[#FFCC00]",
-			title: "!font-semibold ",
-			icon: ""
-		},
-		duration,
 		toasterId: "toastNormal",
 	});
 }
 
-export function InfoToaster(message: string, duration: number = 2000) {
+export function InfoToaster(message: string) {
 	toast.info(message, {
-		classNames: {
-			toast: "!border-[#5bc0de] !bg-[#5bc0de]",
-			title: "!font-semibold"
-		},
-		duration,
 		toasterId: "toastNormal",
 	});
 }
@@ -53,9 +30,8 @@ export function InfoToaster(message: string, duration: number = 2000) {
 export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () => void) {
 	const id = toast(message, {
 		classNames: {
-			toast: "!border-(--specific-color) !bg-[#E3F2FD] !gap-5 !flex !flex-col",
-			title: "!font-semibold !text-center",
-			closeButton: "!bg-(--specific-color) !text-white !border-(--specific-color) hover:!text-(--specific-color) hover:!bg-white"
+			toast: "!border-(--specific-color) !bg-[#E3F2FD] !block",
+			title: "!font-semibold !mb-15",
 		},
 		toasterId: "toastConfirm",
 		duration: Infinity,
@@ -67,11 +43,22 @@ export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () 
 				}}
 				bgColor='bg-(--specific-color)'
 				textColor='text-white'
-				className='px-5 self-end cursor-pointer hover:scale-95 border-(--specific-color)'
+				className='absolute right-4 bottom-4 px-5 self-end cursor-pointer hover:scale-95 border-(--specific-color)'
 			>
 				confirm
 			</Button>
 		),
-		closeButton: true,
+		cancel: (
+			<Button
+				onClick={() => {
+					toast.dismiss(id)
+				}}
+				bgColor='bg-(--light-mode)'
+				textColor='text-gray-700'
+				className='absolute right-30 bottom-4 px-5 self-end cursor-pointer hover:scale-95 border-gray-700'
+			>
+				cancel
+			</Button>
+		),
 	});
 }

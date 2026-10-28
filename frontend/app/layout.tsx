@@ -1,13 +1,29 @@
 import { Toaster } from 'sonner'
+import { Metadata } from 'next'
 import './globals.css'
+
+export const metadata: Metadata = {
+  title: "StudyHub"
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
         {children}
-        <Toaster position='top-right' id='toastNormal' />
-        <Toaster position='top-center' id='toastConfirm' />
+        <Toaster
+          position='bottom-right'
+          id='toastNormal'
+          richColors
+          closeButton
+          visibleToasts={4}
+        />
+        <Toaster
+          position='top-center'
+          id='toastConfirm'
+          offset={{top: "0"}}
+          style={{width: "100%", display: "flex", justifyContent: "center", height: "100%", backgroundColor: "#00000091"}}
+        />
       </body>
     </html>
   )

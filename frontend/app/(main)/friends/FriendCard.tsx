@@ -1,0 +1,68 @@
+'use client'
+
+import Image from "next/image";
+import Link from "next/link";
+import Profile from "@/public/profile.svg"
+import { MdClear } from "react-icons/md";
+import { useState } from "react";
+import { API } from "../../api";
+//import { DataFriend } from "./page";
+import { useRouter } from "next/navigation";
+import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
+import { FriendsDto } from "@/lib/types";
+import { CheckActions } from "@/actions/checkActions";
+
+async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
+	const res = await API(path, method);
+
+	if (!res.ok) {
+		//...
+		throw new Error("Oops! Something went wrong");
+	}
+	// ...
+	refresh();
+}
+
+export function FriendCard({ item, userID }: { item: FriendsDto, userID: string }) {
+	const router = useRouter();
+	const username = item.user1.id === userID ? item.user2.username : item.user1.username;
+	const fullname = item.user1.id === userID ? item.user2.fullname : item.user1.fullname;
+	const [display, setDisplay] = useState("hidden");
+	return (
+		<li
+			onMouseOver={() => setDisplay("block")}
+			onMouseLeave={() => setDisplay("hidden")}
+			className="relative max-md:flex-col max-md:gap-5 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center md:items-end p-3">
+			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
+				<MdClear
+					onClick={() => {
+						ConfirmToaster("Are you sure you want to delete your friend?", () => deleteFriend(`delete-friend/${item.id}`, "DELETE", router));
+					}}
+					fontSize={20}
+				/>
+			</button>
+			<div className="max-md:gap-4 gap-2 flex items-center">
+				<Image src={Profile} alt="profile" width={70} preload />
+				<div className="flex flex-col gap-1">
+					<p
+						title={`${fullname}`}
+						className="text-center text-[14px] hover:underline"
+					>
+						{fullname.length > 10
+							? fullname.substring(0, 10) + "..."
+							: fullname}
+					</p>
+					<span
+						title={`@${username}`}
+						className="text-gray-500 text-[12px]">
+						@
+						{username.length > 10
+							? username.substring(0, 10) + "..."
+							: username}
+					</span>
+				</div>
+			</div>
+			<Link href={`/users/${username}`} className="max-md:w-8/10 bg-(--specific-color) py-3 px-5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25">view profile</Link>
+		</li>
+	);
+}

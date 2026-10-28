@@ -1,6 +1,9 @@
 import { BadRequestException, Controller, DefaultValuePipe, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query } from "@nestjs/common";
 import { FriendReqService } from "./friendReq.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
+import { ApiResponse } from "@nestjs/swagger";
+import { FriendReqDto } from "./dtos/friend-reqs.dto.js";
+import { TotalUsersResDto } from "../users/dtos/get-users.dto.js";
 
 @Controller()
 export class FriendReqController {
@@ -12,6 +15,7 @@ export class FriendReqController {
 	}
 
 	@Get('friend-req')
+	@ApiResponse({type: FriendReqDto})
 	getFriendRequest(
 		@User("id") id: string,
 		@Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number
@@ -21,6 +25,7 @@ export class FriendReqController {
 	}
 
 	@Get('number-friend-req')
+	@ApiResponse({type: TotalUsersResDto})
 	numberfriendReqs(@User("id") id: string) {
 		return this.friendReq.numberfriendReqs(id);
 	}
