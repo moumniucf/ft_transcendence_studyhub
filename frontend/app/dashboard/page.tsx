@@ -24,13 +24,21 @@ function CreatRoom()
     const[category,setCategory] = useState("");
     const[description,setDescrption] = useState("");
 
+    function handleSubmit(e){
+        e.preventDefault();
+        if (!roomName.trim() || !category)
+            return ;
+        const Data = {roomName, category, description};
+        console.log("1: " + Data.category, "2: " + Data.description, "3: " + Data.roomName);
+    }
+
     return (<>
     <Dialog >
         <DialogTrigger>
             <Button className="NewRoom">+ New room</Button>
         </DialogTrigger>
         <DialogContent>
-        <form>
+        <form onSubmit={handleSubmit}>
             <DialogHeader>
                 <DialogTitle>Create a study room</DialogTitle>
             </DialogHeader>
@@ -61,7 +69,7 @@ function CreatRoom()
             <p>Description</p>
             <Input value={description} onChange={e => setDescrption(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
             {/* <p>{description}</p> */}
-            <Button disabled={!roomName.trim() || !category || !description.trim()}  type="submit">Create Room</Button>
+            <Button disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
             {/* <input type="checkbox"/> */}
         </form>
         </DialogContent>
