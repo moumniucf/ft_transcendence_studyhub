@@ -1,4 +1,4 @@
-import { 
+import {
     Controller,
     Get,
     Post,
@@ -9,33 +9,68 @@ import {
     Patch,
     UploadedFile,
     Query,
+    UseInterceptors,
+    ParseFilePipe,
 } from "@nestjs/common";
 
-import { CreateFileDto } from "./dto/create-file.dto.js";
+import { diskStorage } from 'multer';
 import { UpdateFileDto } from "./dto/update-file.dto.js";
 import { FilesService } from "./files.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
-
+import { FileInterceptor } from "@nestjs/platform-express";
+import { randomUUID } from "node:crypto";
+import { UploadFileDto } from "./dto/upload-file.dto.js";
 
 @Controller('files')
 export class FilesController {
 
-    constructor(private readonly filesService: FilesService){
+    constructor(
+        private readonly filesService: FilesService,
+    ){
     }
 
     @Get()
     getFiles(
-        @User('id') uploaderId: string  
+        @User('id') uploaderId: string
     ){
         return this.filesService.getFiles(uploaderId);
     }
 
-    @Post()
-    createNewFile(
-        @Body() body: CreateFileDto,
+    @Post('upload')
+    @UseInterceptors(FileInterceptor('file', {
+        storage: diskStorage({
+            destination: './upload',
+            filename: (_req, file, callBackFun) => {
+                callBackFun(null, randomUUID())
+            }
+        }),
+        limits: {
+            fileSize: 100 * 1024 * 1024,
+        },
+    }))
+    uploadFile(
+        @UploadedFile(ParseFilePipe) file: Express.Multer.File,
+        @Body() dto: UploadFileDto,
+        @User('id') uploaderId: string,
+
+    ){
+        return this.filesService.uploadFile(file, uploaderId, dto);
+    }
+
+    @Get(':id/download')
+    downloadFile(
+        @Param('id', ParseUUIDPipe) id: string,
+        @User('id') uploaderId: string,
+    ){
+        return this.filesService.downloadFileBy(id, uploaderId)
+    }
+
+    @Get(':id/preview')
+    previewFile(
+        @Param('id', ParseUUIDPipe) id: string,
         @User('id') uploaderId: string
     ){
-        return this.filesService.createFile(body, uploaderId);
+        return this.filesService.previewFileBy(id, uploaderId)
     }
 
     @Get('search')
@@ -57,10 +92,10 @@ export class FilesController {
     @Patch(':id')
     updateFile(
         @Param('id', ParseUUIDPipe) id : string,
-        @Body() body: UpdateFileDto,
+        @Body() dto: UpdateFileDto,
         @User('id') uploaderId: string,
     ){
-        return this.filesService.updateFileBy(id, uploaderId, body);
+        return this.filesService.updateFileBy(id, uploaderId, dto);
     }
 
     @Delete(':id')
