@@ -101,4 +101,6 @@ model File {
   size        BigInt?
   description String?
   uploadedAt  DateTime  @default(now())
+  storageKey  String @unique
+  mimeType    String
 }

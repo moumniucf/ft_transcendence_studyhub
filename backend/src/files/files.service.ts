@@ -1,14 +1,46 @@
-import { BadRequestException, Injectable, NotFoundException, Query } from "@nestjs/common";
-import { CreateFileDto } from "./dto/create-file.dto.js"
+import {
+    BadRequestException,
+    Injectable,
+    InternalServerErrorException,
+    Logger,
+    NotFoundException,
+    StreamableFile,
+    UnsupportedMediaTypeException,
+} from "@nestjs/common";
+
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
 import { type File as PrismaFile, Prisma } from "../generated/prisma/client.js";
-import { isString } from "class-validator";
+import { fileTypeFromFile } from 'file-type';
+import { extname } from "node:path";
+import { unlink } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { UploadFileDto } from "./dto/upload-file.dto.js";
+import { join } from "node:path";
+import { stat } from "node:fs/promises";
+import { create } from 'content-disposition';
 
+const allowedMimeTypes: Readonly<Record<string, string>> = {
+    '.pdf':  'application/pdf',
+    '.png':  'image/png',
+    '.jpg':  'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.mp4':  'video/mp4',
+    '.webm': 'video/webm',
+}
+
+const allowedTextExtensions = new Set([
+    '.txt', '.md',
+    '.c', '.h', '.cpp', '.hpp',
+    '.ts', '.js', '.py'
+])
 
 @Injectable()
 
 export class FilesService {
+
+    private readonly logger = new Logger(FilesService.name)
     constructor(
         private readonly prisma: PrismaService,
     ){
@@ -22,71 +54,23 @@ export class FilesService {
         return result;
     }
 
-    async getFiles(uploaderId: string){
-        const files = await this.prisma.file.findMany({
-            where: { uploaderId },
-            orderBy:{
-                uploadedAt: 'desc'
-            }
-        })
-        return files.map(file => this.serializeFile(file));
-    }
+    private async isValidTextFile(path: string){
+        const stream = createReadStream(path);
+        const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
-    async createFile( dto : CreateFileDto , uploaderId: string){
-        try {
-            const file = await this.prisma.file.create({
-                data : {
-                    name: dto.name,
-                    extension: dto.extension,
-                    uploaderId: uploaderId,
-                    size: dto.size === undefined ? undefined : BigInt(dto.size),
-                    description: dto.description,
-                    categoryId: dto.categoryId,
-                }
-            })
-            return this.serializeFile(file);
-        } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError){
-                if (error.code === "P2003")
-                    throw new BadRequestException("Invalid category ID")
+        for await (const chunk of stream){
+            try {
+                textDecoder.decode(chunk, { stream: true });
+            } catch (error) {
+                return false
             }
-            throw error;
         }
-    }
-
-    async getFileBy(id : string, uploaderId: string){
-        const file = await this.prisma.file.findUnique({
-            where: { id, uploaderId },
-        })
-        if (!file)
-            throw new NotFoundException()
-        return this.serializeFile(file);
-    }
-
-    async updateFileBy(id : string, uploaderId: string, dto: UpdateFileDto ){
-        if (!dto || Object.values(dto).every(v => v === undefined))
-            throw new BadRequestException("Update body cannot be empty")
         try {
-            const file = await this.prisma.file.update({
-                where: { id, uploaderId },
-                data : {
-                    name: dto.name,
-                    extension: dto.extension,
-                    size: dto.size === undefined ? undefined : BigInt(dto.size),
-                    description: dto.description,
-                    categoryId: dto.categoryId,
-                }
-            })
-            return this.serializeFile(file);
+            textDecoder.decode();
         } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError){
-                if (error.code === "P2025")
-                    throw new NotFoundException("File not found");
-                if (error.code === "P2003")
-                    throw new BadRequestException("Invalid category ID")
-            }
-            throw error;
+            return false
         }
+        return true;
     }
 
     async searchFiles(query: string | undefined, uploaderId: string){
@@ -105,7 +89,7 @@ export class FilesService {
             where:{
                 uploaderId,
                 name:{
-                    contains: escapedQuery, 
+                    contains: escapedQuery,
                     mode: 'insensitive',
                 }
             },
@@ -116,7 +100,117 @@ export class FilesService {
         return files.map(file => this.serializeFile(file))
     }
 
-    async deleteFileBy(id : string, uploaderId: string){
+    async getFiles(uploaderId: string){
+        const files = await this.prisma.file.findMany({
+            where: { uploaderId },
+            orderBy:{
+                uploadedAt: 'desc'
+            }
+        })
+        return files.map(file => this.serializeFile(file));
+    }
+
+    async uploadFile(file: Express.Multer.File, uploaderId: string, body: UploadFileDto){
+        const ext = extname(file.originalname).toLowerCase();
+        const expectedMime = allowedMimeTypes[ext];
+        const isTxt = allowedTextExtensions.has(ext);
+        const validName = /^[^<>:"/\\|?*\x00-\x1F\x7F]+$/;
+        try {
+
+            if (!validName.test(file.originalname))
+                throw new BadRequestException('Filename contains invalid characters')
+            if (expectedMime === undefined && !isTxt){
+                throw new UnsupportedMediaTypeException('Unsupported file type');
+            }
+
+            const fileData = await fileTypeFromFile(file.path)
+            if (
+                (expectedMime !== undefined && expectedMime !== fileData?.mime) ||
+                (isTxt && fileData !== undefined)
+            ){
+                throw new UnsupportedMediaTypeException('Unsupported file type');
+            }
+            if (isTxt && !await this.isValidTextFile(file.path)){
+                throw new UnsupportedMediaTypeException('Unsupported file type');
+            }
+            const createdFile = await this.prisma.file.create({
+                data: {
+                    name: file.originalname,
+                    extension: ext,
+                    mimeType: expectedMime ?? 'text/plain',
+                    size: BigInt(file.size),
+                    uploaderId: uploaderId,
+                    storageKey: file.filename,
+                    categoryId: body.categoryId,
+                    description: body.description
+                }
+            })
+            return this.serializeFile(createdFile)
+
+        } catch (error) {
+            try {
+                await unlink(file.path)
+            } catch (cleanupError) {
+
+                if (cleanupError instanceof Error)
+                {
+                    this.logger.error(
+                        "Failed to delete uploaded file: " + file.filename,
+                        cleanupError.stack
+                    );
+                }
+            }
+            throw error
+        }
+    }
+    private async findFile(id : string, uploaderId: string){
+        const file = await this.prisma.file.findUnique({
+            where: { id, uploaderId },
+        })
+        if (!file)
+            throw new NotFoundException()
+        return file;
+    }
+
+    private async streamFileBy(id : string, uploaderId: string, disposition: 'inline' | 'attachment')
+    {
+        const file = await this.findFile(id, uploaderId);
+        const filePath = join(process.cwd(), 'upload', file.storageKey)
+        let info;
+        try {
+            info = await stat(filePath);
+
+        } catch (error) {
+            throw new InternalServerErrorException("Unable to access stored file");
+        }
+        if (!info.isFile())
+            throw new InternalServerErrorException("Invalid stored file");
+
+        const fileStream = createReadStream(filePath)
+        return new StreamableFile(fileStream, {
+            disposition: create(file.name, { type: disposition }),
+            type: file.mimeType
+        });
+    }
+    downloadFileBy(id : string, uploaderId: string){
+        return this.streamFileBy(id, uploaderId, 'attachment')
+    }
+
+    previewFileBy(id : string, uploaderId: string){
+        return this.streamFileBy(id, uploaderId, 'inline')
+    }
+
+    async deleteFileBy(id: string, uploaderId: string){
+        const file = await this.findFile(id, uploaderId);
+        const filePath = join(process.cwd(), 'upload', file.storageKey)
+        try {
+            await unlink(filePath)
+        } catch (error) {
+            const fileSystemError = error as NodeJS.ErrnoException
+            if (fileSystemError.code !== 'ENOENT')
+                throw new InternalServerErrorException("Unable to delete the stored file")
+        }
+
         try {
             const file = await this.prisma.file.delete({
                 where: { id, uploaderId },
@@ -132,4 +226,38 @@ export class FilesService {
             throw error;
         }
     }
+
+    async getFileBy(id : string, uploaderId: string){
+        const file = await this.findFile(id, uploaderId);
+        return this.serializeFile(file);
+    }
+
+    async updateFileBy(id : string, uploaderId: string, dto: UpdateFileDto ){
+        if (!dto || Object.values(dto).every(v => v === undefined))
+            throw new BadRequestException("Update body cannot be empty")
+        const file = await this.findFile(id, uploaderId);
+        try {
+            const updatedFile = await this.prisma.file.update({
+                where: { id, uploaderId },
+                data : {
+                    name: dto.name === undefined
+                    ? undefined
+                    : `${dto.name}${file.extension}`,
+                    description: dto.description,
+                    categoryId: dto.categoryId,
+                }
+            })
+            return this.serializeFile(updatedFile);
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError){
+                if (error.code === "P2025")
+                    throw new NotFoundException("File not found");
+                if (error.code === "P2003")
+                    throw new BadRequestException("Invalid category ID")
+            }
+            throw error;
+        }
+    }
+
+
 }
