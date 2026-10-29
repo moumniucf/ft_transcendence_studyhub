@@ -10,6 +10,14 @@ export default function RegisterForm() {
   return (
     <form action={action} className="flex flex-col gap-3" noValidate>
       <Field
+        lable="Full name"
+        name="fullname"
+        type="text"
+        placeholder="full name"
+        defaultValue={state?.values?.fullname}
+        error={state?.errors?.fullname}
+      />
+      <Field
         lable="Username"
         name="username"
         type="text"
@@ -21,7 +29,7 @@ export default function RegisterForm() {
         lable="Email adress"
         name="email"
         type="email"
-        placeholder="Email"
+        placeholder="Email adress"
         defaultValue={state?.values?.email}
         error={state?.errors?.email}
       />

@@ -4,6 +4,8 @@ import * as z from "zod";
 import { LoginState, LoginFormSchema, registerState, RegisterFormSchema } from "@/lib/definitions";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { API } from "@/app/api";
+import { ErrorCode, Token } from "@/lib/types";
 
 export async function loginAction(_state: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
@@ -18,29 +20,34 @@ export async function loginAction(_state: LoginState, formData: FormData) {
     };
 
   try {
-    const response = await fetch("http://localhost:4000/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      cache: "no-store",
-    });
+    const res = await API<Token>("auth/login", "POST", { email, password });
 
-    if (!response.ok)
+    if (!res.ok) {
+      if (
+        res.error.code === ErrorCode.INVALID_CREDENTIALS ||
+        res.error.code === ErrorCode.LOGIN_BLOCKED ||
+        res.error.code === ErrorCode.OAUTH_LOGIN
+      )
+        return {
+          errors: {},
+          values: { email },
+          message: res.error.message,
+        };
+
       return {
         errors: {},
         values: { email },
-        message: "Invalid email or password",
+        message: "Something went wrong. Please try later.",
       };
-
-    const data = await response.json();
+    }
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", res.data.token, {
       httpOnly: true,
       path: "/",
     });
-  } catch (e) {
+  } catch (error) {
     return {
       errors: {},
       values: { email },
@@ -48,55 +55,61 @@ export async function loginAction(_state: LoginState, formData: FormData) {
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }
 
 export async function registerAction(_state: registerState, formData: FormData) {
+  const fullname = String(formData.get("fullname") ?? "");
   const username = String(formData.get("username") ?? "");
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  const validatedFields = RegisterFormSchema.safeParse({ username, email, password });
+  const validatedFields = RegisterFormSchema.safeParse({ fullname, username, email, password });
 
   if (!validatedFields.success)
     return {
       errors: z.flattenError(validatedFields.error).fieldErrors,
-      values: { username, email },
+      values: { fullname, username, email },
       message: "",
     };
 
   try {
-    const response = await fetch("http://localhost:4000/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-      cache: "no-store",
-    });
+    const res = await API<Token>("auth/register", "POST", { fullname, username, email, password });
 
-    const data = await response.json();
+    if (!res.ok) {
+      if (
+        res.error.code === ErrorCode.USERNAME_EXISTS ||
+        res.error.code === ErrorCode.EMAIL_EXISTS ||
+        res.error.code === ErrorCode.OAUTH_LOGIN
+      )
+        return {
+          errors: {
+            username: res.error.code === ErrorCode.USERNAME_EXISTS ? [res.error.message] : undefined,
+            email: res.error.code === ErrorCode.EMAIL_EXISTS ? [res.error.message] : undefined,
+          },
+          values: { fullname, username, email },
+          message: res.error.code === ErrorCode.OAUTH_LOGIN ? [res.error.message] : "",
+        };
 
-    if (!response.ok)
       return {
-        errors: {
-          username: data.message === "Username already exists" ? [data.message] : undefined,
-          email: data.message === "Email already exists" ? [data.message] : undefined,
-          password: undefined
-        },
-        values: { username, email },
+        errors: {},
+        values: { fullname, username, email },
+        message: "Something went wrong. Please try later.",
       };
+    }
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", res.data.token, {
       httpOnly: true,
       path: "/",
     });
-  } catch (e) {
+  } catch (error) {
     return {
       errors: {},
-      values: { username, email },
+      values: { fullname, username, email },
       message: "Something went wrong. Please try later.",
     };
   }
 
-  redirect("/profile");
+  redirect("/dashboard");
 }

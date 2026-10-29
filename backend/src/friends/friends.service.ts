@@ -22,7 +22,7 @@ export class FriendsService {
 			}
 		});
 		if (!r.length)
-			return "You have no friends"
+			return {message: "You have no friends"}
 		// console.log("currentId: " + (await this.prisma.user.findUnique({ where: { id: currentId } }))?.username);
 		// return r.map(n => n.user1Id === currentId ? n.user2.username : n.user1.username);
 		return r.map(n => n.id);

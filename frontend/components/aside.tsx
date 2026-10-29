@@ -1,0 +1,71 @@
+"use client";
+
+import Logo from "./logo";
+import { RxPeople, RxPerson } from "react-icons/rx";
+import { FaRegFolderOpen } from "react-icons/fa";
+import { PiChatBold } from "react-icons/pi";
+import { HiOutlineBookOpen } from "react-icons/hi";
+import { LuLayoutDashboard, LuSettings } from "react-icons/lu";
+import NavLink from "./nav-link";
+import { MdLogout } from "react-icons/md";
+import { FiShield } from "react-icons/fi";
+import { useState } from "react";
+
+const mainLinks = [
+  { to: "/dashboard", label: "Dashboard", icon: <LuLayoutDashboard /> },
+  { to: "/rooms", label: "Rooms", icon: <HiOutlineBookOpen /> },
+  { to: "/friends", label: "Friends", icon: <RxPeople className="stroke-[0.5px]" /> },
+  { to: "/chat", label: "Chat", icon: <PiChatBold /> },
+  { to: "/files", label: "Files", icon: <FaRegFolderOpen /> },
+];
+
+const footerLinks = [
+  { to: "/profile", label: "Profile", icon: <RxPerson /> },
+  { to: "/admin", label: "Admin", icon: <FiShield /> },
+  { to: "/settings", label: "Settings", icon: <LuSettings /> },
+  {
+    to: "/logout",
+    label: "Logout",
+    icon: <MdLogout />,
+    style: "text-zinc-400 hover:text-red-500 hover:bg-zinc-800",
+  },
+];
+
+export default function Aside() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <aside
+      className={` 
+      fixed left-0 z-50
+      flex h-dvh w-56 flex-col
+      border-r border-zinc-800 bg-zinc-900
+      font-medium transition-transform duration-300 ease-in-out
+      lg:sticky lg:top-0 lg:z-auto lg:translate-x-0
+      -translate-x-full
+    `}
+    >
+      <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">
+        <Logo />
+      </div>
+      <nav className="flex-1 px-3 py-3 space-y-0.5">
+        <ul className="flex flex-col gap-0.5">
+          {mainLinks.map(({ to, label, icon }) => (
+            <li key={to}>
+              <NavLink to={to} label={label}>
+                {icon}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="px-3 py-4 border-t border-zinc-800 space-y-0.5">
+        {footerLinks.map(({ to, label, icon, style }) => (
+          <NavLink key={to} to={to} label={label} className={style}>
+            {icon}
+          </NavLink>
+        ))}
+      </div>
+    </aside>
+  );
+}

@@ -5,8 +5,6 @@ export function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  console.log(pathname)
-
   if (!token && pathname != "/login" && pathname != "/register")
     return NextResponse.redirect(new URL("/login", request.url))
 
@@ -20,6 +18,13 @@ export const config = {
   matcher: [
     "/login",
     "/register",
-    "/profile"
+    "/dashboard",
+    "/rooms",
+    "/friends",
+    "/chat",
+    "/files",
+    "/profile",
+    "/admin",
+    "/settings",
   ],
 };
