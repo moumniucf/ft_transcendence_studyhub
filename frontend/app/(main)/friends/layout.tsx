@@ -29,7 +29,7 @@ function StaticFriendPage() {
 				{Path.map(i => (
 					<Link
 						key={i.name}
-						className={`max-md:text-[12px] max-md:px-1 p-3.5 text-center text-[#687690] ${currentPathName === i.path ? 'text-(--specific-color) border-b-[3px] border-solid border-(--specific-color)' : 'hover:text-black'}`}
+						className={`max-md:text-[12px] max-md:px-2.5 p-3.5 text-center text-[#687690] ${currentPathName === i.path ? 'text-(--specific-color) border-b-[3px] border-solid border-(--specific-color)' : 'hover:text-black'}`}
 						href={i.path} >
 						{i.name}
 					</Link>
@@ -42,7 +42,7 @@ function StaticFriendPage() {
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
 	return (
-		<section className="w-205 max-lg:w-150 max-md:w-80 h-full m-auto p-7 flex flex-col items-center gap-y-7.5">
+		<section className="w-205 max-lg:w-150 max-md:w-80 h-full m-auto px-2 py-7 flex flex-col items-center gap-y-7.5">
 			<StaticFriendPage />
 			{children}
 		</section>

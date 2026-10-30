@@ -22,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           position='top-center'
           id='toastConfirm'
           offset={{top: "0"}}
+          mobileOffset={{top: "0", left: "0", right: "0"}}
           style={{width: "100%", display: "flex", justifyContent: "center", height: "100%", backgroundColor: "#00000091"}}
         />
       </body>

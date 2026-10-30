@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Profile from "@/public/profile.svg"
-import { TbUpload } from "react-icons/tb";
 import Button from "@/components/button";
 import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
@@ -48,12 +47,16 @@ function Info() {
   return (
     <div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
       <h3 className="max-md:text-[18px] text-[20px] font-semibold w-full">Basic Information</h3>
-      <Field lable="Full Name" name="Full Name" type="text" />
-      <Field lable="Username" name="Username" type="text" />
-      <Field lable="Email Address" name="Email Address" type="email" />
+      <Field lable="Full Name"name="Full Name" type="text" />
+      <Field lable="Username"name="Username" type="text" />
+      <Field lable="Email Address"name="Email Address" type="email" />
       <div className="w-full">
         <p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
-        <textarea placeholder="Tell others about yourself..." className="w-full h-40 resize-none text-[16px] p-2.5 rounded-md border-solid border border-border outline-none shadow-xs placeholder:text-[#8d9ab3]" />
+        <textarea
+          maxLength={255}
+          placeholder="Tell others about yourself..."
+          className="w-full h-40 resize-none text-[16px] p-2.5 rounded-md border-solid border border-border outline-none shadow-xs placeholder:text-[#8d9ab3]"
+        />
       </div>
       <Button
         onClick={() => InfoToaster("Data Changed")}
@@ -69,15 +72,29 @@ function Info() {
 
 function Avatar() {
   return (
-    <div className="w-full flex flex-col gap-5 bg-white relative border border-solid border-border rounded-[10px] max-md:p-3 p-5">
-      <h3 className="max-md:text-[18px] text-[20px] font-semibold">Change Avatar</h3>
-      <div className="flex items-center gap-5">
-        <Image className="border-4 border-white rounded-full shadow-[0px_5px_5px_#afbcdb]" src={Profile} alt="profile" width={100} preload />
-        <div className="flex flex-col gap-5">
-          <p className="text-gray-500 text-sm">chi7aja 4anzidoha mn be3d b7al support PNG JPG ...</p>
-          <div className="flex gap-3">
-            <Button className="cursor-pointer hover:scale-95" bgColor="bg-(--specific-color)">change avatar</Button>
-            <Button className="cursor-pointer hover:scale-95" bgColor="bg-[#F6F8FE] border-2 border-solid border-[#afbcdb]" textColor="text-[#687690]">remove avatar</Button>
+    <div className="w-full flex flex-col gap-5 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
+      <h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold">Change Avatar</h3>
+      <div className="flex items-center max-md:mb-2 max-md:gap-3 gap-5">
+        <Image
+          className="rounded-full shadow-[0px_5px_5px_#afbcdb]"
+          src={Profile}
+          alt="profile"
+          width={100}
+          preload
+        />
+        <div className="flex flex-col gap-3">
+          <p className="text-gray-500 text-[12px]">support png, jpg, jpeg and webp</p>
+          <div className="flex max-md:gap-1.5 gap-3">
+            <Button
+              className="cursor-pointer duration-300 hover:scale-95"
+              bgColor="bg-(--specific-color)">
+              change
+            </Button>
+            <Button
+              className="cursor-pointer duration-300 hover:scale-95"
+              bgColor="bg-[#F6F8FE] border-1 border-solid border-[#afbcdb]" textColor="text-[#687690]">
+              remove
+            </Button>
           </div>
         </div>
       </div>
@@ -88,7 +105,7 @@ function Avatar() {
 
 export default function Settings() {
   return (
-    <section className="w-200 max-lg:w-150 max-md:w-80 h-full m-auto p-7 flex flex-col items-center gap-y-7.5">
+    <section className="w-200 max-lg:w-150 max-md:w-80 h-full m-auto px-2 py-7 flex flex-col items-center gap-y-7.5">
       <div className="flex flex-col gap-1.5 w-full">
         <h1 className="max-md:text-3xl text-4xl font-semibold">Settings</h1>
         <p className="text-[#687690]">Manage your account preferences</p>
