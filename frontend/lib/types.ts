@@ -12,41 +12,21 @@ export const ErrorCode = {
   INVALID_CREDENTIALS: "invalid_credentials",
   ACCOUNT_BLOCKED: "account_blocked",
   INVALID_TOKEN: "invalid_token",
-  REQUEST_EXIST: "request_exist"
+  REQUEST_EXIST: "request_exist",
+  LOGIN_BLOCKED: "login_blocked",
+  OAUTH_LOGIN: "oauth_login"
 } as const;
 
-export class ApiError extends Error {
-  constructor(
-    public code: string,
-    message: string,
-    public details?: string[],
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-export type Token = {
-  accessToken: string;
-};
-
-export type User = {
-  id: string;
-  fullname: string;
-  username: string;
-  email: string;
-  role: "admin" | "user";
-  avatar: string;
-  isBlocked: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string; details?: string[] } };
 
 export type SearchDto = components["schemas"]["GetUsersResDto"]
 export type FriendReqDto = components["schemas"]["FriendReqDto"]
 export type FriendsDto = components["schemas"]["FriendsDto"]
 export type TotalDto = components["schemas"]["TotalUsersResDto"]
 
+export type Token = components["schemas"]["AuthResDto"];
+export type User = components["schemas"]["UserResDto"];
+export type Message = components["schemas"]["MessageResDto"];
 //export type Search = {
 //  data: {
 //    id: string,
@@ -78,3 +58,4 @@ export type TotalDto = components["schemas"]["TotalUsersResDto"]
 //export type Total = {
 //  total: number
 //}
+

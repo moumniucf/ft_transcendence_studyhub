@@ -5,7 +5,7 @@ import { LoginState, LoginFormSchema, registerState, RegisterFormSchema } from "
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { API } from "@/app/api";
-import { ApiError, ErrorCode, Token } from "@/lib/types";
+import { ErrorCode, Token } from "@/lib/types";
 
 export async function loginAction(_state: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
@@ -19,28 +19,35 @@ export async function loginAction(_state: LoginState, formData: FormData) {
       message: "",
     };
 
-  let data;
-
   try {
-    data = await API<Token>("auth/login", "POST", { email, password });
+    const res = await API<Token>("auth/login", "POST", { email, password });
+
+    if (!res.ok) {
+      if (
+        res.error.code === ErrorCode.INVALID_CREDENTIALS ||
+        res.error.code === ErrorCode.LOGIN_BLOCKED ||
+        res.error.code === ErrorCode.OAUTH_LOGIN
+      )
+        return {
+          errors: {},
+          values: { email },
+          message: res.error.message,
+        };
+
+      return {
+        errors: {},
+        values: { email },
+        message: "Something went wrong. Please try later.",
+      };
+    }
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.data.accessToken, {
+    cookieStore.set("token", res.data.token, {
       httpOnly: true,
       path: "/",
     });
   } catch (error) {
-    console.log(error);
-    if (error instanceof ApiError) {
-      if (error.code === ErrorCode.INVALID_CREDENTIALS || error.code === ErrorCode.ACCOUNT_BLOCKED)
-        return {
-          errors: {},
-          values: { email },
-          message: error.message,
-        };
-    }
-
     return {
       errors: {},
       values: { email },
@@ -65,31 +72,38 @@ export async function registerAction(_state: registerState, formData: FormData) 
       message: "",
     };
 
-  let data: Token;
-
   try {
-    data = await API<Token>("auth/register", "POST", { fullname, username, email, password });
+    const res = await API<Token>("auth/register", "POST", { fullname, username, email, password });
+
+    if (!res.ok) {
+      if (
+        res.error.code === ErrorCode.USERNAME_EXISTS ||
+        res.error.code === ErrorCode.EMAIL_EXISTS ||
+        res.error.code === ErrorCode.OAUTH_LOGIN
+      )
+        return {
+          errors: {
+            username: res.error.code === ErrorCode.USERNAME_EXISTS ? [res.error.message] : undefined,
+            email: res.error.code === ErrorCode.EMAIL_EXISTS ? [res.error.message] : undefined,
+          },
+          values: { fullname, username, email },
+          message: res.error.code === ErrorCode.OAUTH_LOGIN ? [res.error.message] : "",
+        };
+
+      return {
+        errors: {},
+        values: { fullname, username, email },
+        message: "Something went wrong. Please try later.",
+      };
+    }
 
     const cookieStore = await cookies();
 
-    cookieStore.set("token", data.accessToken, {
+    cookieStore.set("token", res.data.token, {
       httpOnly: true,
       path: "/",
     });
   } catch (error) {
-    console.log(error);
-    if (error instanceof ApiError) {
-      if (error.code === ErrorCode.USERNAME_EXISTS || error.code === ErrorCode.EMAIL_EXISTS)
-        return {
-          errors: {
-            username: error.code === ErrorCode.USERNAME_EXISTS ? [error.message] : undefined,
-            email: error.code === ErrorCode.EMAIL_EXISTS ? [error.message] : undefined,
-          },
-          values: { fullname, username, email },
-          message: "",
-        };
-    }
-
     return {
       errors: {},
       values: { fullname, username, email },

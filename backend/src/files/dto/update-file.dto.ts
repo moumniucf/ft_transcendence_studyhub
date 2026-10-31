@@ -7,7 +7,7 @@ import {
     MinLength,
     ValidateIf,
     IsInt,
-    Max,
+    Matches,
 } from "class-validator";
 
 
@@ -16,20 +16,11 @@ export class UpdateFileDto {
     @IsString()
     @IsNotEmpty()
     @Length(1, 255)
-    @ValidateIf((_, value) => value !== undefined)
+    @ValidateIf((_obj, value) => value !== undefined)
+    @Matches(/^[^<>:"/\\|?*\x00-\x1F\x7F]+$/, {
+        message: 'Filename contains invalid characters'
+    })
     name?: string;
-    
-    @IsString()
-    @IsNotEmpty()
-    @Length(1, 16)
-    @ValidateIf((_, value) => value !== undefined)
-    extension?: string;
-
-    @IsInt()
-    @Min(0)
-    @Max(Number.MAX_SAFE_INTEGER)
-    @ValidateIf((_, value) => value !== undefined)
-    size?: number;
 
     @IsString()
     @MinLength(2)

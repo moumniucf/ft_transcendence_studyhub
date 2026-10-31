@@ -148,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_google"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AuthController_googleCallBack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/send-req/{id}": {
         parameters: {
             query?: never;
@@ -365,7 +397,55 @@ export interface paths {
         };
         get: operations["FilesController_getFiles"];
         put?: never;
-        post: operations["FilesController_createNewFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FilesController_uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_previewFile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -408,21 +488,81 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        UpdateUserDto: Record<string, never>;
-        UpdatePassDto: Record<string, never>;
-        UpdateRoleDto: Record<string, never>;
-        UpdateStateDto: Record<string, never>;
+        UserResDto: {
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example /uploads/avatar.png */
+            avatar: string;
+            /** @example USER */
+            role: string;
+            /** @example false */
+            isBlocked: boolean;
+            /**
+             * Format: date-time
+             * @example date
+             */
+            createdAt: string;
+        };
+        UpdateUserDto: {
+            /** @example ahmed rasta */
+            fullname?: string;
+            /** @example rasta2000 */
+            username?: string;
+            /** @example rasta@gmail.com */
+            email?: string;
+            /** @example i am new here */
+            bio?: string;
+        };
+        MessageResDto: {
+            /** @example success */
+            message: string;
+        };
+        UpdatePasswordDto: {
+            /** @example 123456a */
+            password: string;
+        };
+        UpdateRoleDto: {
+            /** @example USER */
+            role: string;
+        };
+        UpdateStateDto: {
+            /** @example false */
+            isBlocked: boolean;
+        };
+        TotalUsersResDto: {
+            total: number;
+        };
+        RegisterDto: {
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example 123456a */
+            password: string;
+        };
+        AuthResDto: {
+            token: string;
+        };
+        LoginDto: {
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example 123456a */
+            password: string;
+        };
         GetUsersResDto: {
             id: string;
             username: string;
             fullname: string;
             avatar: string;
         };
-        TotalUsersResDto: {
-            total: number;
-        };
-        RegisterDto: Record<string, never>;
-        LoginDto: Record<string, never>;
         FriendReqDto: {
             id: string;
             sender: components["schemas"]["GetUsersResDto"];
@@ -437,7 +577,7 @@ export interface components {
         UpdateNoteDto: Record<string, never>;
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
-        CreateFileDto: Record<string, never>;
+        UploadFileDto: Record<string, never>;
         UpdateFileDto: Record<string, never>;
     };
     responses: never;
@@ -457,11 +597,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserResDto"];
+                };
             };
         };
     };
@@ -474,11 +616,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -495,11 +639,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -512,15 +658,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdatePassDto"];
+                "application/json": components["schemas"]["UpdatePasswordDto"];
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -539,11 +687,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -562,11 +712,13 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -581,11 +733,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -606,7 +760,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetUsersResDto"];
+                    "application/json": components["schemas"]["UserResDto"];
                 };
             };
         };
@@ -645,11 +799,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuthResDto"];
+                };
             };
         };
     };
@@ -666,7 +822,45 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResDto"];
+                };
+            };
+        };
+    };
+    AuthController_google: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_googleCallBack: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1062,7 +1256,7 @@ export interface operations {
             };
         };
     };
-    FilesController_createNewFile: {
+    FilesController_uploadFile: {
         parameters: {
             query?: never;
             header?: never;
@@ -1071,11 +1265,49 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateFileDto"];
+                "application/json": components["schemas"]["UploadFileDto"];
             };
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_downloadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_previewFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

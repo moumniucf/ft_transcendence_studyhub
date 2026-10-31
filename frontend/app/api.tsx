@@ -1,6 +1,6 @@
 "use server";
 
-import { ErrorCode } from "@/lib/types";
+import { ApiResult, ErrorCode } from "@/lib/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 //import jwt, { JwtPayload } from "jsonwebtoken"
@@ -14,8 +14,6 @@ import { redirect } from "next/navigation";
 //}
 
 const API_URL = "http://localhost:3001/api/";
-
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string; details?: string[] } };
 
 export async function API<T>(path: string, method: string = "GET", body?: unknown): Promise<ApiResult<T>> {
   const cookieStore = await cookies();
