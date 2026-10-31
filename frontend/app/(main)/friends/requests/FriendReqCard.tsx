@@ -8,6 +8,8 @@ import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
 import { API } from "@/app/api";
 import { useRouter } from "next/navigation";
 import { FriendReqDto } from "@/lib/types";
+import { useContext } from "react";
+import { CurrentUserContext } from "@/lib/auth-provider";
 
 async function acceptFriend(path: string, method: string) {
 	const res = await API(path, method);
@@ -53,7 +55,7 @@ function Receiver({ item }: { item: FriendReqDto }) {
 					</span>
 				</div>
 			</div>
-			<div className="flex justify-center items-center gap-x-3 max-md:w-8/10">
+			<div className="flex justify-center items-center gap-x-2 max-md:w-8/10">
 				<button
 					title="Accept Friend"
 					onClick={() => { acceptFriend(`accept/${item.id}`, "POST"); router.refresh(); }}
@@ -101,6 +103,10 @@ function Sender({ item }: { item: FriendReqDto }) {
 	);
 }
 
-export function FriendReqCard({ item, userID }: { item: FriendReqDto, userID: string }) {
-	return userID === item.receiver.id ? <Receiver item={item} /> : <Sender item={item} />;
+export function FriendReqCard({ item }: { item: FriendReqDto }) {
+	const user = useContext(CurrentUserContext);
+
+	if (!user) throw new Error("Oops! Something went wrong")
+
+	return user.id === item.receiver.id ? <Receiver item={item} /> : <Sender item={item} />;
 }

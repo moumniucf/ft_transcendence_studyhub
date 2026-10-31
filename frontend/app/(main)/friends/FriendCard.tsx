@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import Profile from "@/public/profile.svg"
 import { MdClear } from "react-icons/md";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { API } from "../../api";
 //import { DataFriend } from "./page";
 import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
 import { FriendsDto } from "@/lib/types";
+import { CurrentUserContext } from "@/lib/auth-provider";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	const res = await API(path, method);
@@ -22,10 +23,14 @@ async function deleteFriend(path: string, method: string, { refresh }: { refresh
 	refresh();
 }
 
-export function FriendCard({ item, userID }: { item: FriendsDto, userID: string }) {
+export function FriendCard({ item }: { item: FriendsDto }) {
+	const user = useContext(CurrentUserContext);
+
+	if (!user) throw new Error("Oops! Something went wrong")
+
 	const router = useRouter();
-	const username = item.user1.id === userID ? item.user2.username : item.user1.username;
-	const fullname = item.user1.id === userID ? item.user2.fullname : item.user1.fullname;
+	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
+	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
 	const [display, setDisplay] = useState("hidden");
 	return (
 		<li
@@ -35,7 +40,11 @@ export function FriendCard({ item, userID }: { item: FriendsDto, userID: string 
 			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
 				<MdClear
 					onClick={() => {
-						ConfirmToaster("Are you sure you want to delete your friend?", () => deleteFriend(`delete-friend/${item.id}`, "DELETE", router));
+						ConfirmToaster(
+							"Are you sure you want to delete your friend?",
+							() => deleteFriend(`delete-friend/${item.id}`, "DELETE", router),
+							"Friend Deleted"
+						);
 					}}
 					fontSize={20}
 				/>
@@ -61,7 +70,7 @@ export function FriendCard({ item, userID }: { item: FriendsDto, userID: string 
 					</span>
 				</div>
 			</div>
-			<Link href={`/users/${username}`} className={`${display === "block"? 'md:translate-y-2.5': 'md-translate-y-0'} max-md:w-8/10 bg-(--specific-color) py-2 px-3.5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}>view profile</Link>
+			<Link href={`/users/${username}`} className={`${display === "block" ? 'md:translate-y-2.5' : 'md-translate-y-0'} max-md:w-8/10 bg-(--specific-color) py-2 px-3.5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}>view profile</Link>
 		</li>
 	);
 }

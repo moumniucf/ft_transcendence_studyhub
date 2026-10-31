@@ -10,9 +10,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
 
   let user
 
+  console.log("hioiiiiiiiiiiiiiiiiiiiiiiiii");
   const res = await API<User>("users/me", "GET");
   if (!res.ok) {
-		if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+		//if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
 		throw new Error("Oops! Something went wrong")
 	}

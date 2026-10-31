@@ -32,6 +32,7 @@ export type Token = {
 
 export type User = {
   id: string;
+  fullname: string;
   username: string;
   email: string;
   role: "admin" | "user";

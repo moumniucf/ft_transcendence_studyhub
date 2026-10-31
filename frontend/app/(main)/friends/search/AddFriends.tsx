@@ -95,7 +95,7 @@ export function SearchUser() {
         color="#afbcdb"
       />
       <input
-        className="w-full max-md:text-[12px] text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-[#fdfdfd] placeholder:text-[#8d9ab3]"
+        className="w-full max-md:text-[12px] text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-white placeholder:text-[#8d9ab3]"
         maxLength={25}
         placeholder="Search by username"
         onChange={(e) => {

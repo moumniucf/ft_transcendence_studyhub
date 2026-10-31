@@ -55,7 +55,7 @@ export class FriendReqService {
 			},
 			skip: n * (page - 1),
 			take: n,
-			orderBy: { receiver: { username: "desc" } }
+			orderBy: { receiver: { fullname: "desc" } }
 		});
 		return { data };
 	}
