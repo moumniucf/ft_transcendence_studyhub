@@ -13,7 +13,7 @@ import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger(UsersService.name)//!dev5: i add that line for using logger to log the failure of unlink
+  private readonly logger = new Logger(UsersService.name)
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: { fullname: string; username: string; email: string; password?: string, googleId?: string }) {
@@ -151,10 +151,36 @@ export class UsersService {
   }
 
   async remove(id: string): Promise<MessageResDto> {
-    const user = await this.findById(id);
-    await this.prisma.user.delete({ where: { id } });
+    let avatar;
+    try {
+      const user = await this.prisma.user.delete(
+      {
+        where: { id },
+        select: { avatar: true }
+      }
+      );
+      avatar = user.avatar
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        throw new NotFoundException("User not found")
+      }
+      throw error
+    }
+
+    if (avatar !== "/avatars/default-avatar.png"){
+      const avatarPath = join(process.cwd(), 'uploads', 'avatars', basename(avatar))
+      try {
+        await unlink(avatarPath)
+      } catch (error) {
+        this.logger.error(`Failed to delete avatar: ${basename(avatar)}`, error)
+      }
+    }
     return { message: "User deleted" };
   }
+
 
   private async replaceAvatar(userId: string, previousAvatar: string, newAvatarUrl: string ){
     try {
@@ -206,7 +232,6 @@ export class UsersService {
     const user = await this.findById(userId);
 
     const previousAvatar = user.avatar;
-    // await new Promise<void>((resolve) => setTimeout(resolve, 3000));
     await writeFile(avatarPath, avatar.buffer, { flag: 'wx' });
 
     const avatarUrl = `/avatars/${avatarName}`
@@ -228,7 +253,6 @@ export class UsersService {
     const defaultAvatarUrl = `/avatars/default-avatar.png`
     const user = await this.findById(userId)
     const avatar = user.avatar
-    // await new Promise<void>((resolve) => setTimeout(resolve, 3000));
     await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
     return defaultAvatarUrl;
   }
