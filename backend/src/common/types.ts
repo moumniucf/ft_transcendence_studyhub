@@ -15,5 +15,6 @@ export const ErrorCode = {
   ACCOUNT_BLOCKED: "account_blocked",
   LOGIN_BLOCKED: "login_blocked",
   INVALID_TOKEN: "invalid_token",
-  OAUTH_LOGIN: "oauth_login"
+  OAUTH_LOGIN: "oauth_login",
+  PLAYLOAD_TOO_LARGE: "payload_too_large",
 } as const;

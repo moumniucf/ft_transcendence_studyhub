@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException, UnsupportedMediaTypeException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import bcrypt from "bcrypt";
@@ -6,9 +6,14 @@ import { ErrorCode } from "../common/types.js";
 import { UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
-
+import { fileTypeFromBuffer } from "file-type";
+import { join, basename } from "node:path";
+import { randomUUID } from "node:crypto";
+import { unlink, writeFile } from "node:fs/promises";
+import { Prisma } from "../generated/prisma/client.js";
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name)//!dev5: i add that line for using logger to log the failure of unlink
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: { fullname: string; username: string; email: string; password?: string, googleId?: string }) {
@@ -149,5 +154,82 @@ export class UsersService {
     const user = await this.findById(id);
     await this.prisma.user.delete({ where: { id } });
     return { message: "User deleted" };
+  }
+
+  private async replaceAvatar(userId: string, previousAvatar: string, newAvatarUrl: string ){
+    try {
+
+      await this.prisma.user.update({
+        where: {
+          id: userId,
+          avatar: previousAvatar
+        },
+        data: { avatar: newAvatarUrl }
+      })
+
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ){
+        const user = await this.prisma.user.findUnique({
+          where: { id: userId }, select: { id: true }
+        })
+        if (!user)
+          throw new NotFoundException("User not found")
+        throw new ConflictException("Avatar update conflict")
+      }
+      throw error
+    }
+    if (previousAvatar !== "/avatars/default-avatar.png"){
+      const avatarPath = join(process.cwd(), 'uploads', 'avatars', basename(previousAvatar))
+      try {
+        await unlink(avatarPath)
+      } catch (cleanupError) {
+        this.logger.error(`Failed to delete previous avatar: ${basename(previousAvatar)}`, cleanupError)
+      }
+    }
+  }
+
+  async uploadAvatarBy(avatar: Express.Multer.File, userId: string){
+    const avatarData = await fileTypeFromBuffer(avatar.buffer);
+    if (avatarData === undefined)
+      throw new UnsupportedMediaTypeException("Unable to identify the uploaded file format")
+    if (
+      avatarData.mime != 'image/png' &&
+      avatarData.mime != 'image/jpeg' &&
+      avatarData.mime != 'image/webp'
+    )
+      throw new UnsupportedMediaTypeException("Unsupported image format")
+    const avatarName = `${randomUUID()}.${avatarData.ext}`
+    const avatarPath = join(process.cwd(), 'uploads', 'avatars', avatarName)
+    const user = await this.findById(userId);
+
+    const previousAvatar = user.avatar;
+    // await new Promise<void>((resolve) => setTimeout(resolve, 3000));
+    await writeFile(avatarPath, avatar.buffer, { flag: 'wx' });
+
+    const avatarUrl = `/avatars/${avatarName}`
+    try {
+      await this.replaceAvatar(userId, previousAvatar, avatarUrl);
+
+    } catch (error) {
+      try {
+        await unlink(avatarPath)
+      } catch (cleanupError) {
+        this.logger.error( `Failed to delete uploaded avatar: ${avatarName}`, cleanupError)
+      }
+      throw error
+    }
+    return avatarUrl;
+  }
+
+  async resetAvatarBy(userId: string){
+    const defaultAvatarUrl = `/avatars/default-avatar.png`
+    const user = await this.findById(userId)
+    const avatar = user.avatar
+    // await new Promise<void>((resolve) => setTimeout(resolve, 3000));
+    await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
+    return defaultAvatarUrl;
   }
 }
