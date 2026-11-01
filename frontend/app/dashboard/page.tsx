@@ -1,27 +1,40 @@
 "use client";
-import {Label} from '../../@/components/ui/label';
-import {Button} from '../../@/components/ui/button';
+import {Button} from '@/components/ui/button';
 import {Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger} from '../../@/components/ui/dialog';
-import {Input} from '../../@/components/ui/input'
+  DialogTrigger} from '@/components/ui/dialog';
+import {Input} from '@/components/ui/input'
 import {Select, 
     SelectItem, 
     SelectTrigger,
     SelectValue,
     SelectContent,
-    SelectGroup} from '../../@/components/ui/select'
+    SelectGroup} from '@/components/ui/select'
 import { useState } from 'react';
 
 
-function CreatRoom()
+const categories = [
+    "Computer Science",
+    "Mathematics",
+    "Chemistry",
+    "Physics",
+    "Philosophy",
+    "Economics",
+    "Biology",
+    "History",
+    "Literature",
+    "Other",
+];
+
+function CreateRoom()
 {
 
     const[roomName,setRoomName] = useState("");
     const[category,setCategory] = useState("");
-    const[description,setDescrption] = useState("");
+    const[description,setDescription] = useState("");
+    const[open,setOpen] = useState(false);
 
     function handleSubmit(e){
         e.preventDefault();
@@ -29,77 +42,50 @@ function CreatRoom()
             return ;
         const Data = {roomName, category, description};
         console.log("1: " + Data.category, "2: " + Data.description, "3: " + Data.roomName);
+        setRoomName("");
+        setCategory("");
+        setDescription("");
+        setOpen(false);
     }
 
     return (<>
-    <Dialog >
+    <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger>
-            <Button className="h-[32px] w-[130.6px] bg-[#615fff] text-white font-mediuam">+ New room</Button>
+            <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>
         </DialogTrigger>
-        <DialogContent className="h-[] w-[398px]">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <DialogContent className="w-[448px] bg-white">
+        <form onSubmit={handleSubmit} className="space-y-6">
             <DialogHeader>
-                <DialogTitle>Create a study room</DialogTitle>
+                <DialogTitle className="font-bold text-gray-900">Create a study room</DialogTitle>
             </DialogHeader>
             <div className="space-y-2">
-                <Label>Room name</Label>
-                <Input value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group'/>
+                <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
+                <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"  value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group'/>
             </div>
-            <Label>Category</Label>
+            <div>
+                <p className="font-semibold text-gray-900" >Description</p>
+                <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"  value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?'/>
+            </div>
+            <p className="font-semibold text-gray-900">Category<span className="text-red-500">*</span></p>
             <Select value={category} onValueChange={(value) => setCategory(value)}>
-                <SelectTrigger>
-                    <SelectValue />
+                <SelectTrigger className="h-11 rounded-lg border-[#b06cf7] focus-visible:border-[#b06cf7]">
+                    <SelectValue placeholder="Select your category"/> 
                 </SelectTrigger>
-                <SelectContent>
-                    <SelectGroup>
-                        <SelectItem value="Computer Science">Computer Science</SelectItem>
-                        <SelectItem value="Mathematics">Mathematics</SelectItem>
-                        <SelectItem value="Chemistry">Chemistry</SelectItem>
-                        <SelectItem value="Physics">Physics</SelectItem>
-                        <SelectItem value="Philosophy">Philosophy</SelectItem>
-                        <SelectItem value="Economics">Economics</SelectItem>
-                        <SelectItem value="Biology">Biology</SelectItem>
-                        <SelectItem value="History">History</SelectItem>
-                        <SelectItem value="Literature">Literature</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                    </SelectGroup>
-                </SelectContent>
+            <SelectContent  className="rounded-lg border border-gray-300 bg-white">
+                <SelectGroup>
+                {
+                    categories.map((item) => (<SelectItem value={item} key={item} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{item}</SelectItem>))
+                }
+                </SelectGroup>
+            </SelectContent>
             </Select>
-            <p>Description</p>
-            <Input value={description} onChange={e => setDescrption(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
-            {/* <p>{description}</p> */}
-            <Button disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
-            {/* <input type="checkbox"/> */}
+            <div className="flex justify-center">
+                <Button className=" w-60 bg-[#615fff] text-white" disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
+            </div>
         </form>
         </DialogContent>
     </Dialog>
     </>);
 }
 
-export default CreatRoom;
-
-
-    // const[privte,setPrivate] = useState(false);
-//     function submitValidation(){
-//         let newError = {roomName:"", category:"", description:""};
-//         if (!roomName.trim())
-//             newError.roomName = "Room Name is required";
-//         if (!category)
-//             newError.category = "Category is required";
-//         if (!description.trim())
-//             newError.description = "Description is required";
-//         setErrors(newError);
-//         return (Object.values(newError).every(error => error === ""));
-//     }
-
-
-//     function handleSubmit(e){
-//         e.preventDefault();
-//         const isValid = submitValidation();
-//         if (!isValid)
-//         {
-//             console.log("Failed");
-//             return;
-//         }
-//         console.log("Succes");
-// }
+export default CreateRoom;
