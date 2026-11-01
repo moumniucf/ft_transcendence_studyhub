@@ -4,9 +4,12 @@ import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ResponseExceptionFilter } from "./common/response.filter.js";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-
+import type { NestExpressApplication } from "@nestjs/platform-express"
+import { join } from "node:path";
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.useStaticAssets( join(process.cwd(), "uploads", "avatars"), { prefix: "/avatars/" } )
 
   app.setGlobalPrefix("api");
 
