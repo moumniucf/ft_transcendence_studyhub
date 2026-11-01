@@ -36,24 +36,31 @@ function CreateRoom()
     const[description,setDescription] = useState("");
     const[open,setOpen] = useState(false);
 
-    function handleSubmit(e){
-        e.preventDefault();
-        if (!roomName.trim() || !category)
-            return ;
-        const Data = {roomName, category, description};
-        console.log("1: " + Data.category, "2: " + Data.description, "3: " + Data.roomName);
+    function resetStat(){
         setRoomName("");
         setCategory("");
         setDescription("");
+    }
+    async function handleSubmit(e){
+        e.preventDefault();
+        if (!roomName.trim() || !category)
+            return ;
+        const roomData = {roomName, category, description};
+        const res = await fetch("/api/creatRoom");
+        const dt = await res.json();
+        console.log("1: " + roomData.category, "2: " + roomData.description, "3: " + roomData.roomName);
+        console.log(dt.message);
+        resetStat();
         setOpen(false);
     }
 
     return (<>
+    {/* <p className="text-red-900" >{dt}</p> */}
     <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger>
             <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>
         </DialogTrigger>
-        <DialogContent className="w-[448px] bg-white">
+        <DialogContent className="w-md bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
             <DialogHeader>
                 <DialogTitle className="font-bold text-gray-900">Create a study room</DialogTitle>
@@ -66,7 +73,7 @@ function CreateRoom()
                 <p className="font-semibold text-gray-900" >Description</p>
                 <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"  value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?'/>
             </div>
-            <p className="font-semibold text-gray-900">Category<span className="text-red-500">*</span></p>
+            <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
             <Select value={category} onValueChange={(value) => setCategory(value)}>
                 <SelectTrigger className="h-11 rounded-lg border-[#b06cf7] focus-visible:border-[#b06cf7]">
                     <SelectValue placeholder="Select your category"/> 
@@ -74,7 +81,7 @@ function CreateRoom()
             <SelectContent  className="rounded-lg border border-gray-300 bg-white">
                 <SelectGroup>
                 {
-                    categories.map((item) => (<SelectItem value={item} key={item} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{item}</SelectItem>))
+                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{CATEGORY}</SelectItem>))
                 }
                 </SelectGroup>
             </SelectContent>
