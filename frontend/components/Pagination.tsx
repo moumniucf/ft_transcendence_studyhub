@@ -1,0 +1,39 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { MdKeyboardArrowLeft } from "react-icons/md";
+import { MdKeyboardArrowRight } from "react-icons/md";
+
+export function Pagination({ page, total }: { page: number; total: number }) {
+	const paramSearch = useSearchParams();
+	const pathname = usePathname();
+	const { push } = useRouter();
+	const displayPrev = page > 1 ? true : false;
+	const displayNext = total > page * 12 ? true : false;
+
+	function handlePage(value: number) {
+		const params = new URLSearchParams(paramSearch);
+		params.set("page", value.toString());
+		push(`${pathname}?${params.toString()}`);
+	}
+
+	return (
+		<div className="w-full mt-5 flex items-center justify-center gap-10">
+			<button
+				onClick={() => (displayPrev ? handlePage(page - 1) : null)}
+				className={`text-[#687690] pl-0 ${displayPrev ? ('cursor-pointer hover:bg-gray-300 hover:text-gray-900') : 'text-gray-300'} duration-200 rounded-[5px] p-2.5 flex justify-center items-center gap-1 text-[17px]`}
+			>
+				<MdKeyboardArrowLeft fontSize={25} />
+				Prev
+			</button>
+			<span className="text-[#687690] border-[#687690] border-2 w-8.5 h-8.5 rounded-full flex justify-center items-center">{page}</span>
+			<button
+				onClick={() => (displayNext ? handlePage(page + 1) : null)}
+				className={`text-[#687690] pr-0 ${displayNext ? ('cursor-pointer hover:bg-gray-300 hover:text-gray-900') : 'text-gray-300'} duration-200 rounded-[5px] p-2.5 flex justify-center items-center gap-1 text-[17px]`}
+			>
+				Next
+				<MdKeyboardArrowRight fontSize={25} />
+			</button>
+		</div>
+	);
+}

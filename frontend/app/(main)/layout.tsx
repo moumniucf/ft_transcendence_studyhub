@@ -13,8 +13,17 @@ export default async function Layout({ children }: { children: React.ReactNode }
   if (!res.ok) {
     if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout")
 
-    throw new Error("Oops! Something went wrong");
-  }
+		throw new Error("Oops! Something went wrong")
+	}
+  //user = res.data;
+  //try {
+  //  user = await API<User>("users/me", "GET");
+  //  user = user.data
+  //} catch (error) {
+  //  if (error instanceof ApiError && error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+
+  //  throw new Error("Oops! Something went wrong");
+  //}
 
   const user = res.data;
 
@@ -22,7 +31,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <div className="flex min-h-dvh w-full text-sm bg-gray-50">
       <Aside />
       <CurrentUserProvider user={user}>
-        <div className="flex flex-col flex-1">{children}</div>
+        <div className="flex w-full">{children}</div>
       </CurrentUserProvider>
     </div>
   );

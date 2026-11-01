@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException, UnsupportedMediaTypeException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, NotFoundException, UnauthorizedException, UnsupportedMediaTypeException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import bcrypt from "bcrypt";
@@ -181,6 +181,22 @@ export class UsersService {
     return { message: "User deleted" };
   }
 
+  async getUsersByQuery(q: string, page: number, id: string) {
+    const n = 12;
+    const data = await this.prisma.user.findMany({
+      where: { NOT: { id }, username: { contains: q, mode: "insensitive" } },
+      select: { id: true, username: true, fullname: true, avatar: true },
+      skip: n * (page - 1),
+      take: n,
+    });
+
+    return {data};
+  }
+
+  async numberOfUsersByQuery(q: string, id: string) {
+    const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
+    return { total };
+  }
 
   private async replaceAvatar(userId: string, previousAvatar: string, newAvatarUrl: string ){
     try {

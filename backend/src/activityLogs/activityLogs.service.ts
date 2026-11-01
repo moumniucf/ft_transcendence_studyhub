@@ -1,11 +1,17 @@
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { Actions } from "../generated/prisma/enums.js";
 
 @Injectable()
 export class ActivityLogsService {
 	constructor(private prisma: PrismaService) { }
 
 	async getActivityLogs(userID: string) {
-		return await this.prisma.activityLogs.findMany({where: {userID}})
+		const data = await this.prisma.activityLogs.findMany({ where: { userID } });
+		return { data };
+	}
+
+	async createActivityLog(action: Actions, message: string, userID: string) {
+		await this.prisma.activityLogs.create({ data: { action, message, userID, } });
 	}
 }

@@ -1,13 +1,17 @@
+import { MouseEventHandler } from "react";
+
 export default function Button({
   textColor = "text-white",
   bgColor = "bg-indigo-500 hover:bg-indigo-600",
   className,
   children,
+  onClick,
 }: {
   textColor?: string;
   bgColor?: string;
   className?: string;
   children: React.ReactNode;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
 }) {
   return (
     <button
@@ -18,6 +22,7 @@ export default function Button({
         ${bgColor} ${textColor} ${className}
         `}
       type="submit"
+      onClick={onClick}
     >
       {children}
     </button>

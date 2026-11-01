@@ -1,3 +1,4 @@
+import { Toaster } from 'sonner'
 import { Metadata } from 'next'
 import './globals.css'
 
@@ -8,7 +9,23 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster
+          position='bottom-right'
+          id='toastNormal'
+          richColors
+          closeButton
+          visibleToasts={4}
+        />
+        <Toaster
+          position='top-center'
+          id='toastConfirm'
+          offset={{top: "0"}}
+          mobileOffset={{top: "0", left: "0", right: "0"}}
+          style={{width: "100%", display: "flex", justifyContent: "center", height: "100%", backgroundColor: "#00000091"}}
+        />
+      </body>
     </html>
   )
 }

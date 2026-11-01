@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_getUsersByQuery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/number-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_numberOfUsersByQuery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/register": {
         parameters: {
             query?: never;
@@ -148,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/send-req/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FriendReqController_sendRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/friend-req": {
         parameters: {
             query?: never;
@@ -156,6 +204,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["FriendReqController_getFriendRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/number-friend-req": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FriendReqController_numberfriendReqs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -196,14 +260,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/peoples": {
+    "/api/activity-logs": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["FindPeopleController_getUsers"];
+        get: operations["ActivityLogsController_getActivityLogs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -212,23 +276,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/send-req/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FindPeopleController_sendRequest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/get-friends": {
+    "/api/friends": {
         parameters: {
             query?: never;
             header?: never;
@@ -236,6 +284,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["FriendsController_getMyFriends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/number-friends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FriendsController_numberOfFriends"];
         put?: never;
         post?: never;
         delete?: never;
@@ -255,22 +319,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["FriendsController_deleteFriend"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/activity-logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ActivityLogsController_getActivityLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -349,7 +397,55 @@ export interface paths {
         };
         get: operations["FilesController_getFiles"];
         put?: never;
-        post: operations["FilesController_createNewFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FilesController_uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_previewFile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -439,6 +535,9 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
         };
+        TotalUsersResDto: {
+            total: number;
+        };
         RegisterDto: {
             /** @example ahmed rasta */
             fullname: string;
@@ -458,11 +557,27 @@ export interface components {
             /** @example 123456a */
             password: string;
         };
+        GetUsersResDto: {
+            id: string;
+            username: string;
+            fullname: string;
+            avatar: string;
+        };
+        FriendReqDto: {
+            id: string;
+            sender: components["schemas"]["GetUsersResDto"];
+            receiver: components["schemas"]["GetUsersResDto"];
+        };
+        FriendsDto: {
+            id: string;
+            user1: components["schemas"]["GetUsersResDto"];
+            user2: components["schemas"]["GetUsersResDto"];
+        };
         CreateNoteDto: Record<string, never>;
         UpdateNoteDto: Record<string, never>;
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
-        CreateFileDto: Record<string, never>;
+        UploadFileDto: Record<string, never>;
         UpdateFileDto: Record<string, never>;
     };
     responses: never;
@@ -628,6 +743,49 @@ export interface operations {
             };
         };
     };
+    UsersController_getUsersByQuery: {
+        parameters: {
+            query: {
+                page: number;
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResDto"];
+                };
+            };
+        };
+    };
+    UsersController_numberOfUsersByQuery: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotalUsersResDto"];
+                };
+            };
+        };
+    };
     AuthController_register: {
         parameters: {
             query?: never;
@@ -710,7 +868,47 @@ export interface operations {
             };
         };
     };
+    FriendReqController_sendRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     FriendReqController_getFriendRequest: {
+        parameters: {
+            query: {
+                page: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendReqDto"];
+                };
+            };
+        };
+    };
+    FriendReqController_numberfriendReqs: {
         parameters: {
             query?: never;
             header?: never;
@@ -719,11 +917,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TotalUsersResDto"];
+                };
             };
         };
     };
@@ -765,7 +965,7 @@ export interface operations {
             };
         };
     };
-    FindPeopleController_getUsers: {
+    ActivityLogsController_getActivityLogs: {
         parameters: {
             query?: never;
             header?: never;
@@ -775,25 +975,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    FindPeopleController_sendRequest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -803,6 +984,27 @@ export interface operations {
     };
     FriendsController_getMyFriends: {
         parameters: {
+            query: {
+                page: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FriendsDto"];
+                };
+            };
+        };
+    };
+    FriendsController_numberOfFriends: {
+        parameters: {
             query?: never;
             header?: never;
             path?: never;
@@ -810,11 +1012,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TotalUsersResDto"];
+                };
             };
         };
     };
@@ -825,23 +1029,6 @@ export interface operations {
             path: {
                 id: string;
             };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ActivityLogsController_getActivityLogs: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -1069,7 +1256,7 @@ export interface operations {
             };
         };
     };
-    FilesController_createNewFile: {
+    FilesController_uploadFile: {
         parameters: {
             query?: never;
             header?: never;
@@ -1078,11 +1265,49 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateFileDto"];
+                "application/json": components["schemas"]["UploadFileDto"];
             };
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_downloadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_previewFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

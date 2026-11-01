@@ -6,7 +6,8 @@ import { ActivityLogsController } from "./activityLogs.controller.js";
 @Module({
 	providers: [ActivityLogsService],
 	imports: [PrismaModule],
-	controllers: [ActivityLogsController]
+	controllers: [ActivityLogsController],
+	exports: [ActivityLogsService]
 })
 export class ActivityLogsModule {
 
