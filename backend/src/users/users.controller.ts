@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Query } from "@nestjs/common";
+import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { UpdateUserDto } from "./dtos/user.dto.js";
@@ -10,6 +10,9 @@ import { ApiResponse } from "@nestjs/swagger";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { TotalUsersResDto } from "./dtos/get-users.dto.js";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { memoryStorage } from "multer";
+
 
 @Controller("users")
 export class UsersController {
@@ -82,5 +85,26 @@ export class UsersController {
   numberOfUsersByQuery(@User("id") id: string, @Query('q') q?: string) {
     if (!q) return 0;
     return this.usersService.numberOfUsersByQuery(q, id);
+  }
+  @Put("me/avatar")
+  @UseInterceptors(FileInterceptor('avatar', {
+    storage: memoryStorage(),
+    limits: {
+      fileSize: 2 * 1024 * 1024,
+      fields: 0
+    }
+  }))
+  uploadAvatar(
+    @UploadedFile(ParseFilePipe) avatar: Express.Multer.File,
+    @User('id') userId: string
+  ){
+    return this.usersService.uploadAvatarBy(avatar, userId);
+  }
+
+  @Delete("me/avatar")
+  resetAvatar(
+    @User('id') userId: string
+  ){
+    return this.usersService.resetAvatarBy(userId);
   }
 }

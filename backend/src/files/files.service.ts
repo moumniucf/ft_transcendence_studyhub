@@ -151,14 +151,10 @@ export class FilesService {
             try {
                 await unlink(file.path)
             } catch (cleanupError) {
-
-                if (cleanupError instanceof Error)
-                {
-                    this.logger.error(
-                        "Failed to delete uploaded file: " + file.filename,
-                        cleanupError.stack
-                    );
-                }
+                this.logger.error(
+                    `Failed to delete uploaded file: ${file.filename}`,
+                    cleanupError
+                );
             }
             throw error
         }

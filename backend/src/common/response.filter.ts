@@ -44,6 +44,8 @@ export class ResponseExceptionFilter implements ExceptionFilter {
         return ErrorCode.NOT_FOUND;
       case 409:
         return ErrorCode.CONFLICT;
+      case 415:
+        return ErrorCode.PLAYLOAD_TOO_LARGE
       default:
         return ErrorCode.INTERNAL_ERROR;
     }
