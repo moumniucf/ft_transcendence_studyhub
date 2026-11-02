@@ -24,7 +24,7 @@ enum Actions {
 model User {
   id               String          @id @default(uuid())
   fullname         String
-  username         String          @unique
+  username         String          @unique(map: "username")
   email            String          @unique
   password         String?
   bio              String          @default("I'm new here")

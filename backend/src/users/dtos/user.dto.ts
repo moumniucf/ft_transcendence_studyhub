@@ -1,28 +1,26 @@
-import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional, IntersectionType, PartialType } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength, IsEnum, Matches } from "class-validator";
 import { Role } from "../../generated/prisma/enums.js";
 
 export class NormalPasswordDto {
   @ApiProperty({ example: "123456a" })
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
   @MinLength(6)
-  @MaxLength(72)
+  @MaxLength(64)
   password: string;
 }
 
 export class StrictPasswordDto {
   @ApiProperty({ example: "123456a" })
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
   @MinLength(6)
-  @MaxLength(72)
+  @MaxLength(64)
   @Matches(/[a-zA-Z]/, {
-    message: "Password must contain a letter.",
+    message: "Password must contain at least one letter.",
   })
   @Matches(/[0-9]/, {
-    message: "Password must contain a number.",
+    message: "Password must contain at least one number.",
   })
   password: string;
 }
@@ -40,6 +38,9 @@ export class UserDto {
   @IsString()
   @MinLength(3)
   @MaxLength(50)
+  @Matches(/^[a-z0-9_]+$/, {
+    message: "Username can only contain lowercase letters, numbers and underscores.",
+  })
   username: string;
 
   @ApiProperty({ example: "rasta@gmail.com" })
@@ -49,17 +50,24 @@ export class UserDto {
   email: string;
 }
 
+export class CreateUserDto extends IntersectionType(UserDto, PartialType(NormalPasswordDto)) {
+  @ApiProperty({ example: "4cfe6748-248c-49d5-817e-7ce3df8f00f7" })
+  @IsString()
+  @IsOptional()
+  googleId?: string
+}
+
 export class UpdateUserDto extends PartialType(UserDto) {
   @ApiPropertyOptional({ example: "i am new here" })
   @IsString()
   @IsOptional()
   @MinLength(1)
   @MaxLength(254)
-  bio: string;
+  bio?: string;
 }
 
 export class UpdateStateDto {
-  @ApiProperty({ example: "false" })
+  @ApiProperty({ example: false })
   @IsBoolean()
   isBlocked: boolean;
 }
@@ -71,14 +79,15 @@ export class UpdateRoleDto {
 }
 
 export class UpdatePasswordDto extends NormalPasswordDto {
+  @ApiProperty({ example: "123456a" })
   @IsString()
   @MinLength(6)
-  @MaxLength(72)
+  @MaxLength(64)
   @Matches(/[a-zA-Z]/, {
-    message: "Password must contain a letter.",
+    message: "Password must contain at least one letter.",
   })
   @Matches(/[0-9]/, {
-    message: "Password must contain a number.",
+    message: "Password must contain at least one number.",
   })
-  newPasword: string;
+  newPassword: string;
 }

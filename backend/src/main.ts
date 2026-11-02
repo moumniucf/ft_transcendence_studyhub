@@ -4,12 +4,12 @@ import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ResponseExceptionFilter } from "./common/response.filter.js";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import type { NestExpressApplication } from "@nestjs/platform-express"
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { join } from "node:path";
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.useStaticAssets( join(process.cwd(), "uploads", "avatars"), { prefix: "/avatars/" } )
+  app.useStaticAssets(join(process.cwd(), "uploads", "avatars"), { prefix: "/avatars/" });
 
   app.setGlobalPrefix("api");
 
@@ -27,6 +27,11 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle("StudyHub")
     .setVersion("1.0")
+    .addBearerAuth(
+      { type: "http", scheme: "bearer", bearerFormat: "JWT", name: "Authorization", in: "header" },
+      "JWT-auth",
+    )
+    .addSecurityRequirements("JWT-auth")
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api", app, documentFactory);

@@ -1,11 +1,8 @@
 import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
-import { UpdateUserDto } from "./dtos/user.dto.js";
-import { UpdateRoleDto } from "./dtos/user.dto.js";
+import { UpdateStateDto, UpdatePasswordDto, UpdateUserDto, UpdateRoleDto } from "./dtos/user.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
-import { UpdatePasswordDto } from "./dtos/user.dto.js";
-import { UpdateStateDto } from "./dtos/user.dto.js";
 import { ApiResponse } from "@nestjs/swagger";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
