@@ -5,39 +5,26 @@ import { useDebouncedCallback } from "use-debounce";
 import { IoSearch } from "react-icons/io5";
 import Image from "next/image";
 import Link from "next/link";
-//import { DataUser } from "./page";
 import Profile from "@/public/profile.svg";
 import { AiOutlineUserAdd } from "react-icons/ai";
+import { RiUserForbidLine } from "react-icons/ri";
 import { ErrorCode, SearchDto } from "@/lib/types";
-import { ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
+import { ErrorToaster, InfoToaster } from "@/components/Toasts";
 import { API } from "@/app/api";
 
 async function sendFriend(id: string, method: string) {
-  //const res = await CheckActions(`send-req/${id}`, "POST");
-  //if (!res.ok && res.code === ErrorCode.REQUEST_EXIST)
-  //{
-  //  ErrorToaster(res.message);
-  //  InfoToaster(res.message);
-  //  SuccessToaster(res.message);
-  //  WarningToaster(res.message);
-
-  //}
   const res = await API(`send-req/${id}`, method);
 
   if (!res.ok) {
-    if (res.error.code === ErrorCode.REQUEST_EXIST) {
-      InfoToaster(res.error.message);
-      return false;
-    }
-
-    throw new Error("Oops! Something went wrong");
+    if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
+    else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+    else throw new Error("Oops! Something went wrong");
   }
-  // ...
 }
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
   return (
-    <li className="bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+    <li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3`}>
       <div className="max-md:gap-4 gap-2 flex items-center ">
         <Image src={Profile} alt="profile" width={70} preload />
         <div className="flex flex-col gap-1">
@@ -60,13 +47,22 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
           </span>
         </div>
       </div>
-      <button
-        onClick={() => sendFriend(item.id, "POST")}
-        className="max-md:w-8/10 bg-(--specific-color) py-3 px-5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
-      >
-        <AiOutlineUserAdd fontSize={20} />
-        add
-      </button>
+      {
+        item.isBlocked ?
+          (<button
+            title="You can't send friend request"
+            className="max-md:w-8/10 bg-red-500 py-3 px-5 rounded-md text-white flex justify-center items-center gap-x-1.25">
+            <RiUserForbidLine fontSize={20} />
+            Blocked
+          </button>):
+          (<button
+            onClick={() => sendFriend(item.id, "POST")}
+            className="max-md:w-8/10 bg-(--specific-color) py-3 px-5 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
+          >
+            <AiOutlineUserAdd fontSize={20} />
+            add
+          </button>)
+      }
     </li>
   );
 }

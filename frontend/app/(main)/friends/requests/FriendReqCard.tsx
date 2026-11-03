@@ -4,19 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import Profile from "@/public/profile.svg"
 import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
-//import { DataRequest } from "./page";
 import { API } from "@/app/api";
 import { useRouter } from "next/navigation";
-import { FriendReqDto } from "@/lib/types";
+import { ErrorCode, FriendReqDto } from "@/lib/types";
 import { useContext } from "react";
 import { CurrentUserContext } from "@/lib/auth-provider";
+import { ErrorToaster } from "@/components/Toasts";
 
 async function acceptFriend(path: string, method: string) {
 	const res = await API(path, method);
 
 	if (!res.ok) {
-		//...
-		throw new Error("Oops! Something went wrong");
+		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		else throw new Error("Oops! Something went wrong");
 	}
 }
 
@@ -24,8 +24,8 @@ async function rejectFriend(path: string, method: string) {
 	const res = await API(path, method);
 
 	if (!res.ok) {
-		//...
-		throw new Error("Oops! Something went wrong");
+		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		else throw new Error("Oops! Something went wrong");
 	}
 }
 
@@ -107,6 +107,11 @@ export function FriendReqCard({ item }: { item: FriendReqDto }) {
 	const user = useContext(CurrentUserContext);
 
 	if (!user) throw new Error("Oops! Something went wrong")
-
+	
+	if (item.sender.isBlocked)
+	{
+		rejectFriend(`reject/${item.id}`, "DELETE");
+		return null;
+	}
 	return user.id === item.receiver.id ? <Receiver item={item} /> : <Sender item={item} />;
 }

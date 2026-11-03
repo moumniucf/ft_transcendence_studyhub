@@ -14,7 +14,7 @@ import { Prisma } from "../generated/prisma/client.js";
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name)
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(data: { fullname: string; username: string; email: string; password?: string, googleId?: string }) {
     return await this.prisma.user.create({ data });
@@ -106,7 +106,7 @@ export class UsersService {
     if (!user.password) return { message: "Google Users Can't set Password" };
 
     const valid = await bcrypt.compare(data.newPasword, user.password);
-    if (!valid) throw new UnauthorizedException("Wrong current password");
+    if (!valid) throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED, message: "Wrong current password" });
 
     const hashedPassword = await bcrypt.hash(data.newPasword, 12);
 
@@ -154,10 +154,10 @@ export class UsersService {
     let avatar;
     try {
       const user = await this.prisma.user.delete(
-      {
-        where: { id },
-        select: { avatar: true }
-      }
+        {
+          where: { id },
+          select: { avatar: true }
+        }
       );
       avatar = user.avatar
     } catch (error) {
@@ -165,12 +165,12 @@ export class UsersService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2025"
       ) {
-        throw new NotFoundException("User not found")
+        throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" })
       }
       throw error
     }
 
-    if (avatar !== "/avatars/default-avatar.png"){
+    if (avatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), 'uploads', 'avatars', basename(avatar))
       try {
         await unlink(avatarPath)
@@ -190,7 +190,7 @@ export class UsersService {
       take: n,
     });
 
-    return {data};
+    return { data };
   }
 
   async numberOfUsersByQuery(q: string, id: string) {
@@ -198,7 +198,7 @@ export class UsersService {
     return { total };
   }
 
-  private async replaceAvatar(userId: string, previousAvatar: string, newAvatarUrl: string ){
+  private async replaceAvatar(userId: string, previousAvatar: string, newAvatarUrl: string) {
     try {
 
       await this.prisma.user.update({
@@ -213,7 +213,7 @@ export class UsersService {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2025"
-      ){
+      ) {
         const user = await this.prisma.user.findUnique({
           where: { id: userId }, select: { id: true }
         })
@@ -223,7 +223,7 @@ export class UsersService {
       }
       throw error
     }
-    if (previousAvatar !== "/avatars/default-avatar.png"){
+    if (previousAvatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), 'uploads', 'avatars', basename(previousAvatar))
       try {
         await unlink(avatarPath)
@@ -233,7 +233,7 @@ export class UsersService {
     }
   }
 
-  async uploadAvatarBy(avatar: Express.Multer.File, userId: string){
+  async uploadAvatarBy(avatar: Express.Multer.File, userId: string) {
     const avatarData = await fileTypeFromBuffer(avatar.buffer);
     if (avatarData === undefined)
       throw new UnsupportedMediaTypeException("Unable to identify the uploaded file format")
@@ -258,14 +258,14 @@ export class UsersService {
       try {
         await unlink(avatarPath)
       } catch (cleanupError) {
-        this.logger.error( `Failed to delete uploaded avatar: ${avatarName}`, cleanupError)
+        this.logger.error(`Failed to delete uploaded avatar: ${avatarName}`, cleanupError)
       }
       throw error
     }
     return avatarUrl;
   }
 
-  async resetAvatarBy(userId: string){
+  async resetAvatarBy(userId: string) {
     const defaultAvatarUrl = `/avatars/default-avatar.png`
     const user = await this.findById(userId)
     const avatar = user.avatar

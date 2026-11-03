@@ -86,6 +86,7 @@ export class UsersController {
     if (!q) return 0;
     return this.usersService.numberOfUsersByQuery(q, id);
   }
+
   @Put("me/avatar")
   @UseInterceptors(FileInterceptor('avatar', {
     storage: memoryStorage(),

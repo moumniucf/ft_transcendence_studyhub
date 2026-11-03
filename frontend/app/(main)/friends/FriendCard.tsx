@@ -9,18 +9,22 @@ import { API } from "../../api";
 //import { DataFriend } from "./page";
 import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
-import { FriendsDto } from "@/lib/types";
+import { ErrorCode, FriendsDto } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	const res = await API(path, method);
+	let CTRL = true;
 
 	if (!res.ok) {
-		//...
-		throw new Error("Oops! Something went wrong");
+		if (res.error.code === ErrorCode.NOT_FOUND) {
+			ErrorToaster(res.error.message);
+			CTRL = false;
+		}
+		else throw new Error("Oops! Something went wrong");
 	}
-	// ...
 	refresh();
+	return CTRL;
 }
 
 export function FriendCard({ item }: { item: FriendsDto }) {
@@ -29,6 +33,12 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 	if (!user) throw new Error("Oops! Something went wrong")
 
 	const router = useRouter();
+
+	if (item.user1.isBlocked || item.user2.isBlocked) {
+		deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
+		return null;
+	}
+
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
 	const [display, setDisplay] = useState("hidden");
