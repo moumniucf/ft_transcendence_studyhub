@@ -62,3 +62,8 @@ model ActivityLogs {
   userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 }
+
+model rooms{
+  id        String 
+  
+}
