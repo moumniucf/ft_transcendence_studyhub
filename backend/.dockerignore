@@ -1,0 +1,30 @@
+# Local dependencies and compiled output
+node_modules
+dist
+build
+*.tsbuildinfo
+
+# Secrets
+.env*
+
+# Logs and temporary files
+*.log
+logs
+.temp
+.tmp
+
+# Development files
+.git
+.vscode
+.idea
+coverage
+
+# Generated prisma client
+src/generated/prisma
+
+# Private uploaded files
+upload/
+
+# Public avatars
+uploads/avatars/*
+!uploads/avatars/default-avatar.png
