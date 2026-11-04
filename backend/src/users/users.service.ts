@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -11,7 +12,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import * as argon2 from "argon2";
 import { ErrorCode } from "../common/types.js";
-import { CreateUserDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
+import { CreateUserDto, StrictPasswordDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { fileTypeFromBuffer } from "file-type";
@@ -23,7 +24,7 @@ import { stringify } from "node:querystring";
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async create(data: CreateUserDto) {
     try {
@@ -53,7 +54,7 @@ export class UsersService {
       },
     });
 
-    if (!user) throw new NotFoundException("User not exists");
+    if (!user) throw new NotFoundException("User not found");
 
     const { password, ...userData } = user;
 
@@ -127,15 +128,15 @@ export class UsersService {
 
       const user = OR.length
         ? await this.prisma.user.findFirst({
-            where: {
-              OR: [
-                ...(updateUserDto.username ? [{ username: updateUserDto.username }] : []),
-                ...(updateUserDto.email ? [{ email: updateUserDto.email }] : []),
-              ],
-              id: { not: id },
-            },
-            omit: { password: true },
-          })
+          where: {
+            OR: [
+              ...(updateUserDto.username ? [{ username: updateUserDto.username }] : []),
+              ...(updateUserDto.email ? [{ email: updateUserDto.email }] : []),
+            ],
+            id: { not: id },
+          },
+          omit: { password: true },
+        })
         : null;
 
       if (user) {
@@ -163,9 +164,9 @@ export class UsersService {
       omit: { password: false },
     });
 
-    if (!user) throw new NotFoundException("User not exists");
+    if (!user) throw new NotFoundException("User not found");
 
-    if (!user.password) return { message: "Google Users Can't set Password" };
+    if (!user.password) throw new BadRequestException("Please set password first");
 
     const valid = await argon2.verify(user.password, updatePasswordDto.password);
     if (!valid) throw new UnauthorizedException("Wrong current password");
@@ -186,13 +187,33 @@ export class UsersService {
     }
   }
 
-  async updateRole(id: string, role: Role): Promise<MessageResDto> {
-    const user = await this.findById(id);
+  async setPassword(id: string, strictPasswordDto: StrictPasswordDto): Promise<MessageResDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      omit: { password: false },
+    });
 
-    if (user.role === Role.ADMIN) {
-      throw new ForbiddenException("You cannot change another admin's role");
+    if (!user) throw new NotFoundException("User not found");
+
+    if (user.password) throw new BadRequestException("you can't set existing password");
+
+    const hashedPassword = await argon2.hash(strictPasswordDto.password, { type: argon2.argon2id });
+
+    try {
+      await this.prisma.user.update({
+        where: { id },
+        data: { password: hashedPassword },
+      });
+      return { message: "Password setted" };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")
+        throw new NotFoundException("User not found");
+
+      throw error;
     }
+  }
 
+  async updateRole(id: string, role: Role): Promise<MessageResDto> {
     try {
       await this.prisma.user.update({
         where: { id },
@@ -208,14 +229,18 @@ export class UsersService {
     }
   }
 
-  async updateState(id: string, isBlocked: boolean): Promise<MessageResDto> {
+  async updateState(currentRole: Role, id: string, isBlocked: boolean): Promise<MessageResDto> {
     const user = await this.findById(id);
 
-    if (user.isBlocked === isBlocked) {
+    if (user.isBlocked === isBlocked)
       return {
         message: isBlocked ? "User already blocked" : "User already not blocked",
       };
-    }
+
+    if (user.role === Role.OWNER || (currentRole !== Role.OWNER && user.role === Role.ADMIN))
+      return {
+        message: "You don't have permission to block this user's",
+      };
 
     try {
       await this.prisma.user.update({
@@ -263,7 +288,7 @@ export class UsersService {
   async getUsersByQuery(q: string, page: number, id: string) {
     const n = 12;
     const data = await this.prisma.user.findMany({
-      where: { NOT: { id }, username: { contains: q, mode: "insensitive" } },
+      where: { NOT: { id, role: Role.OWNER }, username: { contains: q, mode: "insensitive" } },
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
@@ -274,7 +299,7 @@ export class UsersService {
 
   async numberOfUsersByQuery(q: string, id: string) {
     const total = await this.prisma.user.count({
-      where: { NOT: { id }, username: { contains: q, mode: "insensitive" } },
+      where: { NOT: { id, role: Role.OWNER }, username: { contains: q, mode: "insensitive" } },
     });
     return { total };
   }
