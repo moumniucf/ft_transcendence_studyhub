@@ -15,29 +15,51 @@ import {Select,
 import { useState } from 'react';
 
 
-function creatRoom()
+const categories = [
+    "Computer Science",
+    "Mathematics",
+    "Chemistry",
+    "Physics",
+    "Philosophy",
+    "Economics",
+    "Biology",
+    "History",
+    "Literature",
+    "Other",
+];
+
+export default function CreateRoom()
 {
 
     const[roomName,setRoomName] = useState("");
-    const[category,setCategory] = useState("Select Your Category");
-    const[description,setDescrption] = useState("");
+    const[category,setCategory] = useState("");
+    const[description,setDescription] = useState("");
+    const[open,setOpen] = useState(false);
 
-    function handleSubmit(e){
+    function resetStat(){
+        setRoomName("");
+        setCategory("");
+        setDescription("");
+    }
+    async function handleSubmit(e){
         e.preventDefault();
         if (!roomName.trim() || !category)
             return ;
-        const Data = {roomName, category, description};
-        console.log("1: " + Data.category, "2: " + Data.description, "3: " + Data.roomName);
+        const roomData = {roomName, category, description};
+        const res = await fetch("/api/creatRoom");
+        const dt = await res.json();
+        resetStat();
+        setOpen(false);
     }
 
     return (<>
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger>
-            <Button className="h-10 w-50 bg-[#615fff] text-white font-mediuam">+ New room</Button>
+            <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>
         </DialogTrigger>
-        <DialogContent className="h-107.5 w-[448]">
-        <form onSubmit={handleSubmit} className="space-y-8">
-            <DialogHeader className="space-y-0">
+        <DialogContent className="w-md bg-white">
+        <form onSubmit={handleSubmit} className="space-y-6">
+            <DialogHeader>
                 <DialogTitle className="font-bold text-gray-900">Create a study room</DialogTitle>
             </DialogHeader>
             <div className="space-y-2">
@@ -46,35 +68,26 @@ function creatRoom()
             </div>
             <div>
                 <p className="font-semibold text-gray-900" >Description</p>
-                <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"  value={description} onChange={e => setDescrption(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals ?'/>
+                <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]"  value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?'/>
             </div>
-            <p className="font-semibold text-gray-900">Category</p>
+            <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
             <Select value={category} onValueChange={(value) => setCategory(value)}>
-                <SelectTrigger className="h-11 rounded-lg border-[#b06cf7] focus-visible:border[#b06cf7]">
-                    <SelectValue/>
+                <SelectTrigger className="h-11 rounded-lg border-[#b06cf7] focus-visible:border-[#b06cf7]">
+                    <SelectValue placeholder="Select your category"/> 
                 </SelectTrigger>
-                <SelectContent  className="rounded-lg border border-gray-300 bg-white">
-                    <SelectGroup >
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Computer Science">Computer Science</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Mathematics">Mathematics</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Chemistry">Chemistry</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Physics">Physics</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Philosophy">Philosophy</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Economics">Economics</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Biology">Biology</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="History">History</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Literature">Literature</SelectItem>
-                        <SelectItem className="cursor-pointer text-black-500 hover:bg-gray-300" value="Other">Other</SelectItem>
-                    </SelectGroup>
-                </SelectContent>
+            <SelectContent  className="rounded-lg border border-gray-300 bg-white">
+                <SelectGroup>
+                {
+                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{CATEGORY}</SelectItem>))
+                }
+                </SelectGroup>
+            </SelectContent>
             </Select>
-            <div className="flex justify-end">
-                <Button className="bg-[#615fff] text-white" disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
+            <div className="flex justify-center">
+                <Button className=" w-60 bg-[#615fff] text-white" disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
             </div>
         </form>
         </DialogContent>
     </Dialog>
     </>);
 }
-
-export default creatRoom;

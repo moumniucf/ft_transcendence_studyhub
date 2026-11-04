@@ -67,10 +67,6 @@ model ActivityLogs {
   createdAt DateTime @default(now())
 }
 
-model rooms{
-  id        String 
-  
-}
 // chat
 
 model Message {
