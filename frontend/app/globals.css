@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-border: oklch(0.9276 0.0058 264.53)
+  --font-roboto: "Inter", sans-serif;
+  --specific-color: #0066ff;
+  --dark-mode: #03060d;
+  --light-mode: #f6f8fe;
+  --color-border: oklch(0.9276 0.0058 264.53);
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--specific-color);
+  border-radius: 5px;
 }

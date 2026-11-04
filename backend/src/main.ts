@@ -1,22 +1,38 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
-import { ValidationPipe } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module.js";
+import { ValidationPipe } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { ResponseExceptionFilter } from "./common/response.filter.js";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import type { NestExpressApplication } from "@nestjs/platform-express"
+import { join } from "node:path";
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  
-  app.setGlobalPrefix('api');
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.useStaticAssets( join(process.cwd(), "uploads", "avatars"), { prefix: "/avatars/" } )
+
+  app.setGlobalPrefix("api");
 
   app.enableShutdownHooks();
-  
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true
-  }));
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+
+  app.useGlobalFilters(new ResponseExceptionFilter());
+
+  const config = new DocumentBuilder()
+    .setTitle("StudyHub")
+    .setVersion("1.0")
+    .build();
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup("api", app, documentFactory);
 
   const configService = app.get(ConfigService);
-  const port = configService.get<number>('PORT') || 3000;
+  const port = configService.get<number>("PORT") || 3001;
 
   await app.listen(port);
 }

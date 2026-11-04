@@ -5,35 +5,47 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
-	async getMyFriends(currentId: string) {
-		const r = await this.prisma.friends.findMany({
+	async getMyFriends(currentId: string, page: number) {
+		const n = 12;
+		const where = {
+			OR: [
+				{ user1Id: currentId },
+				{ user2Id: currentId }
+			]
+		};
+		const data = await this.prisma.friends.findMany({
+			where,
+			select: {
+				id: true,
+				user1: { select: { id: true, username: true, fullname: true, avatar: true } },
+				user2: { select: { id: true, username: true, fullname: true, avatar: true } },
+			},
+			skip: n * (page - 1),
+			take: n,
+		});
+		return { data };
+	}
+
+	async numberOfFriends(currentId: string) {
+		const total = await this.prisma.friends.count({
 			where: {
 				OR: [
 					{ user1Id: currentId },
 					{ user2Id: currentId }
 				],
 			},
-			select: {
-				id: true,
-				user1Id: true,
-				user2Id: true,
-				user1: { select: { username: true } },
-				user2: { select: { username: true } },
-			}
 		});
-		if (!r.length)
-			return "You have no friends"
-		// console.log("currentId: " + (await this.prisma.user.findUnique({ where: { id: currentId } }))?.username);
-		// return r.map(n => n.user1Id === currentId ? n.user2.username : n.user1.username);
-		return r.map(n => n.id);
+		return { total }
 	}
 
 	async deleteFriend(id: string, currentId: string) {
-		let r = await this.prisma.friends.findUnique({ where: { id } });
-		if (!r)
-			throw new NotFoundException("Friend not found");
-		if (r.user1Id !== currentId && r.user2Id !== currentId)
-			throw new ForbiddenException("You can't delete friend");
-		return await this.prisma.friends.delete({ where: { id }, select: { id: true } });
+		const r = await this.prisma.friends.findUnique({ where: { id } });
+
+		if (!r) throw new NotFoundException("Friend not found");
+		if (r.user1Id !== currentId && r.user2Id !== currentId) throw new ForbiddenException("You can't delete friend");
+
+		await this.prisma.friends.delete({ where: { id } });
+
+		return { message: "friend deleted" }
 	}
 }

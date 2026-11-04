@@ -21,11 +21,13 @@ export const LoginFormSchema = z.object({
 export type registerState =
   | {
       errors?: {
+        fullname?: string[];
         username?: string[];
         email?: string[];
         password?: string[];
       };
       values?: {
+        fullname: string;
         username: string;
         email: string;
       };
@@ -34,10 +36,15 @@ export type registerState =
   | undefined;
 
 export const RegisterFormSchema = z.object({
+  fullname: z
+    .string()
+    .min(2, { error: "must be at least 3 characters long" })
+    .max(100, { error: "must be at most 100 characters long" })
+    .trim(),
   username: z
     .string()
     .min(3, { error: "must be at least 3 characters long" })
-    .max(25, { error: "must be at most 25 characters long" })
+    .max(50, { error: "must be at most 50 characters long" })
     .trim(),
   email: z.email({ error: "Please enter a valid email." }).trim(),
   password: z
