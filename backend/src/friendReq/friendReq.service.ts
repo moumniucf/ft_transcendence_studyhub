@@ -39,6 +39,7 @@ export class FriendReqService {
 	}
 
 	async getFriendRequest(id: string, page: number) {
+		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }); //!
 		const n = 12;
 		const where = {
 			OR: [

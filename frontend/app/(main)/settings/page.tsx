@@ -1,17 +1,17 @@
 'use client'
 
-import Image from "next/image";
-import Profile from "@/public/profile.svg"
 import Button from "@/components/button";
 import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { GoTrash } from "react-icons/go";
-import { ConfirmToaster, ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
+import { ConfirmToaster, ErrorToaster, SuccessToaster } from "@/components/Toasts";
 import { SubmitEvent, useContext } from "react";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { API } from "@/app/api";
 import { useRouter } from "next/navigation";
-import { ErrorCode } from "@/lib/types";
+import { ErrorCode, User } from "@/lib/types";
+import { GetAvatar } from "@/lib/avatar";
+import { Picture } from "@/components/Picture";
 
 async function deleteAcc(path: string, method: string, { refresh }: { refresh: () => void }) {
   const res = await API(path, method);
@@ -114,10 +114,7 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
   return true;
 }
 
-function Info() {
-  const user = useContext(CurrentUserContext);
-
-  if (!user) throw new Error("Oops! Something went wrong")
+function Info({ user }: { user: User }) {
 
   return (
     <div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
@@ -151,32 +148,52 @@ function Info() {
   );
 }
 
-function Avatar() {
+async function changeAvatar(path: string, method: string, event: SubmitEvent<HTMLFormElement>) {
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  //console.log(formData.get("avatar"))
+  const body = {
+    avatar: formData.get("avatar"),
+  }
+  const res = await API(path, method, formData);
+  if (!res.ok) {
+    console.log("error: ", res.error);
+    throw new Error("Oops! Something went wrong");
+  }
+}
+
+function Avatar({ user }: { user: User }) {
   return (
-    <div className="w-full flex flex-col gap-5 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
-      <h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold">Change Avatar</h3>
-      <div className="flex items-center max-md:mb-2 max-md:gap-3 gap-5">
-        <Image
-          className="rounded-full shadow-[0px_5px_5px_#afbcdb]"
-          src={Profile}
-          alt="profile"
-          width={100}
-          preload
-        />
-        <div className="flex flex-col gap-3">
-          <p className="text-gray-500 text-[12px]">support png, jpg, jpeg and webp</p>
-          <div className="flex max-md:gap-1.5 gap-3">
+    <div className="w-full flex flex-col gap-8 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
+      <div className="w-full">
+        <h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold">Change Avatar</h3>
+        <p className="text-gray-500 text-[12px]">support png, jpg, jpeg and webp</p>
+      </div>
+      <div className="flex max-md:flex-col items-center max-md:mb-2 gap-5">
+        <Picture size={"size-30"} path={`${GetAvatar(user.avatar)}`} shadow={true} />
+        <div className="flex flex-col max-md:gap-1.5 gap-3">
+          <form
+            onSubmit={(event) => changeAvatar('users/me/avatar', "PUT", event)}
+            className="flex flex-col gap-4"
+          >
+            <input
+              type="file"
+              name="avatar"
+              accept=".jpg, .png, .jpeg, .webp"
+              required
+              className="border p-2 rounded"
+            />
             <Button
-              className="cursor-pointer duration-300 hover:scale-95"
+              className="cursor-pointer duration-300 hover:scale-x-95"
               bgColor="bg-(--specific-color)">
               change
             </Button>
-            <Button
-              className="cursor-pointer duration-300 hover:scale-95"
-              bgColor="bg-[#F6F8FE] border-1 border-solid border-[#afbcdb]" textColor="text-[#687690]">
-              remove
-            </Button>
-          </div>
+          </form>
+          <Button
+            className="cursor-pointer duration-300 hover:scale-x-95"
+            bgColor="bg-[#F6F8FE] border-1 border-solid border-[#afbcdb]" textColor="text-[#687690]">
+            remove
+          </Button>
         </div>
       </div>
     </div>
@@ -185,6 +202,9 @@ function Avatar() {
 
 
 export default function Settings() {
+  const user = useContext(CurrentUserContext);
+
+  if (!user) throw new Error("Oops! Something went wrong")
   return (
     <section className="w-200 max-lg:w-150 max-md:w-85 h-full m-auto px-2 py-7 flex flex-col items-start gap-y-7.5">
       <div className="flex flex-col gap-1.5 w-full">
@@ -192,8 +212,8 @@ export default function Settings() {
         <p className="text-[#687690]">Manage your account preferences</p>
       </div>
       <div className="md:w-[75%] w-full flex flex-col justify-center items-start gap-y-5 pb-10">
-        <Avatar />
-        <Info />
+        <Avatar user={user} />
+        <Info user={user} />
         <Password />
         <DeleteAccount />
       </div>

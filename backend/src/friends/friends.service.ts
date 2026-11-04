@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ErrorCode } from "../common/types.js";
 
@@ -7,6 +7,7 @@ export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
 	async getMyFriends(currentId: string, page: number) {
+		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" });
 		const n = 12;
 		const where = {
 			OR: [

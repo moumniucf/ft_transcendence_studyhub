@@ -5,12 +5,13 @@ import { useDebouncedCallback } from "use-debounce";
 import { IoSearch } from "react-icons/io5";
 import Image from "next/image";
 import Link from "next/link";
-import Profile from "@/public/profile.svg";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { RiUserForbidLine } from "react-icons/ri";
 import { ErrorCode, SearchDto } from "@/lib/types";
 import { ErrorToaster, InfoToaster } from "@/components/Toasts";
 import { API } from "@/app/api";
+import { GetAvatar } from "@/lib/avatar";
+import { Picture } from "@/components/Picture";
 
 async function sendFriend(id: string, method: string) {
   const res = await API(`send-req/${id}`, method);
@@ -26,7 +27,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
   return (
     <li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3`}>
       <div className="max-md:gap-4 gap-2 flex items-center ">
-        <Image src={Profile} alt="profile" width={70} preload />
+        <Picture size={"size-[70px]"} path={GetAvatar(item.avatar)} shadow={false} />
         <div className="flex flex-col gap-1">
           <Link
             title={`${item.fullname}`}

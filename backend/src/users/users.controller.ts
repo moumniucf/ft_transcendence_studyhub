@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { UpdateUserDto } from "./dtos/user.dto.js";
@@ -75,15 +75,12 @@ export class UsersController {
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("q") q?: string,
   ) {
-    if (!q) return [];
-    if (page <= 0) throw new BadRequestException("Validation failed (must be greater than 0)");
     return this.usersService.getUsersByQuery(q, page, id);
   }
 
   @Get("number-users")
-  @ApiResponse({ type: TotalUsersResDto})
-  numberOfUsersByQuery(@User("id") id: string, @Query('q') q?: string) {
-    if (!q) return 0;
+  @ApiResponse({ type: TotalUsersResDto })
+  numberOfUsersByQuery(@User("id") id: string, @Query("q") q?: string) {
     return this.usersService.numberOfUsersByQuery(q, id);
   }
 
