@@ -3,13 +3,6 @@ import { AddFriendCard, SearchUser } from "./AddFriends";
 import { Pagination } from "@/components/Pagination";
 import { redirect } from "next/navigation";
 import { ErrorCode, SearchDto, TotalDto } from "@/lib/types";
-import { isRedirectError } from "next/dist/client/components/redirect-error";
-
-//export type DataUser = {
-//  id: string;
-//  username: string;
-//  avatar: string;
-//};
 
 async function Users({ query, page, total }: { query?: string; page: number, total: number }) {
   if (!query) return (<div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">Try searching for users</div>);
@@ -18,12 +11,10 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 
   if (!res.ok) {
     if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-    throw new Error("Oops! Something went wrong")
+    else throw new Error("Oops! Something went wrong")
   }
 
   const { data } = res.data;
-  //console.log("data: ", data)
 
   if (total && total > (page - 1) * 12 === false) (redirect(`/friends/search?q=${query}&page=1`)); //! redirect throw
 
@@ -44,12 +35,11 @@ export default async function Search({ searchParams, }: { searchParams: Promise<
   const res = await API<TotalDto>(`users/number-users?q=${q}`, "GET");
 
   if (!res.ok) {
-    if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-    throw new Error("Oops! Something went wrong")
+    if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout")
+    else throw new Error("Oops! Something went wrong")
   }
 
-  const {total} = res.data;
+  const { total } = res.data;
   return (
     <>
       <SearchUser />

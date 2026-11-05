@@ -285,10 +285,15 @@ export class UsersService {
     return { message: "User deleted" };
   }
 
-  async getUsersByQuery(q: string, page: number, id: string) {
+  async getUsersByQuery(q: string | undefined, page: number, id: string) {
+    if (!q) return [];
+    if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
+    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+
     const n = 12;
+    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_")
     const data = await this.prisma.user.findMany({
-      where: { NOT: { id, role: Role.OWNER }, username: { contains: q, mode: "insensitive" } },
+      where: { NOT: { id }, username: { contains: q, mode: "insensitive" } },
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
@@ -297,10 +302,11 @@ export class UsersService {
     return { data };
   }
 
-  async numberOfUsersByQuery(q: string, id: string) {
-    const total = await this.prisma.user.count({
-      where: { NOT: { id, role: Role.OWNER }, username: { contains: q, mode: "insensitive" } },
-    });
+  async numberOfUsersByQuery(q: string | undefined, id: string) {
+    if (!q) return 0;
+    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+
+    const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
     return { total };
   }
 
@@ -358,7 +364,7 @@ export class UsersService {
       }
       throw error;
     }
-    return avatarUrl;
+    return { avatarUrl }; // add success message
   }
 
   async resetAvatarBy(userId: string) {
@@ -366,6 +372,6 @@ export class UsersService {
     const user = await this.findById(userId);
     const avatar = user.avatar;
     await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
-    return defaultAvatarUrl;
+    return { defaultAvatarUrl }; // add success message
   }
 }
