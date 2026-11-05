@@ -3,6 +3,15 @@
 import { ApiResult, ErrorCode } from "@/lib/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+//import jwt, { JwtPayload } from "jsonwebtoken"
+
+//export async function getUserID() {
+//  const token = (await cookies()).get("token")?.value;
+
+//  if (!token) return null;
+
+//  return jwt.verify(token, process.env.JWT_SECRET!, { algorithms: ["HS256"] }) as JwtPayload;
+//}
 
 const API_URL = "http://localhost:3001/api/";
 
