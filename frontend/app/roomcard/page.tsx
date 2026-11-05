@@ -3,6 +3,8 @@ import { Button } from '../../@/components/ui/button';
 import {Separator} from '../../components/ui/separator'
 import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
+import JoinLeave  from '@/components/joinLeave'
+// import { useState } from 'react';
 
 
 const rooms = [
@@ -17,23 +19,16 @@ const rooms = [
 ];
 
 export default function RoomCard() {
+    // const [isJoined, setJoined] = useState(false);
     return (
     <>
-    <Card className="border-amber-800">
-        <CardHeader>
-            <CardTitle>
-                {rooms.at(0).name}
-            </CardTitle>
-            <CardContent>
-                {rooms.at(0).description}
-            </CardContent>
-            <CardFooter>
-                bbbbbb
-            </CardFooter>
-            <Avatar>
-                <AvatarImage  src="https://github.com/shadcn.png" />
-            </Avatar>
-        </CardHeader>
+    <Card className=" w-[357.3px] h-[241.5px] flex-col justify-self-center">
+        <CardHeader className="font-bold "> {rooms.at(0).name} </CardHeader>
+        <CardContent className="text-gray-500"> {rooms.at(0).category} </CardContent>
+        <CardContent className="text-gray-500"> {rooms.at(0).description} </CardContent>
+        <Separator orientation="horizontal" className="my-4 bg-red-800"/>
+        {/* <CardFooter> </CardFooter> */}
+        <JoinLeave/>
     </Card>
     </>);
 }
