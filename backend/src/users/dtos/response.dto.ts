@@ -14,15 +14,21 @@ export class UserResDto {
   @ApiProperty({ example: "rasta@gmail.com" })
   email: string;
 
+  @ApiProperty({ example: "I'm new here" })
+  bio: string;
+
   @ApiProperty({ example: "/uploads/avatar.png" })
   avatar: string;
 
   @ApiProperty({ example: Role.USER })
   role: Role;
 
-  @ApiProperty({ example: "false" })
+  @ApiProperty({ example: false })
   isBlocked: boolean;
 
-  @ApiProperty({ example: "date" })
+  @ApiProperty({ example: false })
+  hasPassword: boolean;
+
+  @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
   createdAt: Date;
 }
