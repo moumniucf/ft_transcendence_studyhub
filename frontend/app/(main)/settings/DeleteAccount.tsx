@@ -1,0 +1,38 @@
+'use client'
+
+import Button from "@/components/button";
+import { GoTrash } from "react-icons/go";
+import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
+import { API } from "@/app/api";
+import { ErrorCode } from "@/lib/types";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+
+async function deleteAcc(path: string, method: string, { refresh }: { refresh: () => void }) {
+  const res = await API(path, method);
+
+  if (!res.ok) {
+    if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+    else throw new Error("Oops! Something went wrong");
+  }
+  refresh()
+  return true;
+}
+
+export function DeleteAccount({ router }: { router: AppRouterInstance }) {
+  return (
+    <div className="w-full bg-white flex flex-col items-end gap-2 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
+      <h3 className="w-full max-md:text-[18px] text-[20px] font-semibold">Delete Account</h3>
+      <p className="w-full text-gray-500 max-md:text-[11px] text-sm pb-2">You are about to permanently delete your account and all associated data. We can not restore it after this step</p>
+      <Button
+        onClick={() => {
+          ConfirmToaster("Are you sure you want to delete your account?", () => deleteAcc("users/me", "DELETE", router), "Account Deleted")
+        }}
+        textColor="text-red-500"
+        bgColor="bg-white"
+        className="w-max cursor-pointer hover:bg-red-500 hover:text-white duration-300">
+        <GoTrash />
+        Delete Account
+      </Button>
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
 import { ErrorCode, FriendsDto } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
-import { GetAvatar } from "@/lib/avatar";
+import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
@@ -41,7 +41,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
-	const avatar = item.user1.id === user.id ? GetAvatar(item.user2.avatar) : GetAvatar(item.user1.avatar);
+	const avatar = item.user1.id === user.id ? GetAvatarPath(item.user2.avatar) : GetAvatarPath(item.user1.avatar);
 	const [display, setDisplay] = useState("hidden");
 	return (
 		<li
@@ -61,7 +61,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 				/>
 			</button>
 			<div className="max-md:gap-4 gap-2 flex items-center">
-				<Picture size={"size-[70px]"} path={GetAvatar(avatar)} shadow={false} />
+				<Picture size={"size-[70px]"} path={avatar} shadow={false} />
 				<div className="flex flex-col gap-1">
 					<p
 						title={`${fullname}`}

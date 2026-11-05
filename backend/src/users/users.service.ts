@@ -270,7 +270,7 @@ export class UsersService {
       }
       throw error
     }
-    return avatarUrl;
+    return { avatarUrl }; // add success message
   }
 
   async resetAvatarBy(userId: string) {
@@ -278,6 +278,6 @@ export class UsersService {
     const user = await this.findById(userId)
     const avatar = user.avatar
     await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
-    return defaultAvatarUrl;
+    return { defaultAvatarUrl }; // add success message
   }
 }

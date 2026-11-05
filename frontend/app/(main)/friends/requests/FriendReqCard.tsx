@@ -9,7 +9,7 @@ import { ErrorCode, FriendReqDto } from "@/lib/types";
 import { useContext } from "react";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { ErrorToaster } from "@/components/Toasts";
-import { GetAvatar } from "@/lib/avatar";
+import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
 
 async function acceptFriend(path: string, method: string) {
@@ -35,7 +35,7 @@ function Receiver({ item }: { item: FriendReqDto }) {
 	return (
 		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<div className="max-md:gap-4 gap-2 flex items-center ">
-				<Picture size={"size-[70px]"} path={GetAvatar(item.sender.avatar)} shadow={false} />
+				<Picture size={"size-[70px]"} path={GetAvatarPath(item.sender.avatar)} shadow={false} />
 				<div className="flex flex-col gap-1">
 					<Link
 						title={`${item.sender.fullname}`}
@@ -78,7 +78,7 @@ function Sender({ item }: { item: FriendReqDto }) {
 	return (
 		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<div className="max-md:gap-4 gap-2 flex items-center ">
-				<Picture size={"size-[70px]"} path={GetAvatar(item.receiver.avatar)} shadow={false} />
+				<Picture size={"size-[70px]"} path={GetAvatarPath(item.receiver.avatar)} shadow={false} />
 				<div className="flex flex-col gap-1">
 					<Link
 						title={`${item.receiver.fullname}`}
