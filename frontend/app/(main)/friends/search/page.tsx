@@ -2,7 +2,7 @@ import { API } from "@/app/api";
 import { AddFriendCard, SearchUser } from "./AddFriends";
 import { Pagination } from "@/components/Pagination";
 import { redirect } from "next/navigation";
-import { ApiError, ErrorCode, SearchDto, TotalDto } from "@/lib/types";
+import { ErrorCode, SearchDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 //export type DataUser = {
