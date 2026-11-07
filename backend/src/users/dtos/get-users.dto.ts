@@ -12,6 +12,9 @@ export class GetUsersResDto {
 
 	@ApiProperty()
 	avatar: string
+
+	@ApiProperty()
+	isBlocked: boolean
 }
 
 export class TotalUsersResDto {

@@ -2,25 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Profile from "@/public/profile.svg"
 import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";
 import { API } from "../../api";
-//import { DataFriend } from "./page";
 import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
-import { FriendsDto } from "@/lib/types";
+import { ErrorCode, FriendsDto } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
+import { GetAvatarPath } from "@/app/getAvatarPath";
+import { Picture } from "@/components/Picture";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	const res = await API(path, method);
+	let CTRL = true;
 
 	if (!res.ok) {
-		//...
-		throw new Error("Oops! Something went wrong");
+		if (res.error.code === ErrorCode.NOT_FOUND) {
+			ErrorToaster(res.error.message);
+			CTRL = false;
+		}
+		else throw new Error("Oops! Something went wrong");
 	}
-	// ...
 	refresh();
+	return CTRL;
 }
 
 export function FriendCard({ item }: { item: FriendsDto }) {
@@ -29,8 +33,15 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 	if (!user) throw new Error("Oops! Something went wrong")
 
 	const router = useRouter();
+
+	if (item.user1.isBlocked || item.user2.isBlocked) {
+		deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
+		return null;
+	}
+
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
+	const avatar = item.user1.id === user.id ? GetAvatarPath(item.user2.avatar) : GetAvatarPath(item.user1.avatar);
 	const [display, setDisplay] = useState("hidden");
 	return (
 		<li
@@ -50,7 +61,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 				/>
 			</button>
 			<div className="max-md:gap-4 gap-2 flex items-center">
-				<Image src={Profile} alt="profile" width={70} preload />
+				<Picture size={"size-[70px]"} path={avatar} shadow={false} />
 				<div className="flex flex-col gap-1">
 					<p
 						title={`${fullname}`}

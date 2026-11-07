@@ -12,8 +12,8 @@ import { FilesModule } from "./files/files.module.js";
 
 @Module({
   imports: [
-    UsersModule,
     AuthModule,
+    UsersModule,
     FriendReqtModule,
     FriendsModule,
     ActivityLogsModule,
