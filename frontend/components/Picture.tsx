@@ -1,6 +1,12 @@
 import Image from "next/image";
 
-export function Picture({ size, path, shadow }: { size: string, path: string, shadow: boolean }) {
+type PictureParamsType = {
+	size: string,
+	path: string,
+	shadow: boolean
+}
+
+export function Picture({ size, path, shadow }: PictureParamsType) {
 	return (
 
 		<div className={`relative outline-2 outline-(--specific-color) overflow-hidden border-2 border-white rounded-full ${size} ${shadow ? 'shadow-[0px_5px_10px_grey]' : ''}`}>

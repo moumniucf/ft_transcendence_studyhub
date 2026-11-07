@@ -18,10 +18,6 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 	if (!file || !form) return false;
 
 	const formData = new FormData(input.form);
-	//console.log(formData.get("avatar"))
-	//const body = {
-	//  avatar: formData.get("avatar"),
-	//}
 	const res = await API(path, method, formData);
 	if (!res.ok) {
 		//console.log("error: ", res.error);

@@ -23,7 +23,7 @@ export default function Settings() {
       <div className="md:w-[75%] w-full flex flex-col justify-center items-start gap-y-5 pb-10">
         <Avatar user={user} router={router} />
         <Info user={user} router={router} />
-        <Password router={router} />
+        <Password hasPassword={user.hasPassword} router={router} />
         <DeleteAccount router={router} />
       </div>
     </section>

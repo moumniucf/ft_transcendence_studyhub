@@ -3,7 +3,6 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import { IoSearch } from "react-icons/io5";
-import Image from "next/image";
 import Link from "next/link";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { RiUserForbidLine } from "react-icons/ri";
@@ -55,7 +54,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
             className="max-md:w-8/10 bg-red-500 py-3 px-5 rounded-md text-white flex justify-center items-center gap-x-1.25">
             <RiUserForbidLine fontSize={20} />
             Blocked
-          </button>):
+          </button>) :
           (<button
             onClick={() => sendFriend(item.id, "POST")}
             className="max-md:w-8/10 bg-(--specific-color) py-3 px-5 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"

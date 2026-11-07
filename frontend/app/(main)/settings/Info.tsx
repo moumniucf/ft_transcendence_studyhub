@@ -51,13 +51,13 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 		  <p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
 		  <textarea
 			name="bio"
+			defaultValue={user.bio}
 			maxLength={255}
 			placeholder="Tell others about yourself..."
 			className="w-full h-40 resize-none text-[16px] p-2.5 rounded-md border-solid border border-border outline-none shadow-xs placeholder:text-[#8d9ab3]"
 		  />
 		</div>
 		<Button
-		  // onClick={() => InfoToaster("Data Changed")}
 		  textColor="text-white"
 		  bgColor="bg-(--specific-color)"
 		  className="cursor-pointer hover:scale-95 duration-300" >

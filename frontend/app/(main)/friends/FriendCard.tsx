@@ -1,6 +1,5 @@
 'use client'
 
-import Image from "next/image";
 import Link from "next/link";
 import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";

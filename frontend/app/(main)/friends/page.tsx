@@ -2,7 +2,7 @@ import { FriendCard } from "./FriendCard";
 import { API } from "../../api";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/Pagination";
-import {ErrorCode, FriendsDto, TotalDto } from "@/lib/types";
+import { ErrorCode, FriendsDto, TotalDto } from "@/lib/types";
 
 export default async function FriendsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
 

@@ -1,6 +1,5 @@
 'use client'
 
-import Image from "next/image";
 import Link from "next/link";
 import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
 import { API } from "@/app/api";
@@ -108,9 +107,8 @@ export function FriendReqCard({ item }: { item: FriendReqDto }) {
 	const user = useContext(CurrentUserContext);
 
 	if (!user) throw new Error("Oops! Something went wrong")
-	
-	if (item.sender.isBlocked)
-	{
+
+	if (item.sender.isBlocked) {
 		rejectFriend(`reject/${item.id}`, "DELETE");
 		return null;
 	}

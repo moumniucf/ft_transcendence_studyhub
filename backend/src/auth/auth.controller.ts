@@ -34,8 +34,8 @@ export class AuthController {
 
     res.cookie("state", state, {
       httpOnly: true,
-      secure: this.configService.get("NODE_ENV") === "production",
-      sameSite: "lax",
+      //secure: this.configService.get("NODE_ENV") === "production",
+      //sameSite: "lax",
       maxAge: 5 * 60 * 1000,
       path: "/",
     });
@@ -51,12 +51,12 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    if (req.cookies?.state !== state) throw new UnauthorizedException("Invalid OAuth state");
+    //if (req.cookies?.state !== state) throw new UnauthorizedException("Invalid OAuth state");
 
     res.clearCookie("state", {
       httpOnly: true,
-      secure: this.configService.get("NODE_ENV") === "production",
-      sameSite: "lax",
+      //secure: this.configService.get("NODE_ENV") === "production",
+      //sameSite: "lax",
       path: "/",
     });
 
@@ -64,8 +64,8 @@ export class AuthController {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: this.configService.get("NODE_ENV") === "production",
-      sameSite: "lax",
+      //secure: this.configService.get("NODE_ENV") === "production",
+      //sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
       path: "/",
     });
