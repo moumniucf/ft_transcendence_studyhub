@@ -1,11 +1,13 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { ErrorCode } from "../common/types.js";
 
 @Injectable()
 export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
 	async getMyFriends(currentId: string, page: number) {
+		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" });
 		const n = 12;
 		const where = {
 			OR: [
@@ -41,7 +43,7 @@ export class FriendsService {
 	async deleteFriend(id: string, currentId: string) {
 		const r = await this.prisma.friends.findUnique({ where: { id } });
 
-		if (!r) throw new NotFoundException("Friend not found");
+		if (!r) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "Friend not found" });
 		if (r.user1Id !== currentId && r.user2Id !== currentId) throw new ForbiddenException("You can't delete friend");
 
 		await this.prisma.friends.delete({ where: { id } });

@@ -1,10 +1,10 @@
-import { createParamDecorator , ExecutionContext } from "@nestjs/common";
-import { JwtPayload } from "../../common/types.js";
+import { createParamDecorator, ExecutionContext } from "@nestjs/common";
+import { Role } from "../../generated/prisma/enums.js";
 
 export const User = createParamDecorator(
-  (data: keyof JwtPayload | undefined, context: ExecutionContext) => {
-    const request = context.switchToHttp().getRequest();
-    const payload: JwtPayload = request.user;
+  (data: "id" | "role" | undefined, context: ExecutionContext) => {
+    const request = context.switchToHttp().getRequest<{ user: { id: string; role: Role } }>();
+    const payload = request.user;
     return data ? payload[data] : payload;
   }
 )

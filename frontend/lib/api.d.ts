@@ -578,6 +578,7 @@ export interface components {
             username: string;
             fullname: string;
             avatar: string;
+            isBlocked: boolean;
         };
         FriendReqDto: {
             id: string;

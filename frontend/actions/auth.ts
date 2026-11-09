@@ -87,7 +87,7 @@ export async function registerAction(_state: registerState, formData: FormData) 
             email: res.error.code === ErrorCode.EMAIL_EXISTS ? [res.error.message] : undefined,
           },
           values: { fullname, username, email },
-          message: res.error.code === ErrorCode.OAUTH_LOGIN ? [res.error.message] : "",
+          message: res.error.code === ErrorCode.OAUTH_LOGIN ? res.error.message : "",
         };
 
       return {

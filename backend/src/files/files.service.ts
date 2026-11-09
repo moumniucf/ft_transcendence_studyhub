@@ -10,7 +10,7 @@ import {
 
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
-import { type File as PrismaFile, Prisma } from "../generated/prisma/client.js";
+import { type File as PrismaFile, Actions, Prisma } from "../generated/prisma/client.js";
 import { fileTypeFromFile } from 'file-type';
 import { extname } from "node:path";
 import { unlink } from "node:fs/promises";
@@ -19,6 +19,7 @@ import { UploadFileDto } from "./dto/upload-file.dto.js";
 import { join } from "node:path";
 import { stat } from "node:fs/promises";
 import { create } from 'content-disposition';
+import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
 
 const allowedMimeTypes: Readonly<Record<string, string>> = {
     '.pdf':  'application/pdf',
@@ -43,6 +44,7 @@ export class FilesService {
     private readonly logger = new Logger(FilesService.name)
     constructor(
         private readonly prisma: PrismaService,
+        private readonly activity: ActivityLogsService
     ){
     }
 
@@ -145,6 +147,7 @@ export class FilesService {
                     description: body.description
                 }
             })
+            this.activity.createActivityLog(Actions.UPLOAD_FILE, `Uploaded ${file.originalname}`, uploaderId)
             return this.serializeFile(createdFile)
 
         } catch (error) {

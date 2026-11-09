@@ -1,12 +1,14 @@
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Injectable, Res, UnauthorizedException } from "@nestjs/common";
 import { UsersService } from "../users/users.service.js";
-import bcrypt from "bcrypt";
+import * as argon2 from "argon2";
 import { JwtService } from "@nestjs/jwt";
 import { ErrorCode, JwtPayload } from "../common/types.js";
 import { LoginDto, RegisterDto } from "./dtos/auth.dto.js";
 import { AuthResDto } from "./dtos/response.dto.js";
 import { OAuth2Client } from "google-auth-library";
 import { ConfigService } from "@nestjs/config";
+import { randomBytes } from "node:crypto";
+import type { Response } from "express";
 
 @Injectable()
 export class AuthService {
@@ -27,15 +29,13 @@ export class AuthService {
   async register(registerDto: RegisterDto): Promise<AuthResDto> {
     const dbUser = await this.users.findByUsernameOrEmail(registerDto.username, registerDto.email);
     if (dbUser) {
-      if (dbUser.googleId)
-        throw new UnauthorizedException({ code: ErrorCode.OAUTH_LOGIN, message: "use google account to login" });
-
       if (registerDto.username === dbUser.username)
         throw new ConflictException({ code: ErrorCode.USERNAME_EXISTS, message: "Username already exists" });
-      else throw new ConflictException({ code: ErrorCode.EMAIL_EXISTS, message: "Email already exists" });
+
+      throw new ConflictException({ code: ErrorCode.EMAIL_EXISTS, message: "Email already exists" });
     }
 
-    const hashedPassword = await bcrypt.hash(registerDto.password, 12);
+    const hashedPassword = await argon2.hash(registerDto.password, { type: argon2.argon2id });
 
     const newUser = await this.users.create({
       fullname: registerDto.fullname,
@@ -53,12 +53,12 @@ export class AuthService {
   async login(loginDto: LoginDto): Promise<AuthResDto> {
     const user = await this.users.findByEmailWithPassword(loginDto.email);
 
-    let valid;
+    let valid = false;
     if (user) {
       if (!user.password)
         throw new UnauthorizedException({ code: ErrorCode.OAUTH_LOGIN, message: "use google account to login" });
 
-      valid = user && (await bcrypt.compare(loginDto.password, user.password));
+      valid = await argon2.verify(user.password, loginDto.password);
     }
 
     if (!user || !valid)
@@ -73,10 +73,14 @@ export class AuthService {
     return { token };
   }
 
-  async getGoogleUrl() {
-    return this.google.generateAuthUrl({
+  getGoogleUrl() {
+    const state = randomBytes(32).toString("hex");
+    const url = this.google.generateAuthUrl({
       scope: ["openid", "email", "profile"],
+      state
     });
+
+    return {url, state}
   }
 
   async googleLogin(code: string) {
@@ -99,6 +103,9 @@ export class AuthService {
     if (!user) {
       const dbUser = await this.users.findByEmail(profile.email);
       if (dbUser) {
+        if (dbUser.isBlocked)
+          throw new ForbiddenException({ code: ErrorCode.LOGIN_BLOCKED, message: "Your account has been blocked" });
+
         user = await this.users.updateGoogleId(dbUser.id, profile.sub);
       } else {
         const baseUsername = (profile.given_name ?? "user").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -117,8 +124,8 @@ export class AuthService {
     }
 
     const payload: JwtPayload = { id: user.id };
-    const accessToken = await this.jwt.signAsync(payload);
+    const token = await this.jwt.signAsync(payload);
 
-    return { accessToken };
+    return { token };
   }
 }
