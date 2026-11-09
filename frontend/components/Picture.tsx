@@ -16,6 +16,7 @@ export function Picture({ size, path, shadow }: PictureParamsType) {
 				fill
 				sizes="200px"
 				className="object-cover"
+				preload
 			/>
 		</div>
 	);
