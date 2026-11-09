@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function LandingButton({
   href = "#",
-  h = "8",
-  px = "3",
+  h = "h-8",
+  px = "px-3",
   colorStyle = "bg-indigo-500 hover:bg-indigo-600 text-white",
   children
 }: {
@@ -18,7 +18,7 @@ export default function LandingButton({
       href={href}
       className={`
         inline-flex items-center justify-center whitespace-nowrap
-        text-sm font-medium rounded-md h-${h} px-${px} ${colorStyle}
+        text-sm font-medium rounded-md ${h} ${px} ${colorStyle}
      `}>
       {children}
     </Link>

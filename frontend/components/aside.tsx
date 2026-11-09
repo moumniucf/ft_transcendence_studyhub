@@ -1,15 +1,14 @@
 "use client";
 
 import Logo from "./logo";
-import { RxPeople, RxPerson } from "react-icons/rx";
+import NavLink from "./nav-link";
+import { RxHamburgerMenu, RxPeople, RxPerson } from "react-icons/rx";
 import { FaRegFolderOpen } from "react-icons/fa";
 import { PiChatBold } from "react-icons/pi";
 import { HiOutlineBookOpen } from "react-icons/hi";
 import { LuLayoutDashboard, LuSettings } from "react-icons/lu";
-import NavLink from "./nav-link";
 import { MdLogout } from "react-icons/md";
 import { FiShield } from "react-icons/fi";
-import { useState } from "react";
 
 const mainLinks = [
   { to: "/dashboard", label: "Dashboard", icon: <LuLayoutDashboard /> },
@@ -31,28 +30,36 @@ const footerLinks = [
   },
 ];
 
-export default function Aside() {
-  const [isOpen, setIsOpen] = useState(false);
-
+export default function Aside({
+  isOpen,
+  setIsOpen,
+  role
+}: {
+  isOpen: boolean,
+  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>,
+  role: string
+}) {
   return (
     <aside
       className={` 
       fixed left-0 z-50
-      flex h-dvh w-56 flex-col
-      border-r border-zinc-800 bg-zinc-900
-      font-medium transition-transform duration-300 ease-in-out
-      lg:sticky lg:top-0 lg:z-auto lg:translate-x-0
-      -translate-x-full
+      flex h-dvh min-w-56 flex-col
+      border-r border-zinc-800 bg-zinc-900 font-medium
+      ${isOpen ? "translate-x-0" : "-translate-x-full"}
+      lg:sticky lg:top-0 lg:translate-x-0
     `}
     >
       <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">
         <Logo />
+        <button type="button" className="lg:hidden cursor-pointer" onClick={() => setIsOpen(false)}>
+          <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-100"/>
+        </button>
       </div>
       <nav className="flex-1 px-3 py-3 space-y-0.5">
         <ul className="flex flex-col gap-0.5">
           {mainLinks.map(({ to, label, icon }) => (
             <li key={to}>
-              <NavLink to={to} label={label}>
+              <NavLink to={to} label={label} onClick={() => setIsOpen(false)}>
                 {icon}
               </NavLink>
             </li>
@@ -60,11 +67,13 @@ export default function Aside() {
         </ul>
       </nav>
       <div className="px-3 py-4 border-t border-zinc-800 space-y-0.5">
-        {footerLinks.map(({ to, label, icon, style }) => (
-          <NavLink key={to} to={to} label={label} className={style}>
-            {icon}
-          </NavLink>
-        ))}
+        {footerLinks
+          .filter(({ to }) => to !== "/admin" || role === "OWENR" || role === "ADMIN")
+          .map(({ to, label, icon, style }) => (
+            <NavLink key={to} to={to} label={label} className={style} onClick={() => setIsOpen(false)}>
+              {icon}
+            </NavLink>
+          ))}
       </div>
     </aside>
   );

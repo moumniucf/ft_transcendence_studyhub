@@ -35,10 +35,10 @@ export default function Page() {
           and stay organized — all in one place.
         </p>
         <div className="flex flex-col py-4 sm:flex-row gap-3 justify-center">
-          <LandingButton href="/register" h="10" px="6">
+          <LandingButton href="/register" h="h-10" px="px-6">
             Create your workspace
           </LandingButton>
-          <LandingButton href="/register" h="10" px="6"
+          <LandingButton href="/register" h="h-10" px="px-6"
             colorStyle="hover:bg-gray-200/40 text-gray-600 hover:text-gray-900 bg-[#f9fafb] border border-gray-200 shadow-xs"
           >
             Sign in to your account
