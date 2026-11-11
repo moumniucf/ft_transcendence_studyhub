@@ -19,6 +19,7 @@ export default function NavLink({
   return (
     <Link
       href={to}
+      prefetch={to === "/logout" ? false : undefined}//!boha: for achraf line added
       className={`
         flex items-center gap-2.5 px-2.5 py-2
         rounded-md text-sm [&>svg]:text-base transition-colors
