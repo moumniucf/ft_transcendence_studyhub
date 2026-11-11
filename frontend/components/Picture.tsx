@@ -9,6 +9,7 @@ export function Picture({ size, path, shadow }: { size: string, path: string, sh
 				fill
 				sizes="200px"
 				className="object-cover"
+				unoptimized //!boha: for bahmaz line added
 			/>
 		</div>
 	);
