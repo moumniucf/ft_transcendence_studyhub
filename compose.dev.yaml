@@ -1,0 +1,15 @@
+services:
+  backend:
+    command: npm run start:dev -- --no-shell
+    volumes:
+      - ./backend/src:/app/src
+
+  frontend:
+    command: npm run dev
+    volumes:
+      - ./frontend/app:/app/app
+      - ./frontend/public:/app/public
+      - ./frontend/components:/app/components
+      - ./frontend/lib:/app/lib
+      - ./frontend/actions:/app/actions
+      - ./frontend/proxy.ts:/app/proxy.ts

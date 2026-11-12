@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 //  return jwt.verify(token, process.env.JWT_SECRET!, { algorithms: ["HS256"] }) as JwtPayload;
 //}
 
-const API_URL = "http://localhost:3001/api/";
+const API_URL = process.env.API_INTERNAL_URL;
 
 export async function API<T>(path: string, method: string = "GET", body?: unknown): Promise<ApiResult<T>> {
   const cookieStore = await cookies();

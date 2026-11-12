@@ -1,13 +1,17 @@
 import { RxHamburgerMenu } from "react-icons/rx";
+import { Picture } from "./Picture";
+import { GetAvatarPath } from "@/app/getAvatarPath";
+import Link from "next/link";
 
-export default function Header({ label }: { label: string }) {
+export default function Header({ avatar, onClick }: { avatar: string, onClick: React.Dispatch<React.SetStateAction<boolean>> }) {
   return (
-    <header className="flex justify-between items-center px-4 h-14 bg-white border-b border-gray-200">
-      <div className="flex justify-center items-center gap-3 font-semibold text-gray-900">
-        <RxHamburgerMenu className="h-5 w-5 text-zinc-600 lg:hidden" />
-        {label}
-      </div>
-      <RxHamburgerMenu className="h-5 w-5" />
+    <header className="lg:hidden flex justify-between items-center px-4 h-14 bg-white border-b border-gray-200">
+      <button type="button" className="cursor-pointer" onClick={() => onClick((prev) => !prev)}>
+        <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-900" />
+      </button>
+      <Link href="/profile">
+        <Picture size={"size-8"} path={GetAvatarPath(avatar)} shadow={false} />
+      </Link>
     </header>
   );
 }
