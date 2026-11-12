@@ -105,7 +105,7 @@ export default function Rooms() {
         <CreatRoom />
       </div>
       <hr className="border-gray-200 w-424 p-3"/>
-      <div className="w-full max-w-6xl mx-auto grid grid-cols-3 gap-5">
+      <div className="m-8 w-full max-w-6xl mx-auto grid grid-cols-3 gap-5">
         {room.map((room) => (
           <RoomCard 
             key={room.id} 

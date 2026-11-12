@@ -1,28 +1,52 @@
-import Header from "@/components/header";
-import { Card, CardHeader, CardContent} from '@/components/ui/card'
-import { Badge } from "@/components/ui/badge";
+"use client";import {ResponsiveContainer, XAxis, YAxis, Tooltip, AreaChart, Area, PieChart, Pie} from 'recharts'
+import { Card, CardContent} from '../../../components/ui/card'
+import Profile from '../../../app/(main)/profile/page'
+import StudyHoursChart from '../../../components/pieChartX'
 
-const data = [{fileupload : 14, memebers: 20, hours: 30, rooms:12}];
 
+const chartData = [
+  { day: "Mon", hours: 24 },
+  { day: "Tue", hours: 5 },
+  { day: "Wed", hours: 6 },
+  { day: "Thu", hours: 12 },
+  { day: "Fri", hours: 7 },
+  { day: "Sat", hours: 23 },
+  { day: "Sun", hours: 1 }
+];
 
 export default function Dashboard() {
   return (
     <>
-      <Header label="Dashboard"></Header>
-      <main>
-        {/* Dashboard */}
+    <div className="flex flex-col gap-6">
+      <div className="flex justify-center">
+        <Profile />
+      </div>
+        <Card className="flex justify-start m-9 w-[1200.7px] h-[380px] bg-white rounded-4xl ">
         <div>
-          <Card className="border-[#E5E7EB]  w-66.75 h-[128] flex justify-self-center">
-            <CardHeader className="flex justify-center">
-              <Badge />
-            </CardHeader>
-            <CardContent >
-              <p className="font-bold text-3xl">{data.at(0).memebers}</p>
-              <p className="text-gray-400">room joined</p>
-            </CardContent>
-          </Card>
+          <span className="text-3xl text-black left-7 mx-7">Study Activity</span> <br />
+          <span className="text-2xl mx-7 text-zinc-500">Hours studied per day this week</span>
         </div>
-      </main>
+          <CardContent className="w-full h-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }} className="">
+                <defs>
+                  <linearGradient id="studyGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#615fff" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#615fff" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="day" axisLine tickLine={false}  tick={{fill:"#615fff" ,fontSize:"15px"}}/>
+                <YAxis axisLine tickLine={false} domain={[0,24]} tick={{fill:"#615fff", fontSize:"15px"}}/>
+                <Tooltip contentStyle={{width:"85px", height:"60px", color:"#b06cf7"}}/>
+                <Area type="monotone" dataKey="hours" fill="url(#studyGradient)" stroke="#4300e6" strokeWidth="2px" dot={{color:"red", fill:"#615fff", strokeWidth:"4px"}} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+        <div className="bg-">
+          <StudyHoursChart/>
+        </div>
+        </div>
     </>
   );
 }
