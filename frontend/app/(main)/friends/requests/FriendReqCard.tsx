@@ -32,7 +32,7 @@ async function rejectFriend(path: string, method: string) {
 function Receiver({ item }: { item: FriendReqDto }) {
 	const router = useRouter();
 	return (
-		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-8/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<div className="max-md:gap-4 gap-2 flex items-center ">
 				<Picture size={"size-[70px]"} path={GetAvatarPath(item.sender.avatar)} shadow={false} />
 				<div className="flex flex-col gap-1">

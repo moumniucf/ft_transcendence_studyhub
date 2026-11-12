@@ -46,7 +46,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 		<li
 			onMouseOver={() => setDisplay("block")}
 			onMouseLeave={() => setDisplay("hidden")}
-			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-8/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
 				<MdClear
 					onClick={() => {

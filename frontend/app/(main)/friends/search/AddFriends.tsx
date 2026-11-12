@@ -24,7 +24,7 @@ async function sendFriend(id: string, method: string) {
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
   return (
-    <li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3`}>
+    <li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-8/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3`}>
       <div className="max-md:gap-4 gap-2 flex items-center ">
         <Picture size={"size-[70px]"} path={GetAvatarPath(item.avatar)} shadow={false} />
         <div className="flex flex-col gap-1">

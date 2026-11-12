@@ -1,7 +1,7 @@
 'use client'
 
 import Button from "@/components/button";
-import { SuccessToaster } from "@/components/Toasts";
+import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
 import { ChangeEvent } from "react";
 import { API } from "@/app/api";
 import { User } from "@/lib/types";
@@ -11,16 +11,22 @@ import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.share
 
 async function changeAvatar(path: string, method: string, event: ChangeEvent<HTMLInputElement, HTMLInputElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
+	const limit = 2 * 1024 * 1024;
 	const input = event.currentTarget;
 	const file = input.files?.[0]
 	const form = input.form;
 
 	if (!file || !form) return false;
 
+	if (file.size > limit)
+	{
+		ErrorToaster("Upload failed: avatar exceeds 2 MB");
+		return false;
+	}
 	const formData = new FormData(input.form);
 	const res = await API(path, method, formData);
 	if (!res.ok) {
-		//console.log("error: ", res.error);
+		console.log("error: ", res.error);
 		throw new Error("Oops! Something went wrong");
 	}
 	SuccessToaster("Avatar changed");
@@ -44,7 +50,7 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 		<div className="w-full flex flex-col gap-6 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
 			<div className="w-full">
 				<h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold">Change Avatar</h3>
-				<p className="text-gray-500 text-[12px]">support png, jpg, jpeg and webp</p>
+				<p className="text-gray-500 text-[12px] max-md:pl-1">support png, jpg, jpeg and webp</p>
 			</div>
 			<div className="flex flex-col items-center max-md:mb-2 gap-5">
 				<Picture size={"size-30"} path={`${GetAvatarPath(user.avatar)}`} shadow={true} />
