@@ -20,8 +20,8 @@ const COLORS = ["#615fff", "gray"];
 
 export default function StudyHoursChart() {
   return (
-    <div>
-    <Card className="w-90 h-90 rounded-4xl">
+    <div className="flex items-end justify-start">
+    <Card className="w-[400px] h-[500px] rounded-4xl">
       <CardContent className="w-full h-full relative">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
