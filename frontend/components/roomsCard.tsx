@@ -7,7 +7,7 @@ import { Users , Clock } from 'lucide-react'
 import { useState } from 'react';
 
 
-export default function RoomCard({room}) {
+export default function RoomCard({room}:any) {
     const [isJoined, setJoined] = useState(false);
     console.log("=> ", isJoined);
     return (

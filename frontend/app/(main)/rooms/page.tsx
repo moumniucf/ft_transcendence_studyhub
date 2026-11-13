@@ -63,7 +63,7 @@ const room = [
     id: 3,
     name: "Physics Revision",
     category: "Physics",
-    description: "...",
+    description: "teyusgdihsdjvljsdkvlsdv",
     members: 5,
     maxMembers: 10,
     time: "1 hour ago",
@@ -100,7 +100,7 @@ const room = [
 export default function Rooms() {
   return (
     <main className="flex flex-col">
-      <Header label="Rooms" />
+      {/* <Header label="Rooms" /> */}
       <div className="flex justify-end">
         <CreatRoom />
       </div>

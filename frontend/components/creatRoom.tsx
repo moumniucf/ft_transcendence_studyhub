@@ -32,7 +32,7 @@ export default function CreateRoom()
 {
 
     const[roomName,setRoomName] = useState("");
-    const[category,setCategory] = useState("");
+    const[category,setCategory] = useState<string | null>("");
     const[description,setDescription] = useState("");
     const[open,setOpen] = useState(false);
 
@@ -41,7 +41,7 @@ export default function CreateRoom()
         setCategory("");
         setDescription("");
     }
-    async function handleSubmit(e){
+    async function handleSubmit(e:any){
         e.preventDefault();
         if (!roomName.trim() || !category)
             return ;
