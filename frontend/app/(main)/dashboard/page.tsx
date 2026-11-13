@@ -1,6 +1,6 @@
 "use client";import {ResponsiveContainer, XAxis, YAxis, Tooltip, AreaChart, Area, PieChart, Pie} from 'recharts'
 import { Card, CardContent} from '../../../components/ui/card'
-import Profile from '../../../app/(main)/profile/page'
+import StaticCard from '../../../components/staticCard'
 import StudyHoursChart from '../../../components/pieChartX'
 
 
@@ -16,12 +16,12 @@ const chartData = [
 
 export default function Dashboard() {
   return (
-    <>
-      {/* <div className="h-fit">
-        <Profile/>
-      </div> */}
-      <div className=" flex items-end justify-start p-40">
-        <Card className="min-w-10/12 h-[600px] rounded-4x">
+    <div className="">
+      <div className="lg:w-9/9">
+        <StaticCard />
+      </div>
+      <div className="fixed bottom-0 left-70 w-3/4 py-22">
+        <Card className="sm:h-175 w-3/4 rounded-4x">
         <div>
           <span className="text-3xl text-black left-7 mx-7">Study Activity</span> <br />
           <span className="text-2xl mx-7 text-zinc-500">Hours studied per day this week</span>
@@ -44,9 +44,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
-      <div className=" min-h-screen flex items-end justify-end p-30">
+      <div className="w-fit fixed sm:right-11 bottom-0 py-9">
         <StudyHoursChart/>
       </div>
-    </>
+    </div>
   );
 }
