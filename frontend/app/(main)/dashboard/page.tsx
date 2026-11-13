@@ -17,11 +17,11 @@ const chartData = [
 export default function Dashboard() {
   return (
     <>
-    <div className="flex flex-col gap-6">
-      <div className="flex justify-center">
-        <Profile />
-      </div>
-        <Card className="flex justify-start m-9 w-[1200.7px] h-[380px] bg-white rounded-4xl ">
+      {/* <div className="h-fit">
+        <Profile/>
+      </div> */}
+      <div className=" flex items-end justify-start p-40">
+        <Card className="min-w-10/12 h-[600px] rounded-4x">
         <div>
           <span className="text-3xl text-black left-7 mx-7">Study Activity</span> <br />
           <span className="text-2xl mx-7 text-zinc-500">Hours studied per day this week</span>
@@ -43,10 +43,10 @@ export default function Dashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <div className="bg-">
-          <StudyHoursChart/>
-        </div>
-        </div>
+      </div>
+      <div className=" min-h-screen flex items-end justify-end p-30">
+        <StudyHoursChart/>
+      </div>
     </>
   );
 }
