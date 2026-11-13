@@ -159,6 +159,9 @@ export class UsersService {
   }
 
   async updatePassword(id: string, updatePasswordDto: UpdatePasswordDto): Promise<MessageResDto> {
+    if (updatePasswordDto.password === updatePasswordDto.newPassword)
+      throw new BadRequestException("New password must be different from the current password");
+
     const user = await this.prisma.user.findUnique({
       where: { id },
       omit: { password: false },

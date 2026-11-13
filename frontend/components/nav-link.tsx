@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 export default function NavLink({
   to,
   label,
+  onClick,
   className = "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800",
   children,
 }: {
   to: string;
   label: string;
+  onClick?: () => void;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -19,6 +21,8 @@ export default function NavLink({
   return (
     <Link
       href={to}
+      prefetch={to === "/logout" ? false : undefined}
+      onClick={onClick}
       className={`
         flex items-center gap-2.5 px-2.5 py-2
         rounded-md text-sm [&>svg]:text-base transition-colors
