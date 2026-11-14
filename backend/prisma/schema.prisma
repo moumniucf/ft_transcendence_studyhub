@@ -105,3 +105,12 @@ model File {
   storageKey  String @unique
   mimeType    String
 }
+
+model Rooms{
+  id          Int       @id @default (autoincrement())
+  name        String
+  description String?
+  category    String
+  isJoined    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}

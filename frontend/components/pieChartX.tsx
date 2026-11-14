@@ -50,11 +50,11 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { Card, CardContent, CardHeader } from "./ui/card";
 
 const TOTAL_HOURS = 24;
-const studied = 19;
+const studied = 3;
 
 const data = [
   { name: "Study hours", value: studied, color: "#615fff" },
-  { name: "Remaining", value: TOTAL_HOURS - studied, color: "#e4e4e7" },
+  { name: "Remaining", value: TOTAL_HOURS - studied, color: "black" },
 ];
 
 export default function StudyHoursChart() {
@@ -127,7 +127,7 @@ export default function StudyHoursChart() {
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold text-zinc-900">{item.value}h</p>
-                <p className="text-xs text-zinc-400">
+                <p className="text-xs text-zinc-700">
                   {Math.round((item.value / TOTAL_HOURS) * 100)}%
                 </p>
               </div>
