@@ -12,7 +12,7 @@ export default function RoomCard({room}:any) {
     console.log("=> ", isJoined);
     return (
     <>
-    <Card className="w-[357.3px] rounded-2xl justify-self-center p-3 space-y-5 hover:text-indigo-600 ">
+    <Card className="w-[357.3px] rounded-2xl justify-self-center p-2 space-y-5 hover:text-indigo-600 ">
     <CardHeader className="justify-between flex flex-row items-center gap-2 p-0 font-bold">
         <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-gray-500 shrink-0" />
