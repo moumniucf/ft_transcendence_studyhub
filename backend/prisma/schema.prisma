@@ -110,6 +110,7 @@ model File {
 model Dashboard {
   id        String @id @default(uuid())
   userID    String @unique
+  weekStart DateTime @default(now())
   Mon       Int    @default(0)
   Tue       Int    @default(0)
   Wed       Int    @default(0)

@@ -5,6 +5,13 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
+	private getStartOfWeek() {
+		const date = new Date("2026-11-23T10:00:00.000Z");
+		const day = date.getUTCDay();
+		const start = date.getUTCDate() - day + (day === 0 ? -6 : 1);
+		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), start));
+	}
+
 	//! will put this func to private later
 	async calculeHours(data: { joinedAt: Date, leftedAt: Date }[], userID: string) {
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -24,19 +31,31 @@ export class DashboardService {
 				current.setTime(segmentEnd.getTime());
 			}
 		}
-		await this.prisma.dashboard.upsert({
-			where: { userID },
-			create: { userID, ...days },
-			update: {
-				Sun: { increment: days.Sun },
-				Mon: { increment: days.Mon },
-				Tue: { increment: days.Tue },
-				Wed: { increment: days.Wed },
-				Thu: { increment: days.Thu },
-				Fri: { increment: days.Fri },
-				Sat: { increment: days.Sat },
-			},
-		})
+		const weekStart = this.getStartOfWeek();
+		const res = await this.prisma.dashboard.findUnique({ where: { userID } });
+		const newWeek = !res || res.weekStart < weekStart;
+
+		if (newWeek) {
+			await this.prisma.dashboard.upsert({
+				where: { userID },
+				create: { userID, weekStart, ...days },
+				update: { weekStart, ...days },
+			})
+		}
+		else {
+			await this.prisma.dashboard.update({
+				where: { userID },
+				data: {
+					Sun: { increment: days.Sun },
+					Mon: { increment: days.Mon },
+					Tue: { increment: days.Tue },
+					Wed: { increment: days.Wed },
+					Thu: { increment: days.Thu },
+					Fri: { increment: days.Fri },
+					Sat: { increment: days.Sat },
+				},
+			})
+		}
 	}
 
 	async getDashboard(userID: string) {
@@ -45,7 +64,9 @@ export class DashboardService {
 			omit: { userID: true, id: true },
 		})
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-		const data = res ?? { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
+		const weekStart = this.getStartOfWeek();
+		const isCurrent = res && res.weekStart >= weekStart;
+		const data = isCurrent ? res : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
 		const today = week[new Date().getUTCDay()];
 		const toHours = (sec: number) => Math.round(sec / 3600);
 
