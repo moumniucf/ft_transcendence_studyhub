@@ -5,60 +5,56 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
-	//private calcHours(joinedAt: Date, leftAt: Date, isLeft: boolean) {
-	//	const joined = new Date(joinedAt);
-	//	const end = isLeft ? new Date(leftAt) : new Date();
-	//	const totalSeconds = Math.max(0, Math.floor((end.getTime() - joined.getTime()) / 1000));
-	//	const hours = Math.floor(totalSeconds / 3600);
-	//	const minutes = Math.floor((totalSeconds % 3600) / 60);
-
-	//	return { timer: `${hours}h:${minutes}m` };
-	//}
-	private async calcHours(data: { createdAt: Date }[], isLeft: boolean, userID: string) {
-		const arrTotalSeconds = data.map(props => {
-			const joined = new Date(props.createdAt);
-			const end = isLeft ? new Date(props.createdAt) : new Date();
-			const totalSeconds = Math.max(0, Math.floor((end.getTime() - joined.getTime()) / 1000));
-
-			return totalSeconds;
-		});
-		let sum = 0;
-		arrTotalSeconds.forEach(element => { sum += element });
-		const hours = Math.floor(sum / 3600);
+	//! will put this func to private later
+	async calculeHours(data: { joinedAt: Date, leftedAt: Date }[], userID: string) {
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-		const today = week[(new Date()).getUTCDay()];
-		//console.log(today);
-		const res = await this.prisma.dashboard.upsert({
+		const days = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 }
+
+		for (const room of data) {
+			const current = new Date(room.joinedAt);
+			const endTime = room.leftedAt ? new Date(room.leftedAt) : new Date();
+
+			while (current < endTime) {
+				const midNight = new Date(current);
+				midNight.setUTCHours(24, 0, 0, 0);
+				const segmentEnd = endTime < midNight ? endTime : midNight;
+				const sec = Math.max(0, Math.floor((segmentEnd.getTime() - current.getTime()) / 1000));
+
+				days[week[current.getUTCDay()]] += sec;
+				current.setTime(segmentEnd.getTime());
+			}
+		}
+		await this.prisma.dashboard.upsert({
 			where: { userID },
-			create: { userID, [today]: hours },
-			update: { [today]: hours },
-			omit: { userID: true, id: true }
+			create: { userID, ...days },
+			update: {
+				Sun: { increment: days.Sun },
+				Mon: { increment: days.Mon },
+				Tue: { increment: days.Tue },
+				Wed: { increment: days.Wed },
+				Thu: { increment: days.Thu },
+				Fri: { increment: days.Fri },
+				Sat: { increment: days.Sat },
+			},
 		})
-		//console.log("res: ", res);
-		let value = 0;
-		return {
-			week: week.map((day) => ({ day, hours: res[day] })),
-			hours: [{ name: "Studing", value: res[today] }, { name: "Remaining", value: 24 - res[today] }]
-		};
 	}
 
-	private numFileShared() {
-
-	}
-
-	private numRoomCreated() {
-
-	}
-
-	async userDashboard(userID: string) {
-		let hours = 0;
-		//! Need joinedAt, leftAt, isLeft in the room table
-		const res = await this.prisma.activityLogs.findMany({
+	async getDashboard(userID: string) {
+		const res = await this.prisma.dashboard.findUnique({
 			where: { userID },
-			select: { createdAt: true }
-		});
-		if (!res.length) return { hours: 0 };
-		//hours = 
-		return await this.calcHours(res, false, userID);
+			omit: { userID: true, id: true },
+		})
+		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+		const data = res ?? { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
+		const today = week[new Date().getUTCDay()];
+		const toHours = (sec: number) => Math.round(sec / 3600);
+
+		return {
+			week: week.map(day => ({ day, hours: toHours(data[day]) })),
+			hours: [
+				{ name: "Studing", value: toHours(data[today]) },
+				{ name: "Remaining", value: Math.max(0, 24 - toHours(data[today])) },
+			],
+		}
 	}
 }
