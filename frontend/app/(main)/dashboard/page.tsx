@@ -59,13 +59,13 @@ import StaticCard from "../../../components/staticCard";
 import StudyHoursChart from "../../../components/pieChartX";
 
 const chartData = [
-  { day: "Mon", hours: 24 },
+  { day: "Mon", hours: 9 },
   { day: "Tue", hours: 5 },
   { day: "Wed", hours: 6 },
   { day: "Thu", hours: 12 },
   { day: "Fri", hours: 7 },
-  { day: "Sat", hours: 23 },
-  { day: "Sun", hours: 1 },
+  { day: "Sat", hours: 2 },
+  { day: "Sun", hours: 19 },
 ];
 
 const total = chartData.reduce((sum, d) => sum + d.hours, 0);

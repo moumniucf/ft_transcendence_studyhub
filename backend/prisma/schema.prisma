@@ -106,8 +106,8 @@ model File {
   mimeType    String
 }
 
-model Rooms{
-  id          Int       @id @default (autoincrement())
+model Room  {
+  id          Int       @id @default(autoincrement())
   name        String
   description String?
   category    String
