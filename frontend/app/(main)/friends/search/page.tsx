@@ -21,7 +21,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
   if (!data.length) return (<div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">There are no users whose names contain '{query}'</div>);
 
   return (
-    <ul className="py-3 w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
+    <ul className="w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
       {data.map((item) => (
         <AddFriendCard item={item} key={item.id} />
       ))}

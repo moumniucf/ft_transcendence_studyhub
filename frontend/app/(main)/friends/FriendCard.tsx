@@ -59,9 +59,9 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 					fontSize={20}
 				/>
 			</button>
-			<div className="max-md:gap-4 gap-2 flex items-center">
+			<div className="max-md:gap-4 gap-2 flex items-center max-md:w-8/10">
 				<Picture size={"size-[70px]"} path={avatar} shadow={false} />
-				<div className="flex flex-col gap-1">
+				<div className="flex flex-col items-start gap-1">
 					<p
 						title={`${fullname}`}
 						className="text-center text-[14px]"
