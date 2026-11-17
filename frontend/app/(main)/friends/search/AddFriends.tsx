@@ -1,26 +1,38 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { redirect, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
 import { IoSearch } from "react-icons/io5";
 import Link from "next/link";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { RiUserForbidLine } from "react-icons/ri";
-import { ErrorCode, SearchDto } from "@/lib/types";
-import { ErrorToaster, InfoToaster } from "@/components/Toasts";
+import { ApiError, ErrorCode, Message, SearchDto } from "@/lib/types";
+import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
 import { API } from "@/app/api";
 import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
 import { UserInfo } from "../UserInfo";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import ErrorPage from "@/components/error-page";
 
 async function sendFriend(id: string, method: string) {
-	const res = await API(`send-req/${id}`, method);
-
-	if (!res.ok) {
-		if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
-		else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-		else throw new Error("Oops! Something went wrong");
+	
+	try {
+		const res = await API<Message>(`send-req/${id}`, method);
+		SuccessToaster(res.message);
+	} catch (error) {
+		if (isRedirectError(error)) throw error;
+		if (error instanceof ApiError) {
+			if (error.code === ErrorCode.REQUEST_EXIST) InfoToaster(error.message)
+			else if (error.code === ErrorCode.NOT_FOUND) ErrorToaster(error.message)
+		}
+		ErrorToaster("Oops! Something went wrong");
 	}
+	//if (!res.ok) {
+	//	if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
+	//	else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+	//	else throw new Error("Oops! Something went wrong");
+	//}
 }
 
 export function AddFriendCard({ item }: { item: SearchDto }) {

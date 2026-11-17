@@ -21,6 +21,7 @@ export type ErrorCode = typeof ErrorCode[keyof typeof ErrorCode];
 
 export class ApiError extends Error {
   constructor(
+    public status: number,
     public code: ErrorCode,
     message: string,
     public details?: unknown

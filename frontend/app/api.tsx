@@ -25,7 +25,7 @@ export async function API<T>(path: string, method: string = "GET", body?: unknow
   if (!res.ok) {
     if (data.code == ErrorCode.INVALID_TOKEN || data.code == ErrorCode.ACCOUNT_BLOCKED) redirect("/logout");
     
-    throw new ApiError(data.code, data.message, data.details)
+    throw new ApiError(res.status, data.code, data.message, data.details)
   }
 
   return data;
