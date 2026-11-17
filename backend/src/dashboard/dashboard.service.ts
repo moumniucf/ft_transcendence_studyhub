@@ -72,10 +72,8 @@ export class DashboardService {
 
 		return {
 			week: week.map(day => ({ day, hours: toHours(data[day]) })),
-			hours: [
-				{ name: "Studing", value: toHours(data[today]) },
-				{ name: "Remaining", value: Math.max(0, 24 - toHours(data[today])) },
-			],
+			studing: toHours(data[today]),
+			remaining: Math.max(0, 24 - toHours(data[today])),
 		}
 	}
 }
