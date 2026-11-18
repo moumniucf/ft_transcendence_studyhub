@@ -1,34 +1,33 @@
 import { CurrentUserProvider } from "@/lib/auth-provider";
-import { API } from "../api";
-import { ApiError, ErrorCode, User } from "@/lib/types";
+import { ErrorCode, User } from "@/lib/types";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import DashboardLayout from "@/components/dashboard-layout";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
+import { API } from "@/lib/api";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   await connection();
 
-  let user;
+  let res;
 
   try {
-    user = await API<User>("users/me", "GET");
-  } catch (error) {
+    res = await API<User>("users/me", "GET");
+  }
+  catch (error) {
     if (isRedirectError(error)) throw error;
-    if (error instanceof ApiError) {
-      // work here
-      // error.code
-      // error.message
-      // error.details
-      if (error.code === ErrorCode.NOT_FOUND) redirect("/logout")
-    }
+    return <ErrorPage />
+  }
+
+  if (!res.ok) {
+    if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout")
 
     return <ErrorPage />
   }
 
   return (
-      <CurrentUserProvider user={user}>
+      <CurrentUserProvider user={res.data}>
         <DashboardLayout>
           {children}
         </DashboardLayout>
