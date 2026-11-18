@@ -5,8 +5,8 @@ import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
 import { SubmitEvent } from "react";
-import { API } from "@/app/api";
-import { ApiError, ErrorCode, Message, User } from "@/lib/types";
+import { API } from "@/lib/getAPI";
+import { ErrorCode, Message, User } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
@@ -19,19 +19,22 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
 		email: formData.get("email"),
 		bio: formData.get("bio"),
 	}
+	let res;
 	try {
-		const res = await API<Message>(path, method, body);
-		SuccessToaster(res.message);
-		refresh();
+		res = await API<Message>(path, method, body);
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-		if (error instanceof ApiError) {
-			if (error.code === ErrorCode.USERNAME_EXISTS || error.code === ErrorCode.EMAIL_EXISTS || error.code === ErrorCode.BAD_REQUEST)
-				ErrorToaster(error.message)
-		}
+		ErrorToaster("Oops! Something went wrong");
+		return false;
+	}
+	if (!res.ok) {
+		if (res.error.code === ErrorCode.USERNAME_EXISTS || res.error.code === ErrorCode.EMAIL_EXISTS || res.error.code === ErrorCode.BAD_REQUEST)
+			ErrorToaster(res.error.message)
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}
+	SuccessToaster(res.data.message);
+	refresh();
 	//const res = await API(path, method, body);
 
 	//if (!res.ok) {

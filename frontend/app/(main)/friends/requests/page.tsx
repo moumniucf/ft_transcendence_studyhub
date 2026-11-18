@@ -1,10 +1,10 @@
-import { API } from "@/app/api";
 import { FriendReqCard } from "./FriendReqCard";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/Pagination";
-import { ApiError, ErrorCode, FriendReqDto, TotalDto } from "@/lib/types";
+import { ErrorCode, FriendReqDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
+import { API } from "@/lib/getAPI";
 
 export default async function Requests({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
 
@@ -16,19 +16,19 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 		res2 = await API<TotalDto>("number-friend-req", "GET");
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-		if (error instanceof ApiError) {
-			if (error.code === ErrorCode.NOT_FOUND) redirect("/logout")
-		}
-		return <ErrorPage />
+			return <ErrorPage />;
 	}
 
+	if (!res1.ok && res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+	if (!res2.ok && res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+	if (!res1.ok || !res2.ok) return <ErrorPage />;
 	//if (!res1.ok) {
 	//	if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
 	//	throw new Error("Oops! Something went wrong")
 	//}
 
-	const { data } = res1;
+	const { data } = res1.data;
 
 	//if (!res2.ok) {
 	//	if (res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
@@ -36,7 +36,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 	//	throw new Error("Oops! Something went wrong")
 	//}
 
-	const { total } = res2;
+	const { total } = res2.data;
 
 	if (total && total > (pageNum - 1) * 12 === false) (redirect(`/friends/requests`)); //! redirect throw
 

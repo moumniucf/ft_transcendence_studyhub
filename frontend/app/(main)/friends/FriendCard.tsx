@@ -3,31 +3,32 @@
 import Link from "next/link";
 import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";
-import { API } from "../../api";
 import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { ApiError, ErrorCode, FriendsDto, Message } from "@/lib/types";
+import { ErrorCode, FriendsDto, Message } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
-import { GetAvatarPath } from "@/app/getAvatarPath";
+//import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { GetAvatarPath } from "@/lib/getAvatarPath";
+import { API } from "@/lib/getAPI";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	let CTRL = true;
+	let res;
 	try {
-		const res = await API<Message>(path, method);
-		SuccessToaster(res.message);
+		res = await API<Message>(path, method);
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-		if (error instanceof ApiError) {
-			if (error.code === ErrorCode.NOT_FOUND) {
-				ErrorToaster(error.message)
-				CTRL = false;
-			}
-		}
 		ErrorToaster("Oops! Something went wrong");
+		return false;
 	}
 
+	if (!res.ok) {
+		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		else ErrorToaster("Oops! Something went wrong");
+		CTRL = false;
+	}
 	//if (!res.ok) {
 	//	if (res.error.code === ErrorCode.NOT_FOUND) {
 	//		ErrorToaster(res.error.message);

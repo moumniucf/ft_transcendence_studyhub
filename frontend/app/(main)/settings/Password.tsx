@@ -5,8 +5,8 @@ import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
 import { SubmitEvent } from "react";
-import { API } from "@/app/api";
-import { ApiError, ErrorCode, Message } from "@/lib/types";
+import { API } from "@/lib/getAPI";
+import { ErrorCode, Message } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
@@ -26,19 +26,23 @@ async function updatePassword(param: ParamType, { refresh }: { refresh: () => vo
 	} : {
 		password: formData.get("password")
 	}
+	let res;
 	try {
-		const res = await API<Message>(param.path, param.method, body);
-		SuccessToaster(res.message);
-		refresh();
+		res = await API<Message>(param.path, param.method, body);
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-		if (error instanceof ApiError) {
-			if (error.code === ErrorCode.UNAUTHORIZED || error.code === ErrorCode.BAD_REQUEST)
-				ErrorToaster(error.message)
-		}
+		ErrorToaster("Oops! Something went wrong");
+		return false;
+
+	}
+	if (!res.ok) {
+		if (res.error.code === ErrorCode.UNAUTHORIZED || res.error.code === ErrorCode.BAD_REQUEST)
+			ErrorToaster(res.error.message)
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}
+	SuccessToaster(res.data.message);
+	refresh();
 	//const res = await API(param.path, param.method, body);
 
 	//if (!res.ok) {

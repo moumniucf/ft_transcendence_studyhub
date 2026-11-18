@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import DashboardLayout from "@/components/dashboard-layout";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
-import { API } from "@/lib/api";
+import { API } from "@/lib/getAPI";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   await connection();

@@ -3,23 +3,26 @@
 import Button from "@/components/button";
 import { GoTrash } from "react-icons/go";
 import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
-import { API } from "@/app/api";
-import { ApiError, ErrorCode, Message } from "@/lib/types";
+import { API } from "@/lib/getAPI";
+import { ErrorCode, Message } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
 async function deleteAcc(path: string, method: string, { refresh }: { refresh: () => void }) {
+    let res;
     try {
-        await API<Message>(path, method);
-        refresh();
+        res = await API<Message>(path, method);
     } catch (error) {
         if (isRedirectError(error)) throw error;
-        if (error instanceof ApiError) {
-            if (error.code === ErrorCode.NOT_FOUND) ErrorToaster(error.message)
-        }
+        ErrorToaster("Oops! Something went wrong");
+        return false;
+    }
+    if (!res.ok) {
+        if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
         else ErrorToaster("Oops! Something went wrong");
         return false;
     }
+    refresh();
     return true;
     //const res = await API(path, method);
 

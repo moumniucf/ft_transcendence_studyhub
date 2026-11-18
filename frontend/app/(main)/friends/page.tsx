@@ -4,7 +4,7 @@ import { Pagination } from "@/components/Pagination";
 import { ErrorCode, FriendsDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
-import { API } from "@/lib/api";
+import { API } from "@/lib/getAPI";
 
 export default async function FriendsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page } = await searchParams;
@@ -22,17 +22,17 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
   if (!res2.ok && res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
   if (!res1.ok || !res2.ok) return <ErrorPage />;
 
-  if (!res1.ok) {
-    if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+  //if (!res1.ok) {
+  //  if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
-    return <ErrorPage />;
-  }
+  //  return <ErrorPage />;
+  //}
 
-  if (!res2.ok) {
-    if (res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+  //if (!res2.ok) {
+  //  if (res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
-    return <ErrorPage />;
-  }
+  //  return <ErrorPage />;
+  //}
   //if (!res1.ok) {
   //	if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 

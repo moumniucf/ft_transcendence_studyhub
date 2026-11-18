@@ -5,7 +5,7 @@ import { LoginState, LoginFormSchema, registerState, RegisterFormSchema } from "
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ErrorCode, Token } from "@/lib/types";
-import { API } from "@/lib/api";
+import { API } from "@/lib/getAPI";
 
 export async function loginAction(_state: LoginState, formData: FormData) {
   const email = String(formData.get("email") ?? "");
