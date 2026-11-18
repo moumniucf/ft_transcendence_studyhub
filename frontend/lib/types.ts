@@ -17,18 +17,7 @@ export const ErrorCode = {
   OAUTH_LOGIN: "oauth_login"
 } as const;
 
-export type ErrorCode = typeof ErrorCode[keyof typeof ErrorCode];
-
-export class ApiError extends Error {
-  constructor(
-    public code: ErrorCode,
-    message: string,
-    public details?: unknown
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: { code: string; message: string; details?: string[] } };
 
 export type SearchDto = components["schemas"]["GetUsersResDto"]
 export type FriendReqDto = components["schemas"]["FriendReqDto"]

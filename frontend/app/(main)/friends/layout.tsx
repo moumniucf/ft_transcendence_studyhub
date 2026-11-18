@@ -42,7 +42,7 @@ function StaticFriendPage() {
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
 	return (
-		<section className="w-205 max-lg:w-150 max-md:w-80 h-full m-auto px-2 py-7 flex flex-col items-center gap-y-7.5">
+		<section className="w-180 max-lg:w-full m-auto h-full flex flex-col items-center gap-y-7.5">
 			<StaticFriendPage />
 			{children}
 		</section>
