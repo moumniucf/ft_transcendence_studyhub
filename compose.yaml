@@ -29,6 +29,8 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL}
       REDIRECT_URL: ${REDIRECT_URL}
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
     volumes:
       - private_files:/app/upload
       - avatars_data:/app/uploads/avatars
