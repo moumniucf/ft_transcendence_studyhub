@@ -1,32 +1,11 @@
-import { API } from "@/app/api";
 
-interface FilesResources {
-  id: string;
-  name: string;
-  size: number | null;
-  mimeType: string;
-  uploadedAt: string;
-  description: string | null;
-  categoryId: number | null
-}
-
-function formatFileSize(size: number | null) {
-  if (size === null)
-    return 'unknown';
-  else if (size === 0)
-    return "0 B"
-  else if (size < 1024)
-    return `${size} B`;
-  else if (size < 1024 * 1024)
-    return `${(size / 1024).toFixed(0)} KB`;
-  else
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function formatUploadDate(uploadedAt: string) {
-  const date = new Date(uploadedAt);
-  return date.toLocaleDateString("en-GB");
-}
+import { API } from "@/lib/getAPI";
+import FilesBrowser from "./FilesBrowser";
+import type { FilesResources, Category } from "./utils";
+import { formatFileSize } from "./utils";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import ErrorPage from "@/components/error-page";
+import CreateCategorty from "./CreateCategorty";
 
 function getTotal(files: FilesResources[]) {
   let total = 0;
@@ -38,18 +17,29 @@ function getTotal(files: FilesResources[]) {
 
 export default async function Files() {
 
-  const res = await API<FilesResources[]>('files', 'GET');
+  let res;
+  let categoryRes;
+  try {
+      res = await API<FilesResources[]>('files', 'GET');
+      categoryRes = await API<Category[]>('categories', "GET")
+  }
+  catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />
+  }
+
   if (!res.ok)
-    return (
-      <>
-        <h1>Failed to load files</h1>
-        <p>Please try again later</p>
-      </>
-  )
+    return <ErrorPage />
+
+  if (!categoryRes.ok)
+    return <ErrorPage />
+
+
+  const categories = categoryRes.data;
   const files = res.data;
   const fileCount = files.length;
   const totalSize = getTotal(files);
-  const isEmpty = files.length === 0;
+  const isFileEmpty = files.length === 0;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -64,28 +54,16 @@ export default async function Files() {
         Upload
       </button>
       </div>
-      <div>
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-3">
         <input
-          className="my-6 focus:outline-2 focus:outline-offset-1 focus:outline-[#0d9488] w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
+          className="bg-white my-6 outline-none w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
           type="search"
           placeholder="Search files..."
         />
+        <CreateCategorty />
       </div>
       <div>
-        {isEmpty ? (
-          <p>You haven't uploaded any files yet.</p>
-        ) : (
-          <ul>
-            {files.map(file => (
-              <li key={file.id}>
-                <p>{file.name}</p>
-                <p>{formatFileSize(file.size)}</p>
-                <p>{file.mimeType}</p>
-                <p>{formatUploadDate(file.uploadedAt)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+        <FilesBrowser files={files} categories={categories} />
       </div>
     </div>
   );
