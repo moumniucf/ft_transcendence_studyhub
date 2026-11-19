@@ -38,7 +38,7 @@ export default function Page() {
           <LandingButton href="/register" h="h-10" px="px-6">
             Create your workspace
           </LandingButton>
-          <LandingButton href="/register" h="h-10" px="px-6"
+          <LandingButton href="/login" h="h-10" px="px-6"
             colorStyle="hover:bg-gray-200/40 text-gray-600 hover:text-gray-900 bg-[#f9fafb] border border-gray-200 shadow-xs"
           >
             Sign in to your account
