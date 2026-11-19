@@ -1,6 +1,6 @@
 import { RxHamburgerMenu } from "react-icons/rx";
 import { Picture } from "./Picture";
-import { GetAvatarPath } from "@/app/getAvatarPath";
+import { GetAvatarPath } from "@/lib/getAvatarPath";
 import Link from "next/link";
 
 export default function Header({ avatar, onClick }: { avatar: string, onClick: React.Dispatch<React.SetStateAction<boolean>> }) {
