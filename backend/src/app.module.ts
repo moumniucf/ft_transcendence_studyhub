@@ -9,6 +9,7 @@ import { PrismaModule } from "./prisma/prisma.module.js";
 import { NoteModule } from "./Notes/Note.Module.js";
 import { CategoriesModule } from "./categories/categories.module.js";
 import { FilesModule } from "./files/files.module.js";
+import { DashboardModule } from "./dashboard/dashboard.module.js";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { FilesModule } from "./files/files.module.js";
     NoteModule,
     CategoriesModule,
     FilesModule,
+    DashboardModule,
     ConfigModule.forRoot({ isGlobal: true,
         envFilePath: '.env',
      })

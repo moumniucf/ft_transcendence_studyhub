@@ -1,28 +1,41 @@
 'use client'
 
-import Image from "next/image";
 import Link from "next/link";
 import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";
-import { API } from "../../api";
 import { useRouter } from "next/navigation";
-import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
-import { ErrorCode, FriendsDto } from "@/lib/types";
+import { ConfirmToaster, ErrorToaster, SuccessToaster } from "@/components/Toasts";
+import { ErrorCode, FriendsDto, Message } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
-import { GetAvatarPath } from "@/app/getAvatarPath";
+//import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { GetAvatarPath } from "@/lib/getAvatarPath";
+import { API } from "@/lib/getAPI";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
-	const res = await API(path, method);
 	let CTRL = true;
+	let res;
+	try {
+		res = await API<Message>(path, method);
+	} catch (error) {
+		if (isRedirectError(error)) throw error;
+		ErrorToaster("Oops! Something went wrong");
+		return false;
+	}
 
 	if (!res.ok) {
-		if (res.error.code === ErrorCode.NOT_FOUND) {
-			ErrorToaster(res.error.message);
-			CTRL = false;
-		}
-		else throw new Error("Oops! Something went wrong");
+		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		else ErrorToaster("Oops! Something went wrong");
+		CTRL = false;
 	}
+	//if (!res.ok) {
+	//	if (res.error.code === ErrorCode.NOT_FOUND) {
+	//		ErrorToaster(res.error.message);
+	//		CTRL = false;
+	//	}
+	//	else throw new Error("Oops! Something went wrong");
+	//}
 	refresh();
 	return CTRL;
 }
@@ -47,7 +60,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 		<li
 			onMouseOver={() => setDisplay("block")}
 			onMouseLeave={() => setDisplay("hidden")}
-			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-8/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
 			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
 				<MdClear
 					onClick={() => {
@@ -60,9 +73,9 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 					fontSize={20}
 				/>
 			</button>
-			<div className="max-md:gap-4 gap-2 flex items-center">
+			<div className="max-md:gap-4 gap-2 flex items-center max-md:w-8/10">
 				<Picture size={"size-[70px]"} path={avatar} shadow={false} />
-				<div className="flex flex-col gap-1">
+				<div className="flex flex-col items-start gap-1">
 					<p
 						title={`${fullname}`}
 						className="text-center text-[14px]"

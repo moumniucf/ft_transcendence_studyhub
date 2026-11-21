@@ -41,6 +41,7 @@ model User {
   user2            Friends[]       @relation("User2")
   activityUserLogs ActivityLogs[]  @relation("UserActivity")
   uploadedFiles    File[]
+  dashboards       Dashboard[]     @relation("dashboard")
 }
 
 model FriendRequest {
@@ -102,7 +103,7 @@ model File {
   size        BigInt?
   description String?
   uploadedAt  DateTime  @default(now())
-  storageKey  String @unique
+  storageKey  String    @unique
   mimeType    String
 }
 
@@ -113,4 +114,17 @@ model Room  {
   category    String
   isJoined    Boolean   @default(false)
   createdAt   DateTime  @default(now())
+}
+model Dashboard {
+  id        String @id @default(uuid())
+  userID    String @unique
+  weekStart DateTime @default(now())
+  Mon       Int    @default(0)
+  Tue       Int    @default(0)
+  Wed       Int    @default(0)
+  Thu       Int    @default(0)
+  Fri       Int    @default(0)
+  Sat       Int    @default(0)
+  Sun       Int    @default(0)
+  dashboard User   @relation("dashboard", fields: [userID], references: [id], onDelete: Cascade)
 }
