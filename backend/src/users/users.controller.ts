@@ -117,4 +117,9 @@ export class UsersController {
   ) {
     return this.usersService.resetAvatarBy(userId);
   }
+
+  @Get("suggestions")
+  suggestions(@User('id') userId: string) {
+    return this.usersService.suggestions(userId)
+  }
 }

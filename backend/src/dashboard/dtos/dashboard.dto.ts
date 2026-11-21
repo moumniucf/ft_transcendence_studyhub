@@ -5,7 +5,7 @@ export class DashboardDto {
 	week: {day: string, hours: number}[]
 
 	@ApiProperty()
-	studing: number
+	studying: number
 
 	@ApiProperty()
 	reminding: number

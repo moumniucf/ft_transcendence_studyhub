@@ -5,17 +5,24 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
+	private toHours = (sec: number) => Math.round(sec / 3600);
+	
+	getTotalHours(res: {totalSeconds: number}) { return !res? 0: this.toHours(res.totalSeconds) }
+
 	private getStartOfWeek() {
-		const date = new Date("2026-11-23T10:00:00.000Z");
+		const date = new Date();
+		
 		const day = date.getUTCDay();
 		const start = date.getUTCDate() - day + (day === 0 ? -6 : 1);
 		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), start));
 	}
 
 	//! will put this func to private later
-	async calculeHours(data: { joinedAt: Date, leftedAt: Date }[], userID: string) {
+	async calculeHours(data: { joinedAt: Date, leftedAt: Date | null }[], userID: string) {
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 		const days = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 }
+		let totalSeconds = 0;
+		const weekStart = this.getStartOfWeek();
 
 		for (const room of data) {
 			const current = new Date(room.joinedAt);
@@ -26,20 +33,22 @@ export class DashboardService {
 				midNight.setUTCHours(24, 0, 0, 0);
 				const segmentEnd = endTime < midNight ? endTime : midNight;
 				const sec = Math.max(0, Math.floor((segmentEnd.getTime() - current.getTime()) / 1000));
-
-				days[week[current.getUTCDay()]] += sec;
+				totalSeconds += sec;
+				if (current >= weekStart)
+					days[week[current.getUTCDay()]] += sec;
 				current.setTime(segmentEnd.getTime());
 			}
 		}
-		const weekStart = this.getStartOfWeek();
 		const res = await this.prisma.dashboard.findUnique({ where: { userID } });
 		const newWeek = !res || res.weekStart < weekStart;
 
+		
+		console.log({ days, totalSeconds });
 		if (newWeek) {
 			await this.prisma.dashboard.upsert({
 				where: { userID },
-				create: { userID, weekStart, ...days },
-				update: { weekStart, ...days },
+				create: { userID, weekStart, ...days, totalSeconds },
+				update: { weekStart, ...days, totalSeconds: { increment: totalSeconds } },
 			})
 		}
 		else {
@@ -53,6 +62,7 @@ export class DashboardService {
 					Thu: { increment: days.Thu },
 					Fri: { increment: days.Fri },
 					Sat: { increment: days.Sat },
+					totalSeconds: { increment: totalSeconds }
 				},
 			})
 		}
@@ -63,17 +73,20 @@ export class DashboardService {
 			where: { userID },
 			omit: { userID: true, id: true },
 		})
-		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+		const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+		const displayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 		const weekStart = this.getStartOfWeek();
 		const isCurrent = res && res.weekStart >= weekStart;
 		const data = isCurrent ? res : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
-		const today = week[new Date().getUTCDay()];
-		const toHours = (sec: number) => Math.round(sec / 3600);
+		const today = dayNames[new Date().getUTCDay()];
+		const week = displayOrder.map(day => ({ day, hours: this.toHours(data[day]) }));
 
 		return {
-			week: week.map(day => ({ day, hours: toHours(data[day]) })),
-			studing: toHours(data[today]),
-			remaining: Math.max(0, 24 - toHours(data[today])),
+			week,
+			studying: this.toHours(data[today]),
+			remaining: Math.max(0, 24 - this.toHours(data[today])),
+			totalHours: !res ? 0 : this.toHours(res.totalSeconds)
 		}
 	}
 }

@@ -20,7 +20,7 @@ export class DashboardController {
 	}
 
 	@Get()
-	@ApiResponse({type: DashboardDto})
+	@ApiResponse({ type: DashboardDto })
 	getDashboard(@User("id") id: string) {
 		return this.dashboard.getDashboard(id);
 	}
