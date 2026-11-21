@@ -3,15 +3,6 @@
 import { ApiResult, ErrorCode } from "@/lib/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-//import jwt, { JwtPayload } from "jsonwebtoken"
-
-//export async function getUserID() {
-//  const token = (await cookies()).get("token")?.value;
-
-//  if (!token) return null;
-
-//  return jwt.verify(token, process.env.JWT_SECRET!, { algorithms: ["HS256"] }) as JwtPayload;
-//}
 
 const API_URL = process.env.API_INTERNAL_URL;
 
@@ -33,9 +24,9 @@ export async function API<T>(path: string, method: string = "GET", body?: unknow
 
   if (!res.ok) {
     if (data.code == ErrorCode.INVALID_TOKEN || data.code == ErrorCode.ACCOUNT_BLOCKED) redirect("/logout");
-
-    return { ok: false, error: { code: data.code, message: data.message, details: data.details } };
+    
+    return { ok: false, status: res.status, error: { code: data.code, message: data.message, details: data.details } };
   }
 
-  return { ok: true, data };
+  return { ok: true, status: res.status, data };
 }
