@@ -220,6 +220,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/all/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_getUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/all/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_getAdmins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/send-req/{id}": {
         parameters: {
             query?: never;
@@ -524,6 +556,38 @@ export interface paths {
         patch: operations["FilesController_updateFile"];
         trace?: never;
     };
+    "/api/dashboard/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DashboardController_test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -607,6 +671,36 @@ export interface components {
         TotalUsersResDto: {
             total: number;
         };
+        UserItemResDto: {
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example I'm new here */
+            bio: string;
+            /** @example /uploads/avatar.png */
+            avatar: string;
+            /** @example USER */
+            role: string;
+            /** @example false */
+            isBlocked: boolean;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            createdAt: string;
+        };
+        UsersListResDto: {
+            data: components["schemas"]["UserItemResDto"][];
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            nextCursor: string | null;
+            /** @example true */
+            hasMore: boolean;
+        };
         GetUsersResDto: {
             id: string;
             username: string;
@@ -630,6 +724,11 @@ export interface components {
         UpdateCategoryDto: Record<string, never>;
         UploadFileDto: Record<string, never>;
         UpdateFileDto: Record<string, never>;
+        DashboardDto: {
+            week: string[];
+            studing: number;
+            reminding: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -974,6 +1073,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    UsersController_getUsers: {
+        parameters: {
+            query: {
+                cursor: string;
+                limit: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersListResDto"];
+                };
+            };
+        };
+    };
+    UsersController_getAdmins: {
+        parameters: {
+            query: {
+                cursor: string;
+                limit: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsersListResDto"];
+                };
             };
         };
     };
@@ -1501,6 +1644,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    DashboardController_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DashboardController_getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardDto"];
+                };
             };
         };
     };
