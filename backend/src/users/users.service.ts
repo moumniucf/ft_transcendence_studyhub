@@ -387,13 +387,9 @@ export class UsersService {
 
   async suggestions(userId: string) {
     const where = { NOT: { id: userId } }
-    const count = await this.prisma.user.count({where});
-    let skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
-    //console.log(skip);
-    //if (skip + 10 > count)
-    //  skip = 0;
-
-    const res = await this.prisma.user.findMany({
+    const count = await this.prisma.user.count({ where });
+    const skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
+    const data = await this.prisma.user.findMany({
       where,
       take: 10,
       skip,
@@ -402,6 +398,6 @@ export class UsersService {
       },
       select: { id: true, username: true, fullname: true, avatar: true },
     })
-    return res;
+    return { data };
   }
 }

@@ -6,7 +6,7 @@ import { Admin } from "../auth/decorator/admin.decorator.js";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { UserResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
-import { TotalUsersResDto } from "./dtos/get-users.dto.js";
+import { GetUsersResDto, TotalUsersResDto } from "./dtos/get-users.dto.js";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { memoryStorage } from "multer";
 import { Owner } from "../auth/decorator/owner.decorator.js";
@@ -19,35 +19,35 @@ export class UsersController {
   ) { }
 
   @Get("me")
-  @ApiOperation({ summary: "Get authenticated user info's"})
+  @ApiOperation({ summary: "Get authenticated user info's" })
   @ApiResponse({ type: UserResDto })
   getCurrent(@User("id") id: string) {
     return this.usersService.findById(id);
   }
 
   @Patch("me")
-  @ApiOperation({ summary: "Update authenticated user info's"})
+  @ApiOperation({ summary: "Update authenticated user info's" })
   @ApiResponse({ type: MessageResDto })
   updateCurrentData(@User("id") id: string, @Body() data: UpdateUserDto) {
     return this.usersService.updateData(id, data);
   }
 
   @Patch("me/change-password")
-  @ApiOperation({ summary: "Change password (email/password accounts)"})
+  @ApiOperation({ summary: "Change password (email/password accounts)" })
   @ApiResponse({ type: MessageResDto })
   updateCurrentPass(@User("id") id: string, @Body() data: UpdatePasswordDto) {
     return this.usersService.updatePassword(id, data);
   }
 
   @Patch("me/set-password")
-  @ApiOperation({ summary: "Set password (Google OAuth accounts without password)"})
+  @ApiOperation({ summary: "Set password (Google OAuth accounts without password)" })
   @ApiResponse({ type: MessageResDto })
   setCurrentPass(@User("id") id: string, @Body() data: StrictPasswordDto) {
     return this.usersService.setPassword(id, data);
   }
 
   @Delete("me")
-  @ApiOperation({ summary: "Delete authenticated user info's"})
+  @ApiOperation({ summary: "Delete authenticated user info's" })
   @ApiResponse({ type: MessageResDto })
   deleteCurrent(@User("id") id: string) {
     return this.usersService.remove(id);
@@ -81,7 +81,7 @@ export class UsersController {
   }
 
   @Get()
-  @ApiResponse({ type: UserResDto})
+  @ApiResponse({ type: GetUsersResDto })
   getUsersByQuery(
     @User("id") id: string,
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -119,6 +119,7 @@ export class UsersController {
   }
 
   @Get("suggestions")
+  @ApiResponse({ type: GetUsersResDto })
   suggestions(@User('id') userId: string) {
     return this.usersService.suggestions(userId)
   }
