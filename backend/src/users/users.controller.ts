@@ -1,10 +1,10 @@
 import { Body, Controller, DefaultValuePipe, Delete, ForbiddenException, Get, Param, ParseFilePipe, ParseIntPipe, ParseUUIDPipe, Patch, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
-import { UpdateStateDto, UpdatePasswordDto, UpdateUserDto, UpdateRoleDto, StrictPasswordDto } from "./dtos/user.dto.js";
+import { UpdateStateDto, UpdatePasswordDto, UpdateUserDto, UpdateRoleDto, StrictPasswordDto, PaginationDto } from "./dtos/user.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
-import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { UserResDto } from "./dtos/response.dto.js";
+import { ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { UserResDto, UsersListResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { TotalUsersResDto } from "./dtos/get-users.dto.js";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -116,5 +116,19 @@ export class UsersController {
     @User('id') userId: string
   ) {
     return this.usersService.resetAvatarBy(userId);
+  }
+
+  @Get("all/users")
+  @Admin()
+  @ApiResponse({ type: UsersListResDto })
+  getUsers(@Query() query: PaginationDto) {
+    return this.usersService.findAll(query)
+  }
+
+  @Get("all/admins")
+  @Owner()
+  @ApiResponse({ type: UsersListResDto })
+  getAdmins(@Query() query: PaginationDto) {
+    return this.usersService.findAll(query, Role.ADMIN)
   }
 }
