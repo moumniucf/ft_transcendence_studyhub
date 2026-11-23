@@ -44,7 +44,7 @@ export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () 
 				}}
 				bgColor='bg-(--specific-color)'
 				textColor='text-white'
-				className='absolute right-4 bottom-4 px-5 self-end cursor-pointer hover:scale-95 border-(--specific-color)'
+				className='absolute right-4 bottom-4 px-5 self-end cursor-pointer duration-300 hover:scale-95 border-(--specific-color)'
 			>
 				confirm
 			</Button>
@@ -56,7 +56,7 @@ export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () 
 				}}
 				bgColor='bg-(--light-mode)'
 				textColor='text-black'
-				className='absolute right-30 bottom-4 px-5 self-end cursor-pointer hover:scale-95 border-black'
+				className='absolute right-30 bottom-4 px-5 self-end cursor-pointer duration-300 hover:scale-95 border-black'
 			>
 				cancel
 			</Button>

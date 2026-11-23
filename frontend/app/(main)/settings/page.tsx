@@ -24,7 +24,7 @@ export default function Settings() {
         <Avatar user={user} router={router} />
         <Info user={user} router={router} />
         <Password hasPassword={user.hasPassword} router={router} />
-        <DeleteAccount router={router} />
+        <DeleteAccount router={router} role={user.role} />
       </div>
     </section>
   );
