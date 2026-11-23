@@ -5,6 +5,7 @@ import { ErrorCode, FriendsDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { API } from "@/lib/getAPI";
+import { NoResult } from "./NoResult";
 
 export default async function FriendsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page } = await searchParams;
@@ -51,12 +52,7 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
 
   if (total && total > (pageNum - 1) * 12 === false) redirect(`/friends`); //! redirect throw
 
-  if (!data.length)
-    return (
-      <div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">
-        You have no friends
-      </div>
-    );
+  if (!data.length) return <NoResult message="You have no friends"/>;
 
   return (
     <div className="relative h-full w-full flex flex-col justify-between items-center">

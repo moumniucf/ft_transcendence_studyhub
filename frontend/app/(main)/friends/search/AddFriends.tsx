@@ -36,19 +36,19 @@ async function sendFriend(id: string, method: string) {
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
 	return (
-		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-8/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3`}>
+		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4`}>
 			<UserInfo user={item} />
 			{
 				item.isBlocked ?
 					(<button
 						title="You can't send friend request"
-						className="max-md:w-8/10 bg-red-500 py-3 px-5 rounded-md text-white flex justify-center items-center gap-x-1.25">
+						className="max-md:w-full bg-red-500 py-3 px-5 rounded-md text-white flex justify-center items-center gap-x-1.25">
 						<RiUserForbidLine fontSize={20} />
 						Blocked
 					</button>) :
 					(<button
 						onClick={() => sendFriend(item.id, "POST")}
-						className="max-md:w-8/10 bg-(--specific-color) py-3 px-5 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
+						className="max-md:w-full bg-(--specific-color) py-3 px-5 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
 					>
 						<AiOutlineUserAdd fontSize={20} />
 						add

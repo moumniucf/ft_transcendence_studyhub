@@ -25,6 +25,7 @@ export class FriendsService {
 			skip: n * (page - 1),
 			take: n,
 		});
+		//const total = await this.prisma.friends.count({ where });
 		return { data };
 	}
 

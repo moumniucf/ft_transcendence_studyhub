@@ -726,7 +726,7 @@ export interface components {
         UpdateFileDto: Record<string, never>;
         DashboardDto: {
             week: string[];
-            studing: number;
+            studying: number;
             reminding: number;
         };
     };

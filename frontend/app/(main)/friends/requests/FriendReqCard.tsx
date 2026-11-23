@@ -80,19 +80,19 @@ async function handleFriendRequest(path: string, method: string) {
 function Receiver({ item }: { item: FriendReqDto }) {
 	const router = useRouter();
 	return (
-		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-8/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4">
 			<UserInfo user={item.sender} />
-			<div className="flex justify-center items-center gap-x-2 max-md:w-8/10">
+			<div className="flex justify-center items-center gap-x-2 max-md:w-full">
 				<button
 					title="Accept Friend"
 					onClick={() => { handleFriendRequest(`accept/${item.id}`, "POST"); router.refresh(); }}
-					className="max-md:px-6 rounded-md py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-(--specific-color) text-[#fdfdfd]">
+					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-(--specific-color) text-[#fdfdfd]">
 					<LuUserRoundCheck fontSize={20} />
 				</button>
 				<button
 					title="Reject Friend"
 					onClick={() => { handleFriendRequest(`reject/${item.id}`, "DELETE"); router.refresh(); }}
-					className="max-md:px-6 rounded-md py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
+					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
 					<LuUserRoundX fontSize={20} />
 				</button>
 			</div>
@@ -102,9 +102,9 @@ function Receiver({ item }: { item: FriendReqDto }) {
 
 function Sender({ item }: { item: FriendReqDto }) {
 	return (
-		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4">
 			<UserInfo user={item.receiver} />
-			<div className="max-md:w-8/10 rounded-md py-2 px-5 cursor-wait flex justify-center items-center gap-x-1.25 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">Pending...</div>
+			<div className="max-md:w-full w-33 rounded-md py-2 px-5 cursor-wait flex justify-center items-center gap-x-1.25 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">Pending...</div>
 		</li>
 	);
 }
