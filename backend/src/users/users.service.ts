@@ -294,16 +294,9 @@ export class UsersService {
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
     const n = 12;
-    const where = {
-      NOT: { id },
-      username: {
-        contains: q,
-        mode: "insensitive" as const
-      }
-    };
-    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_")
+    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const data = await this.prisma.user.findMany({
-      where,
+       where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, 
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
@@ -316,6 +309,7 @@ export class UsersService {
     if (!q) return 0;
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
+    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
     return { total };
   }

@@ -6,12 +6,12 @@ export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
 	private toHours = (sec: number) => Math.round(sec / 3600);
-	
-	getTotalHours(res: {totalSeconds: number}) { return !res? 0: this.toHours(res.totalSeconds) }
+
+	//getTotalHours(res: { totalSeconds: number }) { return !res ? 0 : this.toHours(res.totalSeconds) }
 
 	private getStartOfWeek() {
 		const date = new Date();
-		
+
 		const day = date.getUTCDay();
 		const start = date.getUTCDate() - day + (day === 0 ? -6 : 1);
 		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), start));
@@ -42,8 +42,6 @@ export class DashboardService {
 		const res = await this.prisma.dashboard.findUnique({ where: { userID } });
 		const newWeek = !res || res.weekStart < weekStart;
 
-		
-		console.log({ days, totalSeconds });
 		if (newWeek) {
 			await this.prisma.dashboard.upsert({
 				where: { userID },
@@ -69,16 +67,29 @@ export class DashboardService {
 	}
 
 	async getDashboard(userID: string) {
-		const res = await this.prisma.dashboard.findUnique({
+		const dashboard = await this.prisma.dashboard.findUnique({
 			where: { userID },
 			omit: { userID: true, id: true },
 		})
-
+		const files = await this.prisma.file.count({
+			where: { uploaderId: userID }
+		});
+		const friends = await this.prisma.friends.count({
+			where: {
+				OR: [
+					{ user1Id: userID },
+					{ user2Id: userID }
+				],
+			},
+		})
+		//const rooms = await this.prisma.room.count({
+		//	where: { userID }
+		//});
 		const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 		const displayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 		const weekStart = this.getStartOfWeek();
-		const isCurrent = res && res.weekStart >= weekStart;
-		const data = isCurrent ? res : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
+		const isCurrent = dashboard && dashboard.weekStart >= weekStart;
+		const data = isCurrent ? dashboard : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
 		const today = dayNames[new Date().getUTCDay()];
 		const week = displayOrder.map(day => ({ day, hours: this.toHours(data[day]) }));
 
@@ -86,7 +97,10 @@ export class DashboardService {
 			week,
 			studying: this.toHours(data[today]),
 			remaining: Math.max(0, 24 - this.toHours(data[today])),
-			totalHours: !res ? 0 : this.toHours(res.totalSeconds)
+			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
+			files,
+			friends,
+			//room
 		}
 	}
 }
