@@ -25,7 +25,7 @@ export default function NavLink({
       onClick={onClick}
       className={`
         flex items-center gap-2.5 px-2.5 py-2
-        rounded-md text-sm [&>svg]:text-base transition-colors
+        rounded-md text-sm [&>svg]:text-base
         ${isActive ? "text-zinc-100 bg-zinc-800 [&>svg]:text-indigo-400" : className}
         `}
     >

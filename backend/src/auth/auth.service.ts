@@ -8,7 +8,6 @@ import { AuthResDto } from "./dtos/response.dto.js";
 import { OAuth2Client } from "google-auth-library";
 import { ConfigService } from "@nestjs/config";
 import { randomBytes } from "node:crypto";
-import type { Response } from "express";
 
 @Injectable()
 export class AuthService {

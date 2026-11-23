@@ -45,6 +45,7 @@ export const RegisterFormSchema = z.object({
     .string()
     .min(3, { error: "must be at least 3 characters long" })
     .max(50, { error: "must be at most 50 characters long" })
+    .regex(/^[a-z0-9_]+$/, { error: "Username can only contain lowercase letters, numbers and underscores." })
     .trim(),
   email: z.email({ error: "Please enter a valid email." }).trim(),
   password: z
