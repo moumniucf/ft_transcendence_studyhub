@@ -12,8 +12,8 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
 import * as argon2 from "argon2";
 import { ErrorCode } from "../common/types.js";
-import { CreateUserDto, StrictPasswordDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
-import { UserResDto } from "./dtos/response.dto.js";
+import { CreateUserDto, PaginationDto, StrictPasswordDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
+import { UserResDto, UsersListResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { fileTypeFromBuffer } from "file-type";
 import { join, basename } from "node:path";
@@ -35,6 +35,25 @@ export class UsersService {
 
       throw error;
     }
+  }
+
+  async findAll(query: PaginationDto, role: Role = Role.USER): Promise<UsersListResDto> {
+    const { cursor, limit } = query
+
+    const users = await this.prisma.user.findMany({
+      where: { role },
+      take: limit + 1,
+      ...(cursor && {cursor: {id: cursor}, skip: 1})
+    })
+
+    const hasMore = users.length > limit;
+    if (hasMore) users.pop();
+
+    return {
+      data: users,
+      nextCursor: hasMore ? users[users.length - 1].id : null,
+      hasMore,
+    };
   }
 
   async findById(id: string): Promise<UserResDto> {
@@ -219,7 +238,7 @@ export class UsersService {
   async updateRole(id: string, role: Role): Promise<MessageResDto> {
     try {
       await this.prisma.user.update({
-        where: { id },
+        where: { id, role: { not: "OWNER" } },
         data: { role },
       });
 
@@ -266,7 +285,7 @@ export class UsersService {
     let avatar;
     try {
       const user = await this.prisma.user.delete({
-        where: { id },
+        where: { id, role: { not: "OWNER" } },
         select: { avatar: true },
       });
       avatar = user.avatar;

@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional, IntersectionType, PartialType } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
-import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength, IsEnum, Matches } from "class-validator";
+import { Transform, Type } from "class-transformer";
+import { IsBoolean, IsEmail, IsOptional, IsString, MaxLength, MinLength, IsEnum, Matches, IsUUID, IsInt, Min, Max } from "class-validator";
 import { Role } from "../../generated/prisma/enums.js";
 
 export class NormalPasswordDto {
@@ -90,4 +90,19 @@ export class UpdatePasswordDto extends NormalPasswordDto {
     message: "Password must contain at least one number.",
   })
   newPassword: string;
+}
+
+export class PaginationDto {
+  @ApiPropertyOptional({ example: "4cfe6748-248c-49d5-817e-7ce3df8f00f7" })
+  @IsOptional()
+  @IsUUID()
+  cursor: string;
+
+  @ApiPropertyOptional({ example: 10, minimum: 1, maximum: 50, default: 10 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit: number = 10;
 }
