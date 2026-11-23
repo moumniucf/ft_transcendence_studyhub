@@ -4,42 +4,79 @@ import { CiCalendar } from "react-icons/ci";
 import { HiDotsHorizontal } from "react-icons/hi";
 import { Picture } from "./Picture";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
-import { Message, UserItem } from "@/lib/types";
+import { ErrorCode, Message, UserItem } from "@/lib/types";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { API } from "@/lib/getAPI";
 import { ErrorToaster, SuccessToaster } from "./Toasts";
 
-export default function UserCard({ user, onBlockChange }: { user: UserItem, onBlockChange: (id: string, isBlocked: boolean) => void; }) {
+export default function UserCard({ user, onStateChange, onRoleChange, view = "ADMIN" }: {
+  user: UserItem;
+  view: string;
+  onStateChange: (id: string, isBlocked: boolean) => void;
+  onRoleChange: (id: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [lock, setLock] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter()
 
-  async function toggleBlock() {
+  async function toggleState() {
     if (lock) return;
 
     setLock(true);
     setOpen(false);
 
     let res;
-    
+
     try {
-      res = await API<Message>(`users/${user.id}/state`, "PATCH", { isBlocked: !user.isBlocked});
+      res = await API<Message>(`users/${user.id}/state`, "PATCH", { isBlocked: !user.isBlocked });
     } catch {
-      ErrorToaster("hhhhhhh1")
+      ErrorToaster("Oops! Something went wrong")
       setLock(false);
-      return ;
+      return;
     }
 
-    if (!res.ok){
+    if (!res.ok) {
+      if (res.error.code === ErrorCode.FORBIDDEN)
+        router.refresh()
+
       ErrorToaster(res.error.message)
-      // ErrorToaster(res.error.details?)
-      return ;
+      return;
     }
 
     SuccessToaster(res.data.message);
-    onBlockChange(user.id, !user.isBlocked);
+    onStateChange(user.id, !user.isBlocked);
+    setLock(false);
+  }
+
+  async function toggleRole() {
+    if (lock) return;
+
+    setLock(true);
+    setOpen(false);
+
+    let res;
+    const newRole = user.role === "USER" ? "ADMIN" : "USER";
+
+    try {
+      res = await API<Message>(`users/${user.id}/role`, "PATCH", { role: newRole });
+    } catch {
+      ErrorToaster("Oops! Something went wrong")
+      setLock(false);
+      return;
+    }
+
+    if (!res.ok) {
+      if (res.error.code === ErrorCode.FORBIDDEN)
+        router.refresh()
+
+      ErrorToaster(res.error.message)
+      return;
+    }
+
+    SuccessToaster(res.data.message);
+    onRoleChange(user.id);
     setLock(false);
   }
 
@@ -76,10 +113,18 @@ export default function UserCard({ user, onBlockChange }: { user: UserItem, onBl
               </button>
               <button
                 className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
-                onClick={() => toggleBlock()}
+                onClick={() => toggleState()}
               >
                 {user.isBlocked ? "Unblock" : "Block"}
               </button>
+              {view === "OWNER" &&
+                <button
+                  className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
+                  onClick={() => toggleRole()}
+                >
+                  {user.role === "USER" ? "Change To Admin" : "Change To User"}
+                </button>
+              }
             </div>
           }
         </div>

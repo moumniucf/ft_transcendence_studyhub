@@ -9,8 +9,6 @@ export default function Admin({ children }: { children: React.ReactNode }) {
   const user = useContext(CurrentUserContext);
   const pathname = usePathname();
 
-  console.log(pathname);
-
   if (user?.role !== "ADMIN" && user?.role !== "OWNER")
     return <h1 className="text-center pt-20 text-xl">Access denied</h1>;
 

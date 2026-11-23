@@ -2,13 +2,17 @@
 
 import { ErrorToaster } from "@/components/Toasts";
 import UserCard from "@/components/user-card";
+import { CurrentUserContext } from "@/lib/auth-provider";
 import { API } from "@/lib/getAPI";
-import { UserItem, UsersList } from "@/lib/types";
-import { useCallback, useEffect, useRef, useState } from "react";
-
-
+import { ErrorCode, UserItem, UsersList } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 export default function Users() {
+
+  const viwer = useContext(CurrentUserContext)
+  const router = useRouter()
+
   const [users, setUsers] = useState<UserItem[]>([])
   const [hasMore, setHasMore] = useState(true);
   const [pagesLoaded, setPagesLoaded] = useState(0);
@@ -17,12 +21,15 @@ export default function Users() {
   const loadingRef = useRef(false);
   const loaderRef = useRef<HTMLDivElement>(null);
 
-  const handleBlockChange = useCallback((id: string, isBlocked: boolean) => {
+  const handleStateChange = useCallback((id: string, isBlocked: boolean) => {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, isBlocked } : u)));
   }, []);
 
+  const handleRoleChange = useCallback((id: string) => {
+    setUsers((prev) => prev.filter((u) => (u.id !== id)));
+  }, []);
+
   const loadMore = useCallback(async () => {
-    console.log("hhhhh")
     if (loadingRef.current || !hasMore) return;
 
     loadingRef.current = true;
@@ -34,14 +41,17 @@ export default function Users() {
     try {
       res = await API<UsersList>(`users/all/users?${params}`);
     } catch (error) {
-      ErrorToaster("hhhhhhhh1");
+      ErrorToaster("Oops! Something went wrong")
       loadingRef.current = false;
       return;
     }
 
     if (!res.ok) {
-      ErrorToaster(res.error.message);
       loadingRef.current = false;
+      if (res.error.code === ErrorCode.FORBIDDEN)
+        router.refresh()
+      
+      ErrorToaster(res.error.message)
       return;
     }
 
@@ -70,7 +80,7 @@ export default function Users() {
     <div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
         {users.map((user) => (
-          <UserCard key={user.id} user={user} onBlockChange={handleBlockChange} />
+          <UserCard key={user.id} user={user} view={viwer?.role === "OWNER" ? "OWNER" : "ADMIN"} onStateChange={handleStateChange} onRoleChange={handleRoleChange} />
         ))}
       </div>
       <div ref={loaderRef} className="text-center p-4 text-gray-400">
