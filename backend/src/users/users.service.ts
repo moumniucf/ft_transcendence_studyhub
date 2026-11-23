@@ -294,14 +294,14 @@ export class UsersService {
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
     const n = 12;
-    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_")
+    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const data = await this.prisma.user.findMany({
-      where: { NOT: { id }, username: { contains: q, mode: "insensitive" } },
+       where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, 
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
     });
-
+    //const total = await this.prisma.user.count({ where });
     return { data };
   }
 
@@ -309,6 +309,7 @@ export class UsersService {
     if (!q) return 0;
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
+    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
     return { total };
   }
@@ -376,5 +377,21 @@ export class UsersService {
     const avatar = user.avatar;
     await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
     return { defaultAvatarUrl }; // add success message
+  }
+
+  async suggestions(userId: string) {
+    const where = { NOT: { id: userId } }
+    const count = await this.prisma.user.count({ where });
+    const skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
+    const data = await this.prisma.user.findMany({
+      where,
+      take: 10,
+      skip,
+      orderBy: {
+        id: 'asc',
+      },
+      select: { id: true, username: true, fullname: true, avatar: true },
+    })
+    return { data };
   }
 }

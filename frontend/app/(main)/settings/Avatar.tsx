@@ -9,6 +9,7 @@ import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { Picture } from "@/components/Picture";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { FiUpload } from "react-icons/fi";
 
 async function changeAvatar(path: string, method: string, event: ChangeEvent<HTMLInputElement, HTMLInputElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
@@ -29,7 +30,7 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 		res = await API(path, method, formData);
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-		ErrorToaster("Oops! Something went wrong hhhhhhh");
+		ErrorToaster("Oops! Something went wrong");
 		return false;
 	}
 	if (!res.ok) {
@@ -82,19 +83,21 @@ async function deleteAvatar(path: string, method: string, { refresh }: { refresh
 export function Avatar({ user, router }: { user: User, router: AppRouterInstance }) {
 	return (
 		<div className="w-full flex flex-col gap-6 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
-			<div className="w-full">
-				<h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold">Change Avatar</h3>
-				<p className="text-gray-500 text-[12px] max-md:pl-1">support png, jpg, jpeg and webp</p>
-			</div>
-			<div className="flex flex-col items-center max-md:mb-2 gap-5">
+			<h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold w-full">Change Avatar</h3>
+			<div className="flex max-md:flex-col items-center max-md:mb-2 gap-5">
 				<Picture size={"size-30"} path={`${GetAvatarPath(user.avatar)}`} shadow={true} />
-				<div className="flex justify-center items-center max-md:gap-1.5 gap-3 w-full">
-					<form className=" duration-300 hover:scale-x-95">
+				<div className="flex flex-col justify-center items-start gap-5">
+					<div className="max-md:text-center">
+						<h3 className="text-[15px]">Your profile picture</h3>
+						<p className="text-gray-500 text-[12px] max-md:pl-1">support png, jpg, jpeg and webp</p>
+					</div>
+					<form className="flex justify-center items-center gap-2">
 						<label
 							htmlFor="avatar"
-							className="cursor-pointer text-white bg-(--specific-color) rounded-md px-6 py-2 text-sm font-medium"
+							className="flex items-center gap-2 cursor-pointer text-white bg-(--specific-color) rounded-md px-4 py-2 text-sm font-medium hover:scale-x-95"
 						>
-							change
+							<FiUpload />
+							upload
 						</label>
 						<input
 							id="avatar"
@@ -104,13 +107,13 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 							className="hidden"
 							onChange={(event) => changeAvatar("users/me/avatar", "PUT", event, router)}
 						/>
+						<Button
+							onClick={(event) => { event.preventDefault(); deleteAvatar("users/me/avatar", "DELETE", router) }}
+							className="cursor-pointer duration-300 px-4 border-none hover:bg-gray-300 hover:text-gray-600"
+							bgColor="bg-transparent" textColor="text-gray-400">
+							remove
+						</Button>
 					</form>
-					<Button
-						onClick={() => deleteAvatar("users/me/avatar", "DELETE", router)}
-						className="cursor-pointer duration-300 hover:scale-x-95 px-6"
-						bgColor="bg-[#F6F8FE] border-1 border-solid border-[#afbcdb]" textColor="text-[#687690]">
-						remove
-					</Button>
 				</div>
 			</div>
 		</div>

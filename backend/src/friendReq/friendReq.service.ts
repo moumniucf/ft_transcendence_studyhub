@@ -58,6 +58,7 @@ export class FriendReqService {
 			take: n,
 			orderBy: { receiver: { fullname: "desc" } }
 		});
+		//const total = await this.prisma.friendRequest.count({ where });
 		return { data };
 	}
 
