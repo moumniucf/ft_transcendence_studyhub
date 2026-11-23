@@ -238,7 +238,7 @@ export class UsersService {
   async updateRole(id: string, role: Role): Promise<MessageResDto> {
     try {
       await this.prisma.user.update({
-        where: { id },
+        where: { id, role: { not: "OWNER" } },
         data: { role },
       });
 
@@ -285,7 +285,7 @@ export class UsersService {
     let avatar;
     try {
       const user = await this.prisma.user.delete({
-        where: { id },
+        where: { id, role: { not: "OWNER" } },
         select: { avatar: true },
       });
       avatar = user.avatar;
