@@ -9,7 +9,6 @@ import { useState } from 'react';
 
 export default function RoomCard({room}:any) {
     const [isJoined, setJoined] = useState(false);
-    console.log("=> ", isJoined);
     return (
     <>
     <Card className="w-[357.3px] rounded-2xl justify-self-center p-2 space-y-5 hover:text-indigo-600 ">

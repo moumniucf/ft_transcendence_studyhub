@@ -10,7 +10,7 @@ import { NoteModule } from "./Notes/Note.Module.js";
 import { CategoriesModule } from "./categories/categories.module.js";
 import { FilesModule } from "./files/files.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
-
+import { RoomsModule } from "./rooms/rooms.module.js"
 @Module({
   imports: [
     AuthModule,
@@ -23,6 +23,7 @@ import { DashboardModule } from "./dashboard/dashboard.module.js";
     CategoriesModule,
     FilesModule,
     DashboardModule,
+    RoomsModule,
     ConfigModule.forRoot({ isGlobal: true,
         envFilePath: '.env',
      })

@@ -114,6 +114,7 @@ model Room  {
   category    String
   isJoined    Boolean   @default(false)
   createdAt   DateTime  @default(now())
+  leftedAt    DateTime  @default(now())
 }
 model Dashboard {
   id        String @id @default(uuid())

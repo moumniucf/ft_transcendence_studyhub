@@ -1,6 +1,6 @@
-import {Controller, Post, Body} from "@nestjs/common";
+import {Controller, Post, Get, Body} from "@nestjs/common";
 
-@Controller('rooms')
+@Controller("rooms")
 export class RoomsController{
     @Post()
     creatRoom(){
