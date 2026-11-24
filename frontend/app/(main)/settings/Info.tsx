@@ -9,7 +9,7 @@ import { API } from "@/lib/getAPI";
 import { ErrorCode, Message, User } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { Loading } from "@/components/loading";
 
 async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLFormElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
@@ -57,10 +57,10 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 
 	const [isLoading, setIsLoading] = useState(false);
 
-	const handle = (event: any) => {
+	const handleInfo = async (event: any) => {
 		setIsLoading(true);
 		try {
-			updateInfo("users/me", "PATCH", event, router);
+			await updateInfo("users/me", "PATCH", event, router);
 		} finally {
 			setIsLoading(false);
 		}
@@ -70,7 +70,7 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 		<div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
 			<h3 className="max-md:text-[18px] text-[20px] font-semibold w-full">Basic Information</h3>
 			<form
-				onSubmit={handle}
+				onSubmit={handleInfo}
 				className="flex flex-col items-end gap-6 w-full"
 			>
 				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" />
@@ -90,12 +90,10 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 					disable={isLoading}
 					textColor="text-white"
 					bgColor="bg-(--specific-color)"
-					className="cursor-pointer hover:scale-95 duration-300" >
+					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
+				>
 					{isLoading ? (
-						<>
-							<AiOutlineLoading3Quarters className="animate-spin" />
-							Saving...
-						</>
+						<Loading justIcon={false} />
 					) : (
 						<>
 							<FiSave />

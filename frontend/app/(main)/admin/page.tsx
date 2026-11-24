@@ -1,7 +1,15 @@
-export default function Admin() {
-  return (
-    <>
-      Admin
-    </>
-  );
+"use client";
+
+import { CurrentUserContext } from "@/lib/auth-provider";
+import { redirect } from "next/navigation";
+import { useContext } from "react";
+
+export default function Dashboard() {
+  const user = useContext(CurrentUserContext);
+
+  if (user?.role === "ADMIN")
+    redirect("/admin/users");
+
+  if (user?.role === "OWNER")
+    redirect("/admin/admins");
 }

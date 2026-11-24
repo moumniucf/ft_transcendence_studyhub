@@ -14,6 +14,8 @@ import { Picture } from "@/components/Picture";
 import { UserInfo } from "../UserInfo";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
+import { useState } from "react";
+import { Loading } from "@/components/loading";
 
 async function sendFriend(id: string, method: string) {
 	let res;
@@ -35,6 +37,16 @@ async function sendFriend(id: string, method: string) {
 }
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
+	const [isLoading, setIsLoading] = useState(false);
+
+	const handleSendFriend = async () => {
+		setIsLoading(true);
+		try {
+			await sendFriend(item.id, "POST");
+		} finally {
+			setIsLoading(false);
+		}
+	}
 	return (
 		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4`}>
 			<UserInfo user={item} />
@@ -47,11 +59,18 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
 						Blocked
 					</button>) :
 					(<button
-						onClick={() => sendFriend(item.id, "POST")}
-						className="max-md:w-full bg-(--specific-color) py-3 px-5 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
+						disabled={isLoading}
+						onClick={handleSendFriend}
+						className="max-md:w-full bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
 					>
-						<AiOutlineUserAdd fontSize={20} />
-						add
+						{isLoading ? (
+							<Loading justIcon={false} />
+						) : (
+							<>
+								<AiOutlineUserAdd fontSize={20} />
+								add
+							</>
+						)}
 					</button>)
 			}
 		</li>
@@ -83,7 +102,7 @@ export function SearchUser() {
 			/>
 			<input
 				className="w-full max-md:text-[12px] text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-white placeholder:text-[#8d9ab3]"
-				maxLength={25}
+				maxLength={50}
 				placeholder="Search by username"
 				onChange={(e) => {
 					handleSearch(e.target.value);

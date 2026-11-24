@@ -2,7 +2,7 @@
 
 import Button from "@/components/button";
 import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { ChangeEvent } from "react";
+import { ChangeEvent, useState } from "react";
 import { API } from "@/lib/getAPI";
 import { ErrorCode, User } from "@/lib/types";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
@@ -10,6 +10,7 @@ import { Picture } from "@/components/Picture";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { FiUpload } from "react-icons/fi";
+import { Loading } from "@/components/loading";
 
 async function changeAvatar(path: string, method: string, event: ChangeEvent<HTMLInputElement, HTMLInputElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
@@ -81,6 +82,26 @@ async function deleteAvatar(path: string, method: string, { refresh }: { refresh
 }
 
 export function Avatar({ user, router }: { user: User, router: AppRouterInstance }) {
+	const [isLoading, setIsLoading] = useState(0);
+
+	const handleChange = async (event: any) => {
+		setIsLoading(1);
+		try {
+			await changeAvatar("users/me/avatar", "PUT", event, router);
+		} finally {
+			setIsLoading(0);
+		}
+	}
+
+	const handleDelete = async (event: any) => {
+		event.preventDefault();
+		setIsLoading(2);
+		try {
+			await deleteAvatar("users/me/avatar", "DELETE", router);
+		} finally {
+			setIsLoading(0);
+		}
+	}
 	return (
 		<div className="w-full flex flex-col gap-6 bg-white relative border border-solid border-border rounded-[10px] max-md:p-2 p-5">
 			<h3 className="max-md:text-[18px] max-md:pl-1 text-[20px] font-semibold w-full">Change Avatar</h3>
@@ -93,11 +114,18 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 					</div>
 					<form className="flex justify-center items-center gap-2">
 						<label
+
 							htmlFor="avatar"
-							className="flex items-center gap-2 cursor-pointer text-white bg-(--specific-color) rounded-md px-4 py-2 text-sm font-medium hover:scale-x-95"
+							className="w-25 py-2 flex justify-center items-center gap-2 cursor-pointer text-white bg-(--specific-color) rounded-md text-sm font-medium hover:scale-95"
 						>
-							<FiUpload />
-							upload
+							{isLoading === 1 ? (
+								<Loading justIcon={false} />
+							) : (
+								<>
+									<FiUpload />
+									upload
+								</>
+							)}
 						</label>
 						<input
 							id="avatar"
@@ -105,13 +133,21 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 							name="avatar"
 							accept=".jpg, .png, .jpeg, .webp"
 							className="hidden"
-							onChange={(event) => changeAvatar("users/me/avatar", "PUT", event, router)}
+							onChange={handleChange}
+							disabled={isLoading !== 0}
 						/>
 						<Button
-							onClick={(event) => { event.preventDefault(); deleteAvatar("users/me/avatar", "DELETE", router) }}
-							className="cursor-pointer duration-300 px-4 border-none hover:bg-gray-300 hover:text-gray-600"
-							bgColor="bg-transparent" textColor="text-gray-400">
-							remove
+							disable={isLoading !== 0}
+							onClick={handleDelete}
+							className="cursor-pointer duration-300 py-2 border-none hover:bg-gray-200 hover:text-gray-600 hover:scale-95 w-25"
+							bgColor="bg-gray-100" textColor="text-gray-400">
+							{isLoading === 2 ? (
+								<Loading justIcon={false} />
+							) : (
+								<>
+									remove
+								</>
+							)}
 						</Button>
 					</form>
 				</div>

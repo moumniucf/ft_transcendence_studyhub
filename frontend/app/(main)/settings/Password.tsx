@@ -4,11 +4,12 @@ import Button from "@/components/button";
 import Field from "@/components/field";
 import { FiSave } from "react-icons/fi";
 import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { SubmitEvent } from "react";
+import { SubmitEvent, useState } from "react";
 import { API } from "@/lib/getAPI";
 import { ErrorCode, Message } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { Loading } from "@/components/loading";
 
 type ParamType = {
 	path: string,
@@ -63,22 +64,39 @@ export function Password({ hasPassword, router }: { hasPassword: boolean, router
 	const path = hasPassword ? "users/me/change-password" : "users/me/set-password";
 	const name = hasPassword ? "newPassword" : "password";
 	const method = "PATCH";
+	const [isLoading, setIsLoading] = useState(false);
+
+	const handlePsswd = async (event: any) => {
+		setIsLoading(true);
+		try {
+			await updatePassword({ path, method, event, hasPassword }, router);
+		} finally {
+			setIsLoading(false);
+		}
+	}
 	return (
 		<div className="w-full bg-white flex flex-col items-end gap-6 border border-solid border-border rounded-[10px] max-md:p-3 p-5">
 			<h3 className="max-md:text-[18px] text-[20px] font-semibold w-full">Change Password</h3>
 			<form
-				onSubmit={(event) => updatePassword({ path, method, event, hasPassword }, router)}
+				onSubmit={handlePsswd}
 				className="w-full flex flex-col items-end gap-6"
 			>
 				{hasPassword ? <Field lable="Current Password" name="password" type="password" /> : ''}
 				<Field lable="New Password" name={name} type="password" />
 				<Button
+					disable={isLoading}
 					textColor="text-white"
 					bgColor="bg-(--specific-color)"
-					className="cursor-pointer hover:scale-95 duration-300"
+					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
 				>
-					<FiSave />
-					Save Changes
+					{isLoading ? (
+						<Loading justIcon={false} />
+					) : (
+						<>
+							<FiSave />
+							Save Changes
+						</>
+					)}
 				</Button>
 			</form>
 		</div >

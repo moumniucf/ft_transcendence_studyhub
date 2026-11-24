@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, OmitType } from "@nestjs/swagger";
 import { Role } from "../../generated/prisma/enums.js";
 
 export class UserResDto {
@@ -31,4 +31,17 @@ export class UserResDto {
 
   @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
   createdAt: Date;
+}
+
+class UserItemResDto extends OmitType(UserResDto, ["hasPassword"] as const) {}
+
+export class UsersListResDto {
+  @ApiProperty({ type: [UserItemResDto]})
+  data: UserItemResDto[]
+
+  @ApiProperty({type: String, example: "4cfe6748-248c-49d5-817e-7ce3df8f00f7", nullable: true})
+  nextCursor: string | null;
+
+  @ApiProperty({example: true})
+  hasMore: boolean
 }

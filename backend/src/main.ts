@@ -24,28 +24,30 @@ async function bootstrap() {
 
   app.useGlobalFilters(new ResponseExceptionFilter());
 
-  const config = new DocumentBuilder()
-    .setTitle("StudyHub")
-    .setVersion("1.0")
-    .addBearerAuth(
-      { type: "http", scheme: "bearer", bearerFormat: "JWT", name: "Authorization", in: "header" },
-      "JWT-auth",
-    )
-    .addSecurityRequirements("JWT-auth")
-    .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup("api", app, documentFactory, {
-    swaggerOptions: {
-      operationsSorter: (a: any, b: any) => {
-        const order = ["get", "post", "patch", "put", "delete"];
-
-        return order.indexOf(a.get("method")) -
-          order.indexOf(b.get("method"));
-      },
-    },
-  });
-
   const configService = app.get(ConfigService);
+
+  if (configService.get<string>("NODE_ENV") !== "production") {
+    const config = new DocumentBuilder()
+      .setTitle("StudyHub")
+      .setVersion("1.0")
+      .addBearerAuth(
+        { type: "http", scheme: "bearer", bearerFormat: "JWT", name: "Authorization", in: "header" },
+        "JWT-auth",
+      )
+      .addSecurityRequirements("JWT-auth")
+      .build();
+    const documentFactory = () => SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup("api", app, documentFactory, {
+      swaggerOptions: {
+        operationsSorter: (a: any, b: any) => {
+          const order = ["get", "post", "patch", "put", "delete"];
+
+          return order.indexOf(a.get("method")) - order.indexOf(b.get("method"));
+        },
+      },
+    });
+  }
+
   const port = configService.get<number>("PORT") || 3001;
 
   await app.listen(port);

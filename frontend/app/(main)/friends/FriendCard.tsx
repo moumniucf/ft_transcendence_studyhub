@@ -13,6 +13,8 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { API } from "@/lib/getAPI";
 import { UserInfo } from "./UserInfo";
+import { HiDotsHorizontal } from "react-icons/hi";
+import { PiChatBold } from "react-icons/pi";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	let CTRL = true;
@@ -56,30 +58,52 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
 	const avatar = item.user1.id === user.id ? item.user2.avatar : item.user1.avatar;
-	const [display, setDisplay] = useState("hidden");
+	const [open, setOpen] = useState(false);
 	return (
 		<li
-			onMouseOver={() => setDisplay("block")}
-			onMouseLeave={() => setDisplay("hidden")}
-			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4">
-			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
-				<MdClear
-					onClick={() => {
-						ConfirmToaster(
-							"Are you sure you want to delete your friend?",
-							() => deleteFriend(`delete-friend/${item.id}`, "DELETE", router),
-							"Friend Deleted"
-						);
-					}}
-					fontSize={20}
+			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4"
+		>
+			<HiDotsHorizontal
+				className="absolute text-gray-400 top-2 right-3 cursor-pointer hover:text-black duration-300"
+				onClick={() => setOpen((prev) => !prev)}
+			/>
+			{open && (
+				<div
+					className="fixed inset-0 z-10"
+					onClick={() => setOpen(false)}
 				/>
-			</button>
+			)}
+			{open && (
+				<div className="absolute right-4 top-6 z-20 w-44 rounded-md border border-gray-300 bg-white p-1.5">
+					<button
+						onClick={() => router.push("/profile")}
+						className="w-full rounded-md px-3 py-2.5 text-left text-sm hover:bg-gray-200"
+					>
+						view profile
+					</button>
+
+					<button
+						onClick={() => {
+							ConfirmToaster(
+								"Are you sure you want to delete your friend?",
+								() => deleteFriend(`delete-friend/${item.id}`, "DELETE", router),
+								"Friend Deleted"
+							);
+							setOpen(false);
+						}}
+						className="w-full rounded-md px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-200"
+					>
+						delete friend
+					</button>
+				</div>
+			)}
 			<UserInfo user={{ avatar, fullname, username }} />
 			<Link
-				href={`/users/${username}`}
-				className={`${display === "block" ? 'md:translate-y-2.5' : 'md-translate-y-0'} max-md:w-full bg-(--specific-color) py-2 px-3.5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}
+				href={`/chat`}
+				className={`max-md:w-full bg-(--specific-color) py-2 px-4 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-2`}
 			>
-				view profile
+				<PiChatBold size={20}/>
+				chat
 			</Link>
 		</li>
 	);

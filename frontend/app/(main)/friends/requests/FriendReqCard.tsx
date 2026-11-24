@@ -4,13 +4,14 @@ import Link from "next/link";
 import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
 import { useRouter } from "next/navigation";
 import { ErrorCode, FriendReqDto, Message, SearchDto } from "@/lib/types";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
 import { Picture } from "@/components/Picture";
 import { UserInfo } from "../UserInfo";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { API } from "@/lib/getAPI";
+import { Loading } from "@/components/loading";
 
 //! can merged with one function
 
@@ -79,21 +80,54 @@ async function handleFriendRequest(path: string, method: string) {
 
 function Receiver({ item }: { item: FriendReqDto }) {
 	const router = useRouter();
+	const [isLoading, setIsLoading] = useState(0);
+
+	const handleAccept = async () => {
+		setIsLoading(1);
+		try {
+			await handleFriendRequest(`accept/${item.id}`, "POST");
+			router.refresh();
+		} finally {
+			setIsLoading(0);
+		}
+	}
+
+	const handleReject = async () => {
+		setIsLoading(2);
+		try {
+			await handleFriendRequest(`reject/${item.id}`, "DELETE");
+			router.refresh();
+		} finally {
+			setIsLoading(0);
+		}
+	}
+
+
 	return (
 		<li className="bg-white max-md:flex-col max-md:gap-5 w-full max-md:w-9/10 border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4">
 			<UserInfo user={item.sender} />
 			<div className="flex justify-center items-center gap-x-2 max-md:w-full">
 				<button
+					disabled={isLoading !== 0}
 					title="Accept Friend"
-					onClick={() => { handleFriendRequest(`accept/${item.id}`, "POST"); router.refresh(); }}
+					onClick={handleAccept}
 					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-(--specific-color) text-[#fdfdfd]">
-					<LuUserRoundCheck fontSize={20} />
+					{isLoading === 1 ? (
+						<Loading justIcon={true} />
+					) : (
+						<LuUserRoundCheck fontSize={20} />
+					)}
 				</button>
 				<button
+					disabled={isLoading !== 0}
 					title="Reject Friend"
-					onClick={() => { handleFriendRequest(`reject/${item.id}`, "DELETE"); router.refresh(); }}
+					onClick={handleReject}
 					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
-					<LuUserRoundX fontSize={20} />
+					{isLoading === 2 ? (
+						<Loading justIcon={true} />
+					) : (
+						<LuUserRoundX fontSize={20} />
+					)}
 				</button>
 			</div>
 		</li>

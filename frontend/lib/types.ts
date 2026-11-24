@@ -27,5 +27,7 @@ export type TotalDto = components["schemas"]["TotalUsersResDto"]
 
 export type Token = components["schemas"]["AuthResDto"];
 export type User = components["schemas"]["UserResDto"];
+export type UserItem = components["schemas"]["UserItemResDto"];
+export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
 
