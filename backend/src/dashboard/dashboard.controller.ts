@@ -12,15 +12,15 @@ export class DashboardController {
 	test(@User("id") id: string) {
 		return this.dashboard.calculeHours(
 			[{
-				joinedAt: new Date("2026-11-17T10:00:00.000Z"),
-				leftedAt: new Date("2026-11-17T12:00:00.000Z"),
+				joinedAt: new Date("2026-11-23T10:00:00.000Z"),
+				leftedAt: new Date("2026-11-23T12:00:00.000Z"),
 			}],
 			id,
 		);
 	}
 
 	@Get()
-	@ApiResponse({type: DashboardDto})
+	@ApiResponse({ type: DashboardDto })
 	getDashboard(@User("id") id: string) {
 		return this.dashboard.getDashboard(id);
 	}

@@ -68,7 +68,7 @@ export default function Aside({
       </nav>
       <div className="px-3 py-4 border-t border-zinc-800 space-y-0.5">
         {footerLinks
-          .filter(({ to }) => to !== "/admin" || role === "OWENR" || role === "ADMIN")
+          .filter(({ to }) => to !== "/admin" || role === "OWNER" || role === "ADMIN")
           .map(({ to, label, icon, style }) => (
             <NavLink key={to} to={to} label={label} className={style} onClick={() => setIsOpen(false)}>
               {icon}

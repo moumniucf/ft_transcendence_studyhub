@@ -22,40 +22,12 @@ export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; 
 export type SearchDto = components["schemas"]["GetUsersResDto"]
 export type FriendReqDto = components["schemas"]["FriendReqDto"]
 export type FriendsDto = components["schemas"]["FriendsDto"]
+export type DashboardDto = components["schemas"]["DashboardDto"]
 export type TotalDto = components["schemas"]["TotalUsersResDto"]
 
 export type Token = components["schemas"]["AuthResDto"];
 export type User = components["schemas"]["UserResDto"];
+export type UserItem = components["schemas"]["UserItemResDto"];
+export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
-//export type Search = {
-//  data: {
-//    id: string,
-//    username: string,
-//    fullname: string,
-//    avatar: string
-//  },
-//  total: number
-//}
-
-//export type FriendReq = {
-//  data: {
-//    id: string,
-//    sender: Search;
-//    receiver: Search;
-//  },
-//  total: number
-//}
-
-//export type Friends = {
-//  data: {
-//    id: string,
-//    user1: Search;
-//    user2: Search;
-//  },
-//  total: number
-//}
-
-//export type Total = {
-//  total: number
-//}
 

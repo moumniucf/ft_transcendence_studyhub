@@ -117,15 +117,16 @@ model Room  {
   leftedAt    DateTime  @default(now())
 }
 model Dashboard {
-  id        String @id @default(uuid())
-  userID    String @unique
-  weekStart DateTime @default(now())
-  Mon       Int    @default(0)
-  Tue       Int    @default(0)
-  Wed       Int    @default(0)
-  Thu       Int    @default(0)
-  Fri       Int    @default(0)
-  Sat       Int    @default(0)
-  Sun       Int    @default(0)
-  dashboard User   @relation("dashboard", fields: [userID], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  userID       String   @unique
+  weekStart    DateTime @default(now())
+  totalSeconds Int      @default(0)
+  Mon          Int      @default(0)
+  Tue          Int      @default(0)
+  Wed          Int      @default(0)
+  Thu          Int      @default(0)
+  Fri          Int      @default(0)
+  Sat          Int      @default(0)
+  Sun          Int      @default(0)
+  dashboard    User     @relation("dashboard", fields: [userID], references: [id], onDelete: Cascade)
 }

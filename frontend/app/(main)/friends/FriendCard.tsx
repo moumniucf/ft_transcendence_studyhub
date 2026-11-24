@@ -12,6 +12,7 @@ import { Picture } from "@/components/Picture";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { API } from "@/lib/getAPI";
+import { UserInfo } from "./UserInfo";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	let CTRL = true;
@@ -54,13 +55,13 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
-	const avatar = item.user1.id === user.id ? GetAvatarPath(item.user2.avatar) : GetAvatarPath(item.user1.avatar);
+	const avatar = item.user1.id === user.id ? item.user2.avatar : item.user1.avatar;
 	const [display, setDisplay] = useState("hidden");
 	return (
 		<li
 			onMouseOver={() => setDisplay("block")}
 			onMouseLeave={() => setDisplay("hidden")}
-			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-8/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3">
+			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4">
 			<button className={`absolute text-[#687690] top-2 right-2 cursor-pointer hover:text-red-500 duration-300 ${display}`}>
 				<MdClear
 					onClick={() => {
@@ -73,28 +74,13 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 					fontSize={20}
 				/>
 			</button>
-			<div className="max-md:gap-4 gap-2 flex items-center max-md:w-8/10">
-				<Picture size={"size-[70px]"} path={avatar} shadow={false} />
-				<div className="flex flex-col items-start gap-1">
-					<p
-						title={`${fullname}`}
-						className="text-center text-[14px]"
-					>
-						{fullname.length > 10
-							? fullname.substring(0, 10) + "..."
-							: fullname}
-					</p>
-					<span
-						title={`@${username}`}
-						className="text-gray-500 text-[12px]">
-						@
-						{username.length > 10
-							? username.substring(0, 10) + "..."
-							: username}
-					</span>
-				</div>
-			</div>
-			<Link href={`/users/${username}`} className={`${display === "block" ? 'md:translate-y-2.5' : 'md-translate-y-0'} max-md:w-8/10 bg-(--specific-color) py-2 px-3.5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}>view profile</Link>
+			<UserInfo user={{ avatar, fullname, username }} />
+			<Link
+				href={`/users/${username}`}
+				className={`${display === "block" ? 'md:translate-y-2.5' : 'md-translate-y-0'} max-md:w-full bg-(--specific-color) py-2 px-3.5 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}
+			>
+				view profile
+			</Link>
 		</li>
 	);
 }

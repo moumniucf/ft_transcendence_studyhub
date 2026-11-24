@@ -1,6 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger";
 
 export class GetUsersResDto {
+	//@ApiProperty()
+	//data: {
+	//	id: string,
+	//	username: string,
+	//	fullname: string,
+	//	avatar: string,
+	//}[];
+
+	//@ApiProperty()
+	//total: number;
+
 	@ApiProperty()
 	id: string
 
