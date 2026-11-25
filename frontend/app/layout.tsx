@@ -1,5 +1,5 @@
 import { Toaster } from 'sonner'
-import { Metadata } from 'next'
+import { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 
@@ -10,6 +10,12 @@ export const inter = Inter({
 export const metadata: Metadata = {
   title: "StudyHub"
 }
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

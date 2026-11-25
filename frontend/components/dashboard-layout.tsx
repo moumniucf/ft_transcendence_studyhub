@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <Aside isOpen={isOpen} setIsOpen={setIsOpen} role={user?.role ?? "USER"} />
       <div className="flex-1 flex flex-col">
         <Header avatar={user?.avatar ?? ""} onClick={setIsOpen} />
-        <main className="flex-1 px-4 sm:px-6 pt-4 overflow-y-auto">
+        <main className="flex-1 px-4 sm:px-6 py-4 overflow-y-auto">
           {children}
         </main>
       </div>

@@ -22,3 +22,11 @@
   background-color: var(--specific-color);
   border-radius: 5px;
 }
+
+.bn-editor {
+  padding: 16px 32px !important;
+}
+
+.bn-editor .bn-inline-content {
+  overflow-wrap: anywhere;
+}
