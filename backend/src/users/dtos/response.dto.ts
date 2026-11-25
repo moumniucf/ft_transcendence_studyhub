@@ -27,6 +27,9 @@ export class UserResDto {
   isBlocked: boolean;
 
   @ApiProperty({ example: false })
+  hasNotification: boolean;
+
+  @ApiProperty({ example: false })
   hasPassword: boolean;
 
   @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
