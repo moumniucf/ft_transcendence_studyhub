@@ -1,17 +1,20 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateNoteDto } from './dtos/notes.dto.js';
+import { CreateNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { MessageResDto } from '../common/response.dto.js';
+import { NoteResDto } from './dtos/response.dto.js';
 
 @Injectable()
 export class NotesService {
   constructor(private readonly prisma: PrismaService) { }
 
-  async create(createNoteDto: CreateNoteDto) {
+  async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
     try {
-      return await this.prisma.note.create({
+      await this.prisma.note.create({
         data: createNoteDto,
       });
+      return { message: "note created successfully" }
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") throw new ConflictException("Note already exists");
@@ -22,40 +25,37 @@ export class NotesService {
     }
   }
 
-  //   async findAll() {
-  //     return await this.prisma.note.findMany({
-  //       orderBy: { createdAt: 'desc' },
-  //     });
-  //   }
+  async findById(id: string): Promise<NoteResDto> {
+    // check if id of auth user have permition to read
+    const note = await this.prisma.note.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        content: true,
+        updatedAt: true
+      }
+    });
 
-  //   async findOne(id: number) {
-  //     const note = await this.prisma.note.findUnique({
-  //       where: { id },
-  //     });
+    if (!note)
+      throw new NotFoundException("Note not found");
 
-  //     if (!note) {
-  //       throw new NotFoundException(`Note with ID ${id} not found`);
-  //     }
+    return note;
+  }
 
-  //     return note;
-  //   }
+  async update(id: string, updateNoteDto: UpdateNoteDto) {
+    // check if id of auth user have permition to update
+    try {
+      await this.prisma.note.update({
+        where: { id },
+        data: updateNoteDto,
+      })
 
-  //   async update(id: number, updateNoteDto: UpdateNoteDto) {
-  //     await this.findOne(id);
+      return { message: "Note Updated" };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")
+        throw new NotFoundException("Note not found");
 
-  //     return await this.prisma.note.update({
-  //       where: { id },
-  //       data: updateNoteDto,
-  //     });
-  //   }
-
-  //   async remove(id: number) {
-  //     await this.findOne(id);
-
-  //     await this.prisma.note.delete({
-  //       where: { id },
-  //     });
-
-  //     return { message: `Note ${id} deleted successfully` };
-  //   }
+      throw error;
+    }
+  }
 }

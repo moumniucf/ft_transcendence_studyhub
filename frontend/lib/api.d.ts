@@ -252,6 +252,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/send-req/{id}": {
         parameters: {
             query?: never;
@@ -403,8 +419,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["NotesController_findAll"];
+        get?: never;
         put?: never;
+        /** Create note */
         post: operations["NotesController_create"];
         delete?: never;
         options?: never;
@@ -419,13 +436,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get note by id */
         get: operations["NotesController_findOne"];
         put?: never;
         post?: never;
-        delete: operations["NotesController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["NotesController_update"];
+        patch?: never;
         trace?: never;
     };
     "/api/categories/{id}": {
@@ -668,6 +686,13 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
         };
+        GetUsersResDto: {
+            id: string;
+            username: string;
+            fullname: string;
+            avatar: string;
+            isBlocked: boolean;
+        };
         TotalUsersResDto: {
             total: number;
         };
@@ -701,13 +726,6 @@ export interface components {
             /** @example true */
             hasMore: boolean;
         };
-        GetUsersResDto: {
-            id: string;
-            username: string;
-            fullname: string;
-            avatar: string;
-            isBlocked: boolean;
-        };
         FriendReqDto: {
             id: string;
             sender: components["schemas"]["GetUsersResDto"];
@@ -718,8 +736,23 @@ export interface components {
             user1: components["schemas"]["GetUsersResDto"];
             user2: components["schemas"]["GetUsersResDto"];
         };
-        CreateNoteDto: Record<string, never>;
-        UpdateNoteDto: Record<string, never>;
+        CreateNoteDto: {
+            /** @example [] */
+            content: Record<string, never>;
+            /** @example UUID */
+            ownerId: string;
+        };
+        NoteResDto: {
+            /** @example UUID */
+            id: string;
+            /** @example [] */
+            content: Record<string, never>;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            updatedAt: string;
+        };
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
         UploadFileDto: Record<string, never>;
@@ -728,6 +761,10 @@ export interface components {
             week: string[];
             studying: number;
             reminding: number;
+            totalHours: number;
+            files: number;
+            friends: number;
+            room: number;
         };
     };
     responses: never;
@@ -1016,7 +1053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResDto"];
+                    "application/json": components["schemas"]["GetUsersResDto"];
                 };
             };
         };
@@ -1078,9 +1115,9 @@ export interface operations {
     };
     UsersController_getUsers: {
         parameters: {
-            query: {
-                cursor: string;
-                limit: number;
+            query?: {
+                cursor?: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1100,9 +1137,9 @@ export interface operations {
     };
     UsersController_getAdmins: {
         parameters: {
-            query: {
-                cursor: string;
-                limit: number;
+            query?: {
+                cursor?: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1116,6 +1153,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsersListResDto"];
+                };
+            };
+        };
+    };
+    UsersController_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUsersResDto"];
                 };
             };
         };
@@ -1293,23 +1349,6 @@ export interface operations {
             };
         };
     };
-    NotesController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     NotesController_create: {
         parameters: {
             query?: never;
@@ -1323,11 +1362,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -1336,59 +1377,19 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    NotesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "application/json": components["schemas"]["NoteResDto"];
                 };
-                content?: never;
-            };
-        };
-    };
-    NotesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateNoteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

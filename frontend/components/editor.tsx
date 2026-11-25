@@ -1,6 +1,6 @@
 'use client'
 
-import { filterSuggestionItems, PartialBlock, type BlockNoteEditor } from "@blocknote/core";
+import { Block, filterSuggestionItems, PartialBlock, type BlockNoteEditor } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import {
   AddBlockButton,
@@ -56,11 +56,27 @@ const CustomFormattingToolbar = () => (
   </FormattingToolbar>
 );
 
-export default function Editor({ initialContent, editable = false }: { initialContent?: PartialBlock[], editable?: boolean }) {
+export default function Editor({
+  initialContent,
+  editable = false,
+  onChange
+}: {
+  initialContent?: PartialBlock[],
+  editable?: boolean,
+  onChange?: (blocks: Block[]) => void
+}) {
   const editor = useCreateBlockNote({ initialContent });
 
   return (
-    <BlockNoteView editor={editor} editable={editable} theme="light" slashMenu={false} sideMenu={false} formattingToolbar={false} >
+    <BlockNoteView
+      editor={editor}
+      editable={editable}
+      theme="light"
+      slashMenu={false}
+      sideMenu={false}
+      formattingToolbar={false}
+      onChange={() => onChange?.(editor.document)}
+    >
       <SuggestionMenuController
         triggerCharacter="/"
         getItems={async (query) => filterSuggestionItems(getSlashMenuItems(editor), query)}

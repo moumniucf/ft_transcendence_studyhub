@@ -31,3 +31,4 @@ export type UserItem = components["schemas"]["UserItemResDto"];
 export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
 
+export type Note = components["schemas"]["NoteResDto"];
