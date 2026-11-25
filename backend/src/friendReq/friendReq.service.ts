@@ -11,7 +11,7 @@ export class FriendReqService {
 	async sendRequest(receiverId: string, senderId: string) {
 		if (receiverId === senderId)
 			throw new BadRequestException("You can't add yourself");
-		let result = (await this.prisma.user.findMany({ where: { id: receiverId } })).length;
+		let result = (await this.prisma.user.findMany({ where: { NOT: [{ id: receiverId }, { role: "OWNER" }] } })).length;
 		if (!result) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
 
 		result = (await this.prisma.friendRequest.findMany({
@@ -32,8 +32,8 @@ export class FriendReqService {
 				],
 			}
 		})).length;
-		if (result) throw new BadRequestException({ code: "request_exist", message: "You are already friends" })
-
+		if (result) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
+		await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
 		await this.prisma.friendRequest.create({ data: { senderId, receiverId } });
 		return { message: "send request succesfully" };
 	}
@@ -41,6 +41,7 @@ export class FriendReqService {
 	async getFriendRequest(id: string, page: number) {
 		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }); //!
 		const n = 12;
+		await this.prisma.user.update({ where: { id }, data: { hasNotification: false } });
 		const where = {
 			OR: [
 				{ senderId: id },

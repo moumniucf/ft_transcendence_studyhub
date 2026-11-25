@@ -252,6 +252,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/send-req/{id}": {
         parameters: {
             query?: never;
@@ -629,6 +645,8 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
             /** @example false */
+            hasNotification: boolean;
+            /** @example false */
             hasPassword: boolean;
             /**
              * Format: date-time
@@ -668,6 +686,13 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
         };
+        GetUsersResDto: {
+            id: string;
+            username: string;
+            fullname: string;
+            avatar: string;
+            isBlocked: boolean;
+        };
         TotalUsersResDto: {
             total: number;
         };
@@ -688,6 +713,8 @@ export interface components {
             role: string;
             /** @example false */
             isBlocked: boolean;
+            /** @example false */
+            hasNotification: boolean;
             /**
              * Format: date-time
              * @example 2026-11-01T20:00:00.000Z
@@ -700,13 +727,6 @@ export interface components {
             nextCursor: string | null;
             /** @example true */
             hasMore: boolean;
-        };
-        GetUsersResDto: {
-            id: string;
-            username: string;
-            fullname: string;
-            avatar: string;
-            isBlocked: boolean;
         };
         FriendReqDto: {
             id: string;
@@ -728,6 +748,10 @@ export interface components {
             week: string[];
             studying: number;
             reminding: number;
+            totalHours: number;
+            files: number;
+            friends: number;
+            room: number;
         };
     };
     responses: never;
@@ -1016,7 +1040,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResDto"];
+                    "application/json": components["schemas"]["GetUsersResDto"];
                 };
             };
         };
@@ -1078,9 +1102,9 @@ export interface operations {
     };
     UsersController_getUsers: {
         parameters: {
-            query: {
-                cursor: string;
-                limit: number;
+            query?: {
+                cursor?: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1100,9 +1124,9 @@ export interface operations {
     };
     UsersController_getAdmins: {
         parameters: {
-            query: {
-                cursor: string;
-                limit: number;
+            query?: {
+                cursor?: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1116,6 +1140,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsersListResDto"];
+                };
+            };
+        };
+    };
+    UsersController_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUsersResDto"];
                 };
             };
         };
