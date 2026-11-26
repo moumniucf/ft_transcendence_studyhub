@@ -14,10 +14,8 @@ import {Select,
     SelectContent,
     SelectGroup} from '../@/components/ui/select'
 import { useState } from 'react';
-import { ErrorCode } from "@/lib/types";
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
-import ErrorPage from './error-page';
-
+import { useRouter } from 'next/navigation';
 
 const categories = [
     "Computer Science",
@@ -34,6 +32,7 @@ const categories = [
 
 export default function CreateRoom()
 {
+    const router = useRouter();
     const[roomName,setRoomName] = useState("");
     const[category,setCategory] = useState<string | null>("");
     const[description,setDescription] = useState("");
@@ -45,32 +44,27 @@ export default function CreateRoom()
         setDescription("");
     }
 
-async function handleSubmit(e: React.FormEvent) {
+async function handleSubmit(e:any) {
   e.preventDefault();
-  if (!roomName.trim() || !category) return;
-
-  try {
-    // 1. Sift l-object direct (bla { body: JSON.stringify(...) })
-    const response = await API<any>("rooms", "POST", {
-      name: roomName.trim(),
-      category,
-      ...(description.trim() && { description: description.trim() }),
-    });
-
-    // 2. Checki response.ok qbel ma-t-sed l-modal
-    if (!response.ok) {
-      console.error("API Error:", response.error);
-      // setError(response.error?.message || "Failed to create room");
-      return;
+  if (!roomName.trim() || !category) 
+    return;
+  try{
+    const response = await API<any>("rooms", "POST", {name:roomName.trim(), category, description:description.trim()})
+    if (!response.ok)
+    {
+        console.error("ERROR", response.error);
+        return;
     }
-
-    console.log("Created ==>", response.data);
     resetStat();
     setOpen(false);
-  } catch (error) {
+    router.refresh();
+  }
+  catch(error)
+  {
     if (isRedirectError(error)) throw error;
     console.error("Network Error:", error);
   }
+
 }
     return (<>
     <Dialog open={open} onOpenChange={setOpen}>

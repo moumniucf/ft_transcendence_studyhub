@@ -43,6 +43,8 @@ model User {
   activityUserLogs ActivityLogs[]  @relation("UserActivity")
   uploadedFiles    File[]
   dashboards       Dashboard[]     @relation("dashboard")
+
+  user Members[]
 }
 
 model FriendRequest {
@@ -109,15 +111,27 @@ model File {
 }
 
 model Room  {
-  id          Int       @id @default(autoincrement())
+  id          String       @id @default(uuid())
   name        String
   description String?
   category    String
-  isJoined    Boolean   @default(false)
   createdAt   DateTime  @default(now())
+
+
+  room Members[]
+}
+
+model Members{
+  id          String @id @default(uuid())
+  userid      String
   leftedAt    DateTime?
   joinedAt    DateTime?
+  isJoined    Boolean   @default(false)
+  user        User     @relation( fields: [userid], references: [id], onDelete: Cascade)
+  roomid      String
+  room        Room     @relation( fields: [roomid], references: [id], onDelete: Cascade)
 }
+
 model Dashboard {
   id           String   @id @default(uuid())
   userID       String   @unique
