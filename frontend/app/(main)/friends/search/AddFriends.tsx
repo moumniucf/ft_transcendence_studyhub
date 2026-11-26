@@ -4,7 +4,7 @@ import { redirect, usePathname, useRouter, useSearchParams } from "next/navigati
 import { useDebouncedCallback } from "use-debounce";
 import { IoSearch } from "react-icons/io5";
 import Link from "next/link";
-import { AiOutlineLoading3Quarters, AiOutlineUserAdd } from "react-icons/ai";
+import { AiOutlineUserAdd } from "react-icons/ai";
 import { RiUserForbidLine } from "react-icons/ri";
 import { ErrorCode, Message, SearchDto } from "@/lib/types";
 import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
@@ -15,6 +15,7 @@ import { UserInfo } from "../UserInfo";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { useState } from "react";
+import { Loading } from "@/components/loading";
 
 async function sendFriend(id: string, method: string) {
 	let res;
@@ -63,10 +64,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
 						className="max-md:w-full bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
 					>
 						{isLoading ? (
-							<>
-								<AiOutlineLoading3Quarters className="animate-spin" />
-								adding
-							</>
+							<Loading justIcon={false} />
 						) : (
 							<>
 								<AiOutlineUserAdd fontSize={20} />
@@ -104,7 +102,7 @@ export function SearchUser() {
 			/>
 			<input
 				className="w-full max-md:text-[12px] text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-white placeholder:text-[#8d9ab3]"
-				maxLength={25}
+				maxLength={50}
 				placeholder="Search by username"
 				onChange={(e) => {
 					handleSearch(e.target.value);

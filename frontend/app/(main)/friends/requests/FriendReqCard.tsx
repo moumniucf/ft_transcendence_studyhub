@@ -11,7 +11,7 @@ import { Picture } from "@/components/Picture";
 import { UserInfo } from "../UserInfo";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { API } from "@/lib/getAPI";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { Loading } from "@/components/loading";
 
 //! can merged with one function
 
@@ -113,7 +113,7 @@ function Receiver({ item }: { item: FriendReqDto }) {
 					onClick={handleAccept}
 					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-(--specific-color) text-[#fdfdfd]">
 					{isLoading === 1 ? (
-						<AiOutlineLoading3Quarters className="animate-spin" />
+						<Loading justIcon={true} />
 					) : (
 						<LuUserRoundCheck fontSize={20} />
 					)}
@@ -124,7 +124,7 @@ function Receiver({ item }: { item: FriendReqDto }) {
 					onClick={handleReject}
 					className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
 					{isLoading === 2 ? (
-						<AiOutlineLoading3Quarters className="animate-spin" />
+						<Loading justIcon={true} />
 					) : (
 						<LuUserRoundX fontSize={20} />
 					)}

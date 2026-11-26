@@ -9,7 +9,7 @@ import { API } from "@/lib/getAPI";
 import { ErrorCode, Message } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { Loading } from "@/components/loading";
 
 type ParamType = {
 	path: string,
@@ -90,10 +90,7 @@ export function Password({ hasPassword, router }: { hasPassword: boolean, router
 					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
 				>
 					{isLoading ? (
-						<>
-							<AiOutlineLoading3Quarters className="animate-spin" />
-							Saving
-						</>
+						<Loading justIcon={false} />
 					) : (
 						<>
 							<FiSave />

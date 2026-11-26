@@ -43,7 +43,7 @@ export class UsersService {
     const users = await this.prisma.user.findMany({
       where: { role },
       take: limit + 1,
-      ...(cursor && {cursor: {id: cursor}, skip: 1})
+      ...(cursor && { cursor: { id: cursor }, skip: 1 })
     })
 
     const hasMore = users.length > limit;
@@ -70,6 +70,7 @@ export class UsersService {
         role: true,
         isBlocked: true,
         createdAt: true,
+        hasNotification: true
       },
     });
 
@@ -315,7 +316,7 @@ export class UsersService {
     const n = 12;
     q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const data = await this.prisma.user.findMany({
-       where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, 
+      where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } },
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
@@ -329,7 +330,7 @@ export class UsersService {
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
     q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
-    const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
+    const total = await this.prisma.user.count({ where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } }, });
     return { total };
   }
 
@@ -399,11 +400,11 @@ export class UsersService {
   }
 
   async suggestions(userId: string) {
-    const where = { NOT: { id: userId } }
-    const count = await this.prisma.user.count({ where });
+    //const where = { NOT: [{ id : userId}, { role: "OWNER" }] } as const
+    const count = await this.prisma.user.count({ where: { NOT: [{ id: userId }, { role: "OWNER" }] } });
     const skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
     const data = await this.prisma.user.findMany({
-      where,
+      where: { NOT: [{ id: userId }, { role: "OWNER" }] },
       take: 10,
       skip,
       orderBy: {

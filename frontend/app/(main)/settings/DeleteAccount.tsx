@@ -45,7 +45,7 @@ export function DeleteAccount({ router, role }: { role: string, router: AppRoute
                 }}
                 textColor="text-red-500"
                 bgColor="bg-white"
-                className="py-2 w-35 cursor-pointer hover:bg-red-500 hover:text-white duration-300 hover:scale-98">
+                className="py-2 w-36 border-red-500 cursor-pointer hover:bg-red-500 hover:text-white duration-300 hover:scale-98">
                 <GoTrash />
                 Delete Account
             </Button>
