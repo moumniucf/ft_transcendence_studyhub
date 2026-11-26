@@ -5,9 +5,9 @@ import { Role } from "../../generated/prisma/enums.js";
 
 export class NormalPasswordDto {
   @ApiProperty({ example: "123456a" })
-  @IsString()
-  @MinLength(6)
-  @MaxLength(64)
+  @IsString({message: "Password must be string"})
+  @MinLength(6, {message: "Password must be longer than or equal to 6 characters"})
+  @MaxLength(64, {message: "Password must be less than or equal to 64 characters"})
   password: string;
 }
 
@@ -80,14 +80,14 @@ export class UpdateRoleDto {
 
 export class UpdatePasswordDto extends NormalPasswordDto {
   @ApiProperty({ example: "123456a" })
-  @IsString()
-  @MinLength(6)
-  @MaxLength(64)
+  @IsString({message: "new password must be string"})
+  @MinLength(6, {message: "new password must be longer than or equal to 6 characters"})
+  @MaxLength(64, {message: "new password must be less than or equal to 64 characters"})
   @Matches(/[a-zA-Z]/, {
-    message: "Password must contain at least one letter.",
+    message: "new password must contain at least one letter.",
   })
   @Matches(/[0-9]/, {
-    message: "Password must contain at least one number.",
+    message: "new password must contain at least one number.",
   })
   newPassword: string;
 }
