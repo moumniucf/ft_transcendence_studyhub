@@ -7,9 +7,8 @@ import { useContext } from "react";
 export default function Dashboard() {
   const user = useContext(CurrentUserContext);
 
-  if (user?.role === "ADMIN")
+  if (user?.role === "ADMIN" || user?.role === "OWNER")
     redirect("/admin/users");
 
-  if (user?.role === "OWNER")
-    redirect("/admin/admins");
+  redirect("/dashboard");
 }

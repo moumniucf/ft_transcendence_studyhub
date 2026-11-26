@@ -12,7 +12,7 @@ import { FiBookOpen, FiClock, FiFileText, FiUsers } from "react-icons/fi";
 import { HiOutlineMail } from "react-icons/hi";
 import { LuPen } from "react-icons/lu";
 
-export default function Profile() {
+export default function MyProfile() {
   const user = useContext(CurrentUserContext);
 
   return (

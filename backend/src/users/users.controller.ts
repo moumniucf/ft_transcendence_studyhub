@@ -4,7 +4,7 @@ import { User } from "../auth/decorator/user.decorator.js";
 import { UpdateStateDto, UpdatePasswordDto, UpdateUserDto, UpdateRoleDto, StrictPasswordDto, PaginationDto } from "./dtos/user.dto.js";
 import { Admin } from "../auth/decorator/admin.decorator.js";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
-import { UserResDto, UsersListResDto } from "./dtos/response.dto.js";
+import { UserProfileResDto, UserResDto, UsersListResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { GetUsersResDto, TotalUsersResDto } from "./dtos/get-users.dto.js";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -23,6 +23,13 @@ export class UsersController {
   @ApiResponse({ type: UserResDto })
   getCurrent(@User("id") id: string) {
     return this.usersService.findById(id);
+  }
+
+  @Get("profile/:username")
+  @ApiOperation({ summary: "Get user info's by id" })
+  @ApiResponse({ type: UserProfileResDto })
+  getUser(@Param("username") username: string) {
+    return this.usersService.findProfileByUsername(username);
   }
 
   @Patch("me")

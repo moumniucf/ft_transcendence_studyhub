@@ -13,7 +13,7 @@ import { Role } from "../generated/prisma/enums.js";
 import * as argon2 from "argon2";
 import { ErrorCode } from "../common/types.js";
 import { CreateUserDto, PaginationDto, StrictPasswordDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
-import { UserResDto, UsersListResDto } from "./dtos/response.dto.js";
+import { UserProfileResDto, UserResDto, UsersListResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { fileTypeFromBuffer } from "file-type";
 import { join, basename } from "node:path";
@@ -79,6 +79,25 @@ export class UsersService {
     const { password, ...userData } = user;
 
     return { ...userData, hasPassword: !!password };
+  }
+
+  async findProfileByUsername(username: string): Promise<UserProfileResDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        fullname: true,
+        username: true,
+        email: true,
+        bio: true,
+        avatar: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+
+    return user;
   }
 
   async findByGoogleId(googleId: string) {
