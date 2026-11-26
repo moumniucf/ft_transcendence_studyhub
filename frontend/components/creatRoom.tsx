@@ -1,4 +1,5 @@
 "use client";
+import { API } from '@/lib/getAPI';
 import {Button} from '../@/components/ui/button';
 import {Dialog,
   DialogContent,
@@ -13,6 +14,9 @@ import {Select,
     SelectContent,
     SelectGroup} from '../@/components/ui/select'
 import { useState } from 'react';
+import { ErrorCode } from "@/lib/types";
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
+import ErrorPage from './error-page';
 
 
 const categories = [
@@ -30,7 +34,6 @@ const categories = [
 
 export default function CreateRoom()
 {
-
     const[roomName,setRoomName] = useState("");
     const[category,setCategory] = useState<string | null>("");
     const[description,setDescription] = useState("");
@@ -41,17 +44,34 @@ export default function CreateRoom()
         setCategory("");
         setDescription("");
     }
-    async function handleSubmit(e:any){
-        e.preventDefault();
-        if (!roomName.trim() || !category)
-            return ;
-        const roomData = {roomName, category, description};
-        const res = await fetch("/api/creatRoom");
-        const dt = await res.json();
-        resetStat();
-        setOpen(false);
+
+async function handleSubmit(e: React.FormEvent) {
+  e.preventDefault();
+  if (!roomName.trim() || !category) return;
+
+  try {
+    // 1. Sift l-object direct (bla { body: JSON.stringify(...) })
+    const response = await API<any>("rooms", "POST", {
+      name: roomName.trim(),
+      category,
+      ...(description.trim() && { description: description.trim() }),
+    });
+
+    // 2. Checki response.ok qbel ma-t-sed l-modal
+    if (!response.ok) {
+      console.error("API Error:", response.error);
+      // setError(response.error?.message || "Failed to create room");
+      return;
     }
 
+    console.log("Created ==>", response.data);
+    resetStat();
+    setOpen(false);
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    console.error("Network Error:", error);
+  }
+}
     return (<>
     <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger>

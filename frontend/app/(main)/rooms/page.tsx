@@ -128,8 +128,10 @@ const rooms = [
   { id: 5, name: "Physics Revision", category: "Physics", description: "...", members: 5, maxMembers: 10, time: "1 hour ago" },
   { id: 6, name: "Physics Revision", category: "Physics", description: "...", members: 5, maxMembers: 10, time: "1 hour ago" },
 ];
-
 export default function Rooms() {
+  // const rooms = await fetch("https://localhost:8443/api/rooms", {
+  //   method: "Get",
+  // });
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
       {/* Header */}
