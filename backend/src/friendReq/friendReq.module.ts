@@ -7,7 +7,8 @@ import { ActivityLogsModule } from "../activityLogs/activityLogs.module.js";
 @Module({
 	controllers: [FriendReqController],
 	providers: [FriendReqService],
-	imports: [PrismaModule, ActivityLogsModule]
+	imports: [PrismaModule, ActivityLogsModule],
+	exports: [FriendReqService]
 })
 export class FriendReqtModule {
 
