@@ -49,4 +49,7 @@ export class UsersListResDto {
   hasMore: boolean
 }
 
-export class UserProfileResDto extends PickType(UserResDto, ["id", "avatar", "bio", "email", "fullname", "username", "createdAt"] as const) {}
+export class UserProfileResDto extends PickType(UserResDto, ["id", "avatar", "bio", "email", "fullname", "username", "createdAt"] as const) {
+  @ApiProperty({ example: 'SEND', enum: ['SEND', 'PENDING', 'FRIEND'],})
+  friendState: string
+}

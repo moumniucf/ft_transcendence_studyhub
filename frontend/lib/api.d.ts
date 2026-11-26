@@ -87,7 +87,7 @@ export interface paths {
         patch: operations["UsersController_updateCurrentData"];
         trace?: never;
     };
-    "/api/users/{id}": {
+    "/api/users/profile/{username}": {
         parameters: {
             query?: never;
             header?: never;
@@ -98,8 +98,7 @@ export interface paths {
         get: operations["UsersController_getUser"];
         put?: never;
         post?: never;
-        /** Delete user BY OWNER ONLY */
-        delete: operations["UsersController_deleteUserById"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -171,6 +170,23 @@ export interface paths {
         head?: never;
         /** Block or unblock user BY ADMIN OR OWNER ONLY */
         patch: operations["UsersController_updateState"];
+        trace?: never;
+    };
+    "/api/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete user BY OWNER ONLY */
+        delete: operations["UsersController_deleteUserById"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/users": {
@@ -673,6 +689,11 @@ export interface components {
              * @example 2026-11-01T20:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @example SEND
+             * @enum {string}
+             */
+            friendState: "SEND" | "PENDING" | "FRIEND";
         };
         UpdateUserDto: {
             /** @example ahmed rasta */
@@ -931,7 +952,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                username: string;
             };
             cookie?: never;
         };
@@ -943,27 +964,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserProfileResDto"];
-                };
-            };
-        };
-    };
-    UsersController_deleteUserById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResDto"];
                 };
             };
         };
@@ -1053,6 +1053,27 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateStateDto"];
             };
         };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
+    UsersController_deleteUserById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             default: {
                 headers: {

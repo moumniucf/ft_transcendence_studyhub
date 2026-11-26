@@ -28,8 +28,8 @@ export class UsersController {
   @Get("profile/:username")
   @ApiOperation({ summary: "Get user info's by id" })
   @ApiResponse({ type: UserProfileResDto })
-  getUser(@Param("username") username: string) {
-    return this.usersService.findProfileByUsername(username);
+  getUser(@User("id") id: string, @Param("username") username: string) {
+    return this.usersService.findProfileByUsername(id, username);
   }
 
   @Patch("me")

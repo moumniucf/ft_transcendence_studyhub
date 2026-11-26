@@ -20,11 +20,16 @@ import { join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
+import { FriendReqService } from "../friendReq/friendReq.service.js";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly Friend: FriendReqService
+  
+  ) { }
 
   async create(data: CreateUserDto) {
     try {
@@ -81,7 +86,7 @@ export class UsersService {
     return { ...userData, hasPassword: !!password };
   }
 
-  async findProfileByUsername(username: string): Promise<UserProfileResDto> {
+  async findProfileByUsername(id: string, username: string): Promise<UserProfileResDto> {
     const user = await this.prisma.user.findUnique({
       where: { username },
       select: {
@@ -97,7 +102,18 @@ export class UsersService {
 
     if (!user) throw new NotFoundException("User not found");
 
-    return user;
+    const isfriend = await this.Friend.countFriends(user.id, id);
+    const state = await this.Friend.countFriendRequest(user.id, id);
+
+    let friendState;
+    if (isfriend)
+      friendState = 'SEND';
+    else if (state)
+      friendState = 'PANDING';
+    else
+      friendState = 'FRIEND';
+
+    return { ...user, friendState};
   }
 
   async findByGoogleId(googleId: string) {
