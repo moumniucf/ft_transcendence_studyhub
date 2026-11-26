@@ -43,7 +43,7 @@ model User {
   uploadedFiles    File[]
   dashboards       Dashboard[]     @relation("dashboard")
   notes            Note[]
-  //editNoteUser     EditNote[]
+  editNoteUser     EditNote[]
 }
 
 model FriendRequest {
@@ -91,14 +91,14 @@ model Note {
   updatedAt DateTime @updatedAt
 }
 
-//model EditNote {
-//  id           String @id @default(uuid())
-//  content      Json
-//  roomId       String
-//  userId       String
+model EditNote {
+  id           String @id @default(uuid())
+  content      Json
+  roomId       String
+  userId       String
   //editNoteRoom Room   @relation("room", fields: [roomId], references: [id], onDelete: Cascade)
-//  editNoteUser User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-//}
+  editNoteUser User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
 
 model Category {
   id    Int    @id @default(autoincrement())

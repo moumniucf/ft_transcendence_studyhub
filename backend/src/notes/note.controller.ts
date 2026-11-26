@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe, Delete } from '@nestjs/common';
 import { NotesService } from './note.service.js';
 import { CreateNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
+import { User } from '../auth/decorator/user.decorator.js';
 
 
 @Controller('notes')
@@ -29,5 +30,21 @@ export class NotesController {
   @ApiResponse({ type: MessageResDto })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() updateNoteDto: UpdateNoteDto) {
     return this.notesService.update(id, updateNoteDto);
+  }
+
+  @Get("get-edits/:id")
+  getEditNote(@Param("id", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
+    return this.notesService.getEditNote(roomId, userId);
+  }
+
+  @Post("send-edits/:id")
+  sendEditNote(@Param('id', ParseUUIDPipe) roomId: string, @User("id") userId: string, @Body() content: UpdateNoteDto) {
+    return this.notesService.sendEditNote(roomId, userId, content.content);
+  }
+
+  @Delete("delete-edits/:id")
+  deleteEditNote(@Param("id", ParseUUIDPipe) id: string, @User("id") userId: string)
+  {
+    return this.notesService.deleteEditNote(userId, id);
   }
 }
