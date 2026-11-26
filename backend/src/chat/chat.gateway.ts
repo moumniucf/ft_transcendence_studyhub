@@ -1,60 +1,227 @@
-import { Injectable } from '@nestjs/common';
-import { WebSocketGateway, 
-    WebSocketServer,
-    OnGatewayConnection,
-    OnGatewayDisconnect,
-    OnGatewayInit ,SubscribeMessage,
-    MessageBody, ConnectedSocket } from '@nestjs/websockets'
-import { Socket , Server} from 'socket.io'
-import { PrismaService } from '../prisma/prisma.service.js';
-import { Prisma, User  } from '../generated/prisma/client.js';
-import { CreateMessageDto } from './create-message.dto.js';
+import { ConnectedSocket,
+	MessageBody,
+	SubscribeMessage,
+	WebSocketGateway,
+	WebSocketServer,
+	Ack, 
+	OnGatewayInit, 
+	OnGatewayConnection, 
+	OnGatewayDisconnect,
+	} from '@nestjs/websockets';
+import { Socket, Server } from 'socket.io';
+import { MessagesService } from './messages.service.js'
+import { CHAT_EVENTS } from './events.js';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt'
+import { UsersService } from '../users/users.service.js'
+import { Logger } from '@nestjs/common';
+import { JwtPayload } from '../common/types.js';
+import { parseCookie } from 'cookie'
+import { CreateChatDto } from './chat.dto.js';
+import { Role } from '../generated/prisma/enums.js'
 
 
-@Injectable()
-@WebSocketGateway()
-export class Chat implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit
+interface ISocket extends Socket {
+	data: {
+		userId: string;
+		userNmae?: string;
+		connectedAt: Date;
+		currentChatId?: string;
+		role: Role;
+	};
+}
+
+
+@WebSocketGateway({
+	cors: {
+		origin: true,
+		credentials: true,
+	},
+	transports: ['polling', 'websocket'],
+})
+export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
 {
-    constructor(private readonly prisma: PrismaService) {}
 
-    private connectedClients = new Map<string, boolean>();
+	constructor(
+		private readonly messagesService: MessagesService,
+		private readonly jwtService: JwtService,
+		private readonly usersService: UsersService,
+		private readonly configService: ConfigService,
+	) { }
 
-    @WebSocketServer()
-    server!: Server;
+	@WebSocketServer()
+	server: Server;
+	private activeUsers = new Map<string, Set<string>>();
 
-    afterInit(server: Server)
-    {
-        this.server = server;
-    }
+	private readonly logger = new Logger(ChatGateway.name);
 
-    handleConnection(client: Socket)
-    {
-        this.connectedClients.set(client.id, true);
-        this.server.emit('status', {
-            id: client.id,
-            status: true,
-        });
-    }
+	afterInit(server: Server)
+	{
 
-    handleDisconnect(client: Socket)
-    {
-        this.connectedClients.delete(client.id);
-        this.server.emit('status', {
-            id: client.id,
-            status: false,
-        });
-    }
+	}
 
-    @SubscribeMessage('sendMsg')
-    async SendMsg(@MessageBody() createMessageDto: CreateMessageDto, @ConnectedSocket() client: Socket)
-    {
-        const savedMessage = await this.prisma.message.create({ 
-            data: {
-                sender: createMessageDto.sender,
-                content: createMessageDto.content,
-            },
-        });
+	handleDisconnect(client: ISocket, reason?: string) {
+		console.log(reason);
+	}
 
-        this.server.emit('SendMsg', savedMessage);
-    }
+	handleStatusUsers(client: ISocket)
+	{
+		if (this.activeUsers.has(client.data.userId))
+		{
+			this.activeUsers.get(client.data.userId)?.add(client.id);
+		}
+		else
+		{
+			this.activeUsers.set(client.data.userId, new Set([client.id]));
+			this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+					userId: client.data.userId,
+					status: 'online',
+				});
+		}
+
+		console.log(`Connected: ${client.id}`);
+
+		client.on('disconnecting', () => {
+			const customRooms = [...client.rooms].filter((room) => room !== client.id);
+
+			if (this.activeUsers.has(client.data.userId))
+			{
+				if (this.activeUsers.get(client.data.userId)?.size === 1)
+				{
+					this.activeUsers.delete(client.data.userId);
+					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+						userId: client.data.userId,
+						status: 'offline',
+					});
+				}
+				else
+				{
+					this.activeUsers.get(client.data.userId)?.delete(client.id);
+				}
+			}
+
+		});
+	}
+
+	async handleConnection(client: ISocket): Promise<void> {
+	
+		try {
+
+			const cookieString = client.handshake.headers.cookie ?? "";
+
+			const cookies = parseCookie (cookieString);
+			const token = cookies['token'];
+
+			if (!token)
+			{
+				this.logger.warn(`Socket ${client.id} rejected: Missing token`);
+				client.disconnect(true);
+				return;
+			}
+
+			const payload = await this.jwtService.verifyAsync<JwtPayload>(token, {
+				secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+			});
+
+			const user = await this.usersService.findByIdToAuth(payload.id);
+			if (!user || user.isBlocked)
+			{
+				this.logger.warn(`Socket ${client.id} rejected: User invalid or blocked`);
+				client.disconnect(true);
+				return;
+			}
+
+			client.data.userId = payload.id;
+			client.data.role = user.role;
+	
+			console.log("this id of client", client.data.userId);
+
+			// const userRoomIds = await this.messagesService.getUserRoomIds(payload.id);
+
+			this.handleStatusUsers(client);
+		}
+		catch (error) {
+			// error
+		}
+	}
+	
+
+	@SubscribeMessage(CHAT_EVENTS.PRESENCE_LIST)
+	presenceList(@Ack() ack: ( res: {status: string, data: any} ) => void)
+	{
+		ack({status: "ok", data: Array.from(this.activeUsers.keys()) });
+	}
+
+	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
+	joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
+	{
+		if (await this.messagesService.validateParticipant(client.data.userId, chatId))
+		{
+			client.join(chatId);
+		}
+	}
+
+
+	handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
+	{
+		if ()
+	}
+
+	handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
+	{
+		if (!createChat.roomId)
+			return ;
+		if (!client.rooms.has(createChat.roomId))
+		{
+			return ({status: 'error', message: 'Unauthorized: client is not in room'});
+		}
+
+		try {
+			
+			const savedMessage = await this.messagesService.saveMessage({
+				chatId: createChat.chatId,
+				senderId: client.data.userId,
+				text: createChat.text,
+			});
+
+			client.to(createChat.roomId).emit(CHAT_EVENTS.CHAT_MESSAGE, savedMessage);
+
+			return { status: 'sent', data: savedMessage };
+		} catch (error) {
+			console.error(error);
+			return {status: 'error', message: 'Failed to save message'};
+		}
+	}
+
+	@SubscribeMessage(CHAT_EVENTS.CHAT_SEND)
+	async sendMessage(
+	@ConnectedSocket() client: ISocket,
+	@MessageBody() data: { msg: string; roomId: (string | null), userId: (string | null) },
+	@Ack() ack: (res: { status: string; data?: any; message?: string }) => void,
+	) {
+		
+	}
+
+
+	// @SubscribeMessage(CHAT_EVENTS.CHAT_HISTORY)
+	// async handleChatHistory(@ConnectedSocket() client: Socket,
+	// @MessageBody() roomId: string,
+	// @Ack() ack: (res: { status: string; data?: any; message?: string }) => void)
+	// {
+	// 	if (!client.rooms.has(roomId)) {
+	// 		ack({status: 'error', message: 'Unauthorized: client is not in room'});
+	// 		return;
+	// 	}
+	// 	try {
+	// 		const ChatHistory = await this.messagesService.findByRoom(roomId);
+
+	// 		ack({ status: 'sent', data: ChatHistory });
+	// 	} catch (error) {
+	// 		console.error(error);
+	// 		ack({status: 'error', message: 'Failed to save message'});
+	// 	}
+	// }
+
+
+
 }
