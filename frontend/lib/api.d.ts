@@ -87,6 +87,24 @@ export interface paths {
         patch: operations["UsersController_updateCurrentData"];
         trace?: never;
     };
+    "/api/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get user info's by id */
+        get: operations["UsersController_getUser"];
+        put?: never;
+        post?: never;
+        /** Delete user BY OWNER ONLY */
+        delete: operations["UsersController_deleteUserById"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me/change-password": {
         parameters: {
             query?: never;
@@ -153,23 +171,6 @@ export interface paths {
         head?: never;
         /** Block or unblock user BY ADMIN OR OWNER ONLY */
         patch: operations["UsersController_updateState"];
-        trace?: never;
-    };
-    "/api/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete user BY OWNER ONLY */
-        delete: operations["UsersController_deleteUserById"];
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/users": {
@@ -654,6 +655,25 @@ export interface components {
              */
             createdAt: string;
         };
+        UserProfileResDto: {
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example I'm new here */
+            bio: string;
+            /** @example /uploads/avatar.png */
+            avatar: string;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            createdAt: string;
+        };
         UpdateUserDto: {
             /** @example ahmed rasta */
             fullname?: string;
@@ -906,6 +926,48 @@ export interface operations {
             };
         };
     };
+    UsersController_getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResDto"];
+                };
+            };
+        };
+    };
+    UsersController_deleteUserById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
     UsersController_updateCurrentPass: {
         parameters: {
             query?: never;
@@ -991,27 +1053,6 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateStateDto"];
             };
         };
-        responses: {
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MessageResDto"];
-                };
-            };
-        };
-    };
-    UsersController_deleteUserById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             default: {
                 headers: {
