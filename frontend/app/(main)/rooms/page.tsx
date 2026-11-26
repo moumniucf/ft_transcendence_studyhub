@@ -5,7 +5,6 @@ import { API } from "@/lib/getAPI";
 export default async function Rooms() {
   const response = await API<any>("rooms", "GET");
   const rooms = response.ok ? response.data : [];
-  console.log("---->", rooms);
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -20,8 +19,6 @@ export default async function Rooms() {
           <RoomCard key={room.id} room={room} />
         ))}
       </section>
-
-      {/* Empty state */}
       {rooms.length === 0 && (
         <div className="rounded-3xl border border-dashed border-zinc-300 bg-white p-10 text-center">
           <p className="text-lg font-semibold text-zinc-900">No rooms yet</p>

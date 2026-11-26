@@ -1,4 +1,4 @@
-import {Controller, Post, Get, Body, Delete} from "@nestjs/common";
+import {Controller, Post, Get, Body, Delete, Param} from "@nestjs/common";
 import {CreatRoomDto} from "./dto/rooms.dto.js"
 import { CreatRoomService } from "./rooms.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
@@ -15,8 +15,8 @@ export class RoomsController{
     getAllRooms(){
         return this.roomsService.getAllRooms();
     }
-    @Delete()
-    deleteroom(){
-        return this.roomsService.deleteroom("id");
+    @Delete(":id")
+    deleteroom(@Param("id") id:string){
+        return this.roomsService.deleteroom(id);
     }
 }

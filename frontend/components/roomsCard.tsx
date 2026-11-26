@@ -6,12 +6,32 @@ import { Globe } from 'lucide-react';
 import { Users , Clock } from 'lucide-react'
 import { useState } from 'react';
 import {Button} from '../@/components/ui/button';
+import { API } from '@/lib/getAPI';
+import { useRouter } from 'next/navigation';
+import { isRedirectError } from 'next/dist/client/components/redirect-error';
+
+
 
 export default function RoomCard({room}:any) {
-    function deleteroom(){
-        console.log("HELLO");
-    }
     const [isJoined, setJoined] = useState(false);
+    const router = useRouter();
+    async function deleteroom(){
+        try
+        {
+            const response = await API<any>(`rooms/${room.id}`, "DELETE");
+            if (!response.ok)
+            {
+                console.log("Delete Error", response.error);
+                return;
+            }
+            router.refresh();
+        }
+        catch(error)
+        {
+            if (isRedirectError(error)) throw error;
+                console.error("Network Error:", error);
+        }
+    }
     return (
     <>
     <Card className="w-[357.3px] rounded-2xl justify-self-center p-2 space-y-5 hover:text-indigo-600 ">
@@ -39,9 +59,6 @@ export default function RoomCard({room}:any) {
             <hr className="border-gray-200 w-full "/>
         </div>
         <JoinLeave  Cjoin={isJoined} Csetjoin={setJoined}/>
-        {/* <div className="border border-red-500 hover:bg-red-400 hover:text-white rounded-4xl flex justify-center text-red-700 w-80 h-9 px-43"> */}
-            {/* <Button onClick={deleteroom}>Delete room</Button> */}
-        {/* </div> */}
         <div className="flex justify-center">
             <Button onClick={deleteroom}className="w-full max-w-xs rounded-xl border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">
                 Delete Room

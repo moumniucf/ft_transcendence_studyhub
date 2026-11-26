@@ -1,6 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
+import { throwError } from "rxjs";
 
 
 @Injectable()
@@ -12,10 +13,10 @@ export class CreatRoomService{
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                room: {
-                create: {
-                    userid: id,
-                }}
+                // room: {
+                // create: {
+                //     userid: id,
+                // }}
             },
         });
     }
@@ -25,6 +26,9 @@ export class CreatRoomService{
         });
     }
     async deleteroom(id: string) {
-        return (message: "room deleted succefly");
+        const room = await this.prisma.room.findUnique({where: {id}});
+        if (!room)
+            throw new NotFoundException("ID NOT FOUND");
+        return this.prisma.room.delete({where: {id}});
     }
 }
