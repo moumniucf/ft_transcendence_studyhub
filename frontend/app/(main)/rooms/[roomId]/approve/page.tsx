@@ -43,7 +43,7 @@ export default async function Approve() {
             Array.isArray(res1.data.content)
               ? res1.data.content
               : [{ "type": "paragraph", "content": "this note is Empty" }]
-            } approve />
+            } />
         ))}
       </div>
     </div>
