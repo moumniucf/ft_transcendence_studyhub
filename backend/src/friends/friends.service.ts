@@ -6,6 +6,25 @@ import { ErrorCode } from "../common/types.js";
 export class FriendsService {
 	constructor(private prisma: PrismaService) { }
 
+	async getAllMyFriends(currentId: string) {
+		const where = {
+			OR: [
+				{ user1Id: currentId },
+				{ user2Id: currentId }
+			]
+		};
+		const data = await this.prisma.friends.findMany({
+			where,
+			select: {
+				id: true,
+				user1: { select: { id: true, username: true, fullname: true, avatar: true } },
+				user2: { select: { id: true, username: true, fullname: true, avatar: true } },
+			},
+		});
+		const friend = data.map(item => (currentId === item.user1.id ? item.user2 : item.user1))
+		return { data: friend };
+	}
+
 	async getMyFriends(currentId: string, page: number) {
 		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" });
 		const n = 12;

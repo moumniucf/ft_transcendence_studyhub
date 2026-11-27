@@ -11,11 +11,13 @@ export class CategoriesService {
         private readonly prisma: PrismaService
     ){}
 
-    async createCategory(dto: CreateCategoryDto) {
+    async createCategory(dto: CreateCategoryDto, userId: string) {
         try {
             const newCategory = await this.prisma.category.create({
                 data: {
-                    name: dto.name.toLowerCase()
+                    name: dto.name,
+                    nameKey: dto.name.toLowerCase(),
+                    userId
                 }
             })
             return newCategory;
@@ -30,35 +32,44 @@ export class CategoriesService {
         }
     }
 
-    getCategories(){
+    getCategories(userId: string){
         const categories = this.prisma.category.findMany({
+            where:{
+                userId: userId
+            },
             orderBy: {
-                name: 'asc'
+                id: 'asc',
             }
         })
         return categories
     }
 
-    async getCategoryById(id: number){
+    async getCategoryById(id: number, userId: string){
         const category = await this.prisma.category.findUnique({
-            where : { id },
+            where : {
+                id,
+                userId
+            }, 
         })
         if (!category)
             throw new NotFoundException("Category not found")
         return category
     }
 
-    async updateCategoryBy(id: number, dto: UpdateCategoryDto){
+    async updateCategoryBy(id: number, dto: UpdateCategoryDto, userId: string){
         if (!dto || Object.values(dto).every(v => v === undefined))
             throw new BadRequestException("Update body cannot be empty")
 
         try {
             const category = await this.prisma.category.update({
-                where: { id },
+                where: {
+                    id,
+                    userId
+                },
                 data: {
-                    name: dto.name?.toLowerCase()
+                    name: dto.name,
+                    nameKey: dto.name?.toLowerCase(),
                 }
-            
             })
             return category;
         } catch (error) {
@@ -78,10 +89,13 @@ export class CategoriesService {
         }
     }
 
-    async deleteCategoryBy(id: number){
+    async deleteCategoryBy(id: number, userId: string){
         try {
             const category = await this.prisma.category.delete({
-                where: { id }
+                where: {
+                    id,
+                    userId 
+                }
             });
             return category;
         } catch (error) {
@@ -95,7 +109,7 @@ export class CategoriesService {
                 error instanceof Prisma.PrismaClientKnownRequestError &&
                 error.code === "P2003"
             ){
-                throw new ConflictException;
+                throw new ConflictException("Category cannot be deleted");
             }
             throw error;
         }

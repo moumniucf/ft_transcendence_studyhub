@@ -86,24 +86,29 @@ model Note {
 }
 
 model Category {
-	id    Int    @id @default(autoincrement())
-	name  String @unique
-	files File[]
+  id    Int    @id @default(autoincrement())
+  name  String
+  nameKey  String
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files File[]
+  @@unique([userId, nameKey])
 }
 
 model File {
-	id          String    @id @default(uuid())
-	name        String
-	extension   String
-	categoryId  Int?
-	category    Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-	uploaderId  String?
-	uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
-	size        BigInt?
-	description String?
-	uploadedAt  DateTime  @default(now())
-	storageKey  String    @unique
-	mimeType    String
+  id          String    @id @default(uuid())
+  name        String
+  extension   String
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  uploaderId  String?
+  uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  size        BigInt?
+  description String?
+  uploadedAt  DateTime  @default(now())
+  storageKey  String    @unique
+  mimeType    String
+  @@index([uploaderId])
 }
 
 model Dashboard {

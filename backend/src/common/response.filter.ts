@@ -30,6 +30,7 @@ export class ResponseExceptionFilter implements ExceptionFilter {
       message,
       ...(details ? { details } : {})
     });
+    console.log(exception); //!DEBUG SHOULD BE REMOVED
   }
 
   private getErrorCode(status: number): string {
@@ -44,8 +45,10 @@ export class ResponseExceptionFilter implements ExceptionFilter {
         return ErrorCode.NOT_FOUND;
       case 409:
         return ErrorCode.CONFLICT;
-      case 415:
+      case 413:
         return ErrorCode.PLAYLOAD_TOO_LARGE
+      case 415:
+        return ErrorCode.UNSUPPORTED_MEDIA_TYPE
       default:
         return ErrorCode.INTERNAL_ERROR;
     }
