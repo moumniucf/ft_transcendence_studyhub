@@ -5,7 +5,9 @@ import type { FilesResources, Category } from "./utils";
 import { formatFileSize } from "./utils";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
-import CreateCategorty from "./CreateCategorty";
+import { UploadFile } from "./UploadFile";
+import { Toaster } from "sonner";
+
 
 function getTotal(files: FilesResources[]) {
   let total = 0;
@@ -28,18 +30,18 @@ export default async function Files() {
     return <ErrorPage />
   }
 
-  if (!res.ok)
+  if (!res.ok){
     return <ErrorPage />
-
-  if (!categoryRes.ok)
+  }
+  if (!categoryRes.ok){
     return <ErrorPage />
+  }
 
 
   const categories = categoryRes.data;
   const files = res.data;
   const fileCount = files.length;
   const totalSize = getTotal(files);
-  const isFileEmpty = files.length === 0;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -50,21 +52,15 @@ export default async function Files() {
             {fileCount} files | {formatFileSize(totalSize)} total
           </p>
         </div>
-      <button className="bg-[#0d9488] hover:bg-[#0f766e] text-white py-2 px-4 border-0 rounded-md cursor-pointer">
-        Upload
-      </button>
+      <Toaster
+        id="fileSuccess"
+        position="bottom-right"
+        richColors
+        duration={4000}
+      />
+      <UploadFile categories={categories} />
       </div>
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-3">
-        <input
-          className="bg-white my-6 outline-none w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
-          type="search"
-          placeholder="Search files..."
-        />
-        <CreateCategorty />
-      </div>
-      <div>
-        <FilesBrowser files={files} categories={categories} />
-      </div>
+      <FilesBrowser files={files} categories={categories} />
     </div>
   );
 }
