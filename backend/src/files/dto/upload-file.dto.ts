@@ -4,7 +4,8 @@ import {
     Min,
     MinLength,
     IsOptional,
-    IsInt
+    IsInt,
+    MaxLength
 
 } from "class-validator";
 
@@ -13,6 +14,7 @@ export class UploadFileDto {
     @IsString()
     @MinLength(2)
     @IsOptional()
+    @MaxLength(500)
     description?: string;
 
     @IsOptional()

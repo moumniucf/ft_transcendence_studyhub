@@ -8,6 +8,7 @@ import {
     ValidateIf,
     IsInt,
     Matches,
+    MaxLength,
 } from "class-validator";
 
 
@@ -24,8 +25,9 @@ export class UpdateFileDto {
 
     @IsString()
     @MinLength(2)
+    @MaxLength(500)
     @IsOptional()
-    description?: string;
+    description?: string | null;
 
     @IsInt()
     @Min(1)

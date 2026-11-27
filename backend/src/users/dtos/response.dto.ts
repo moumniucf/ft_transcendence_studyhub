@@ -1,4 +1,4 @@
-import { ApiProperty, OmitType } from "@nestjs/swagger";
+import { ApiProperty, OmitType, PickType } from "@nestjs/swagger";
 import { Role } from "../../generated/prisma/enums.js";
 
 export class UserResDto {
@@ -47,4 +47,9 @@ export class UsersListResDto {
 
   @ApiProperty({example: true})
   hasMore: boolean
+}
+
+export class UserProfileResDto extends PickType(UserResDto, ["id", "avatar", "bio", "email", "fullname", "username", "createdAt"] as const) {
+  @ApiProperty({ example: 'SEND', enum: ['SEND', 'PENDING', 'FRIEND'],})
+  friendState: string
 }

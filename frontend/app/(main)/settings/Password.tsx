@@ -38,7 +38,15 @@ async function updatePassword(param: ParamType, { refresh }: { refresh: () => vo
 	}
 	if (!res.ok) {
 		if (res.error.code === ErrorCode.UNAUTHORIZED || res.error.code === ErrorCode.BAD_REQUEST)
-			ErrorToaster(res.error.message)
+		{
+			if (!res.error.details)
+				ErrorToaster(res.error.message);
+			else
+			{
+				for (const detail of res.error.details)
+					ErrorToaster(detail);
+			}
+		}
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}

@@ -11,6 +11,7 @@ import {
 import { CategoriesService } from "./categories.service.js";
 import { CreateCategoryDto } from "./dto/create-category.dto.js";
 import { UpdateCategoryDto } from "./dto/update-category.dto.js";
+import { User } from "../auth/decorator/user.decorator.js";
 
 
 @Controller("categories")
@@ -21,27 +22,42 @@ export class CategoriesController{
     }
 
     @Get(":id")
-    getCategory(@Param("id", ParseIntPipe) id: number){
-        return this.categoryService.getCategoryById(id);
+    getCategory(
+        @Param("id", ParseIntPipe) id: number,
+        @User("id") userId: string
+    ){
+        return this.categoryService.getCategoryById(id, userId);
     }
 
     @Get()
-    getCategories(){
-        return this.categoryService.getCategories();
+    getCategories(
+        @User("id") userId: string
+    ){
+        return this.categoryService.getCategories(userId);
     }
 
     @Post()
-    createCategories(@Body() body: CreateCategoryDto){
-        return this.categoryService.createCategory(body);
+    createCategories(
+        @Body() body: CreateCategoryDto,
+        @User("id") userId: string
+    ){
+        return this.categoryService.createCategory(body, userId);
     }
 
     @Patch(":id")
-    updateCategory(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateCategoryDto){
-        return this.categoryService.updateCategoryBy(id, body);
+    updateCategory(
+        @Param("id", ParseIntPipe) id: number,
+        @Body() body: UpdateCategoryDto,
+        @User("id") userId: string
+    ){
+        return this.categoryService.updateCategoryBy(id, body, userId);
     }
 
     @Delete(":id")
-    deleteCategory(@Param("id", ParseIntPipe) id: number){
-        return this.categoryService.deleteCategoryBy(id);
+    deleteCategory(
+        @Param("id", ParseIntPipe) id: number,
+        @User("id") userId: string
+    ){
+        return this.categoryService.deleteCategoryBy(id, userId);
     }
 }

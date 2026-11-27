@@ -60,19 +60,15 @@ export class FilesService {
         const stream = createReadStream(path);
         const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
-        for await (const chunk of stream){
-            try {
-                textDecoder.decode(chunk, { stream: true });
-            } catch (error) {
-                return false
-            }
-        }
         try {
+            for await (const chunk of stream) {
+                textDecoder.decode(chunk, { stream: true });
+            }
             textDecoder.decode();
+            return true;
         } catch (error) {
             return false
         }
-        return true;
     }
 
     async searchFiles(query: string | undefined, uploaderId: string){
@@ -117,10 +113,28 @@ export class FilesService {
         const expectedMime = allowedMimeTypes[ext];
         const isTxt = allowedTextExtensions.has(ext);
         const validName = /^[^<>:"/\\|?*\x00-\x1F\x7F]+$/;
+        
         try {
 
+            const count = await this.prisma.file.count({
+                where: { uploaderId: uploaderId },
+            });
+
+            if (count >= 100)
+              throw new BadRequestException("File limit reached. You can upload up to 100 files.");
+
+            const result = await this.prisma.file.aggregate({
+                where: { uploaderId: uploaderId },
+                _sum: { size: true}
+            })
+
+            const usedStorage = Number(result._sum.size ?? 0) ;
+            const maxStorage = 1024 * 1024 * 1024;
+            if (usedStorage + file.size > maxStorage)
+                throw new BadRequestException("Storage limit exceeded. You can store up to 1 GB of files");
+
             if (!validName.test(file.originalname))
-                throw new BadRequestException('Filename contains invalid characters')
+                throw new BadRequestException('Filename contains invalid characters');
             if (expectedMime === undefined && !isTxt){
                 throw new UnsupportedMediaTypeException('Unsupported file type');
             }
@@ -134,6 +148,17 @@ export class FilesService {
             }
             if (isTxt && !await this.isValidTextFile(file.path)){
                 throw new UnsupportedMediaTypeException('Unsupported file type');
+            }
+            if (body.categoryId !== undefined)
+            {
+                const category = await this.prisma.category.findUnique({
+                    where:{
+                        id: body.categoryId,
+                        userId: uploaderId
+                    },
+                });
+                if (!category)
+                    throw new BadRequestException("Invalid category");
             }
             const createdFile = await this.prisma.file.create({
                 data: {
@@ -235,6 +260,17 @@ export class FilesService {
         if (!dto || Object.values(dto).every(v => v === undefined))
             throw new BadRequestException("Update body cannot be empty")
         const file = await this.findFile(id, uploaderId);
+        if (dto.categoryId !== undefined && dto.categoryId !== null)
+            {
+                const category = await this.prisma.category.findUnique({
+                    where:{
+                        id: dto.categoryId,
+                        userId: uploaderId
+                    },
+                });
+                if (!category)
+                    throw new BadRequestException("Invalid category");
+            }
         try {
             const updatedFile = await this.prisma.file.update({
                 where: { id, uploaderId },

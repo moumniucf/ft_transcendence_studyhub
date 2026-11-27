@@ -42,6 +42,7 @@ model User {
   user2            Friends[]       @relation("User2")
   activityUserLogs ActivityLogs[]  @relation("UserActivity")
   uploadedFiles    File[]
+  categories       Category[]
   dashboards       Dashboard[]     @relation("dashboard")
 
   user Members[]
@@ -91,8 +92,12 @@ model Note {
 
 model Category {
   id    Int    @id @default(autoincrement())
-  name  String @unique
+  name  String
+  nameKey  String
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   files File[]
+  @@unique([userId, nameKey])
 }
 
 model File {
@@ -100,7 +105,7 @@ model File {
   name        String
   extension   String
   categoryId  Int?
-  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   uploaderId  String?
   uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
   size        BigInt?
@@ -108,6 +113,7 @@ model File {
   uploadedAt  DateTime  @default(now())
   storageKey  String    @unique
   mimeType    String
+  @@index([uploaderId])
 }
 
 model Room  {
