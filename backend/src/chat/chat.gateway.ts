@@ -19,6 +19,7 @@ import { JwtPayload } from '../common/types.js';
 import { parseCookie } from 'cookie'
 import { CreateChatDto } from './chat.dto.js';
 import { Role } from '../generated/prisma/enums.js'
+import { FriendReqService } from '../friendReq/friendReq.service.js'
 
 
 interface ISocket extends Socket {
@@ -47,6 +48,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		private readonly jwtService: JwtService,
 		private readonly usersService: UsersService,
 		private readonly configService: ConfigService,
+		private readonly friendReqService: FriendReqService,
 	) { }
 
 	@WebSocketServer()
@@ -155,16 +157,58 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
 	joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
 	{
-		if (await this.messagesService.validateParticipant(client.data.userId, chatId))
+		if (await this.messagesService.sender(client.data.userId, chatId))
 		{
 			client.join(chatId);
 		}
 	}
 
+	saveMessage(client: ISocket, createChat :CreateChatDto)
+	{
+		try {
+			const savedMessage = await this.messagesService.saveMessage({
+				chatId: createChat.chatId,
+				senderId: client.data.userId,
+				text: createChat.text,
+			});
+
+			if (createChat.roomId)
+				client.to(createChat.roomId).emit(CHAT_EVENTS.CHAT_MESSAGE, savedMessage);
+			else
+			{
+				if (createChat.friendId)
+				{
+					if (this.activeUsers.has(createChat.friendId))
+					{
+						const socketIds = this.activeUsers.get(createChat.friendId);
+
+						socketIds?.forEach((socketId) => {
+							this.server.to(socketId).emit(CHAT_EVENTS.CHAT_SEND, createChat.text);
+						})
+					}
+					else
+						console.log("User Is Offline Your Message Not Send To"); // delete
+				}
+				
+			}
+
+			return { status: 'sent', data: savedMessage };
+		} catch (error) {
+			console.error(error);
+			return {status: 'error', message: 'Failed to save message'};
+		}
+	}
 
 	handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
 	{
-		if ()
+		if (!createChat.friendId)
+			return ;
+		if (!this.friendReqService.countFriends(client.data.userId, createChat.friendId))
+		{
+			// error not a Friend Can't Chat With You
+			return ;
+		}
+		return this.saveMessage(client, createChat);
 	}
 
 	handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
@@ -176,21 +220,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			return ({status: 'error', message: 'Unauthorized: client is not in room'});
 		}
 
-		try {
-			
-			const savedMessage = await this.messagesService.saveMessage({
-				chatId: createChat.chatId,
-				senderId: client.data.userId,
-				text: createChat.text,
-			});
-
-			client.to(createChat.roomId).emit(CHAT_EVENTS.CHAT_MESSAGE, savedMessage);
-
-			return { status: 'sent', data: savedMessage };
-		} catch (error) {
-			console.error(error);
-			return {status: 'error', message: 'Failed to save message'};
-		}
+		return this.saveMessage(client, createChat);
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.CHAT_SEND)

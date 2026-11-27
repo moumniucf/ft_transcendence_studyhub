@@ -52,11 +52,11 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
 
   if (total && total > (pageNum - 1) * 12 === false) redirect(`/friends`); //! redirect throw
 
-  if (!data.length) return <NoResult message="You have no friends"/>;
+  if (!data.length) return <NoResult message="You have no friends" />;
 
   return (
     <div className="relative h-full w-full flex flex-col justify-between items-center">
-      <span className="absolute left-2.5 max-md:text-[14px] text-[#687690]">You have {total} friend(s)</span>
+      <span className="absolute left-2.5 max-md:text-[14px] text-[#687690]">You have {total} friend{total > 1 && 's'}</span>
       <ul className="mt-10 py-3 w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
         {data.map((item) => (
           <FriendCard item={item} key={item.id} />

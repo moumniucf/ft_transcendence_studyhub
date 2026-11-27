@@ -16,6 +16,7 @@ export default function Dashboard() {
       <br />
       role : {user?.role}
       <br />
+      hasNotification: {user?.hasNotification? 'true':'false'}
     </>
   );
 }

@@ -2,6 +2,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { Chat } from '../generated/prisma/client.js';
 import { Injectable } from '@nestjs/common';
 import { CreateChatDto } from './chat.dto.js';
+import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
 
 
 @Injectable()
@@ -15,10 +16,14 @@ export class MessagesService
 			where: {
 				type: 'DIRECT',
 				participants: {
-					every: {
-						userId: { in: [userOneId, userTwoId]},
-					},
+					every : {
+						userId: { in: [userOneId, userTwoId] }
+					}
 				},
+				AND: [
+					{ participants: {some: { userId: userOneId } } },
+					{ participants: {some: { userId: userTwoId } } }
+				],
 			},
 			include: {
 				participants: true,
@@ -47,7 +52,7 @@ export class MessagesService
 	}
 
 	async createRoomChat(roomId: string) {
-		let roomChat = this.prisma.chat.create({
+		let roomChat = await this.prisma.chat.create({
 			data: {
 				type: 'ROOM',
 				roomId: roomId,
@@ -62,23 +67,38 @@ export class MessagesService
 
 	async getUserChats(userId: string)
 	{
-		let UserChat = this.prisma.chat
+		let UserChat = await this.prisma.chat.findMany({
+			where: {
+				participants: {
+					some: { userId: userId }
+				}
+			},
+			include: {
+				participants: { include : { user: true } },
+				lastMessage: true,
+				room: true,
+			},
+			orderBy: {
+				createdAt: 'desc'
+			}
+		});
+		return UserChat;
 	}
 
 	async validateParticipant(userId: string, chatId: string): Promise<boolean>
 	{
-		const participant =  this.prisma.chatParticipant.findMany({
-			where: {
+		const participant =  await this.prisma.chatParticipant.findUnique({
+			where: { userId_chatId: {
 				chatId: chatId,
 				userId: userId,
-			},
+			} },
 		});
 		return (participant !== null);
 	}
 
 	async saveMessage(chatId: string, senderId: string, text: string)
 	{
-		const Message = this.prisma.message.create({
+		const Message = await this.prisma.message.create({
 			data: {
 				text: text,
 				chatId: chatId,
@@ -86,15 +106,34 @@ export class MessagesService
 			},
 			include: {
 				chat: true,
-				user: true,
+				sender: true,
 			}
+		});
+
+		await this.prisma.chat.update({
+			where: { id: chatId},
+			data: { lastMessageId: Message.id}
 		});
 
 		return Message;
 	}
 
-	async getChatHistory(chatId: string, limit: number, cursor?: number) {
+	async getChatHistory(chatId: string, limit: number, cursor?: string) {
+		
+		const chatHistory = await this.prisma.message.findMany({
+			where: { chatId },
+			orderBy: { createdAt: 'desc' },
+			take: limit,
+			...(cursor ? {
+				cursor: { id: cursor },
+				skip: 1,
+			} : {}),
+			include: {
+				sender: true,
+			}
+		});
 
+		return chatHistory.reverse();
 	}
 
 

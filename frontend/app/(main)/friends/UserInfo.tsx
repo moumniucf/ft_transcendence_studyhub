@@ -17,7 +17,7 @@ export function UserInfo({ user }: { user: UserInfoData }) {
 				<Link
 					title={`${user.fullname}`}
 					className="text-[14px] w-25 truncate hover:underline"
-					href={`/users/${user.fullname}`}
+					href={`/profile/${user.username}`}
 				>
 					{user.fullname}
 				</Link>
