@@ -17,4 +17,5 @@ export const ErrorCode = {
   INVALID_TOKEN: "invalid_token",
   OAUTH_LOGIN: "oauth_login",
   PLAYLOAD_TOO_LARGE: "payload_too_large",
+  UNSUPPORTED_MEDIA_TYPE: "unsupported_media_type"
 } as const;
