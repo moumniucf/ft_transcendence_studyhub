@@ -45,21 +45,21 @@ export default function Room({ children, params }: { children: React.ReactNode, 
         >
           Files
         </Link>
-        {/* { false ?  */}
+        { false ? 
         <Link
           className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/approve` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
           href={`/rooms/${roomId}/approve`}
         >
           Approve
         </Link>
-        {/* : */}
+        :
                 <Link
           className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/edit` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
           href={`/rooms/${roomId}/edit`}
         >
           Edit Note
         </Link>
-        {/* } */}
+        }
       </div>
       {children}
     </div>

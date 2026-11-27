@@ -5,12 +5,13 @@ import { Note } from "@/lib/types";
 import { PartialBlock } from "@blocknote/core";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
-export default async function RoomNote() {
+export default async function RoomNote({params}: {params: Promise<{ roomId: string }>}) {
 
+  const { roomId } = await params;
   let res;
 
   try {
-    res = await API<Note>("notes/7151c077-2c75-4869-b37d-684b6f7662a1", "GET");
+    res = await API<Note>(`notes/${roomId}`, "GET");
   }
   catch (error) {
     if (isRedirectError(error)) throw error;
@@ -30,7 +31,7 @@ export default async function RoomNote() {
 
   return (
     <NoteEditor
-      noteId={"7151c077-2c75-4869-b37d-684b6f7662a1"}
+      noteId={res.data.id}
       initialContent={initialContent}
       state="static"
     />

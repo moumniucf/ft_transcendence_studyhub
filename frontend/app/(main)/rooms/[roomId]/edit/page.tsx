@@ -1,8 +1,10 @@
-import { Editor } from "@/components/dynamic-editor";
 import NoteEditor from "@/components/note-editor";
 import { PartialBlock } from "@blocknote/core";
 
-export default function EditNote() {
+export default async function EditNote({params}: {params: Promise<{ roomId: string }>}) {
+
+	const { roomId } = await params;
+
 	const initialContent: PartialBlock[] = [
 		{
 			type: "paragraph",
@@ -12,7 +14,7 @@ export default function EditNote() {
 
 	return (
 		<NoteEditor
-			noteId="7151c077-2c75-4869-b37d-684b6f7662a1"
+			noteId={roomId}
 			initialContent={initialContent}
 			state="edit"
 			editable
