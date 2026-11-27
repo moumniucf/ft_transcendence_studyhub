@@ -1,20 +1,21 @@
 import { Editor } from "@/components/dynamic-editor";
+import NoteEditor from "@/components/note-editor";
 import { PartialBlock } from "@blocknote/core";
 
 export default function EditNote() {
 	const initialContent: PartialBlock[] = [
 		{
 			type: "paragraph",
-			content: "Welcome to this Note",
-		}
+			content: "Add your edit here the room owner will review it, if it accepted it will show in the notes page soon (don't forget o remove this line)"
+		},
 	];
 
 	return (
-		<>
-			<div className="flex-1 bg-white border border-gray-200 rounded-md">
-				<Editor editable />
-			</div>
-			<div className="w-full h-6 sm:hidden"></div>
-		</>
+		<NoteEditor
+			noteId="7151c077-2c75-4869-b37d-684b6f7662a1"
+			initialContent={initialContent}
+			state="edit"
+			editable
+		/>
 	)
 }

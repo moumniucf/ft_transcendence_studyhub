@@ -10,7 +10,7 @@ export default async function RoomNote() {
   let res;
 
   try {
-    res = await API<Note>("notes/a671770f-0a72-4a34-bac1-8c080c4a2c91", "GET");
+    res = await API<Note>("notes/7151c077-2c75-4869-b37d-684b6f7662a1", "GET");
   }
   catch (error) {
     if (isRedirectError(error)) throw error;
@@ -23,9 +23,16 @@ export default async function RoomNote() {
 
   const initialContent: PartialBlock[] =  Array.isArray(res.data.content)
     ? res.data.content
-    : [{ "type": "paragraph", "content": "the note page is Empty try add some" }];
+    : [
+        { type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
+        { type: "paragraph","content": [] }
+      ];
 
   return (
-    <NoteEditor noteId={"a671770f-0a72-4a34-bac1-8c080c4a2c91"} initialContent={initialContent} editable />
+    <NoteEditor
+      noteId={"7151c077-2c75-4869-b37d-684b6f7662a1"}
+      initialContent={initialContent}
+      state="static"
+    />
   )
 }

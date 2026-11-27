@@ -12,12 +12,12 @@ export default function NoteEditor({
   noteId,
   initialContent,
   editable = false,
-  approve = false
+  state = "save",
 }: {
   noteId: string,
   initialContent: PartialBlock[],
   editable?: boolean,
-  approve?: boolean
+  state?: string
 
 }) {
   const [content, setContent] = useState<PartialBlock[]>(initialContent);
@@ -44,6 +44,34 @@ export default function NoteEditor({
     SuccessToaster(res.data.message)
   }
 
+  async function handleEdit() {
+    let res;
+
+    try {
+      res = await API<Message>(`notes/send-edits/${noteId}`, "POST", { content });
+    }
+    catch (error) {
+      if (isRedirectError(error)) throw error;
+      ErrorToaster("Oops! Something went wrong");
+      return;
+    }
+
+    if (!res.ok) {
+      ErrorToaster(res.error.message);
+      const str: string = (res.error.details && res.error.details[0]) || ""
+      ErrorToaster(str);
+      return;
+    }
+
+    SuccessToaster(res.data.message)
+    setContent([
+      {
+        type: "paragraph",
+        content: "Add your edit here the room owner will review it, if it accepted it will show in the notes page soon (don't forget o remove this line)"
+      },
+    ])
+  }
+
   async function handleDelete() {
     let res;
 
@@ -67,14 +95,21 @@ export default function NoteEditor({
   return (
     <>
       <div className="flex flex-col gap-2">
-        {approve ?
-          <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleDelete}>
-            Solve
-          </button>
-          :
-          <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleSave}>
-            save
-          </button>
+        {
+          state === "solve" ?
+            <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleDelete}>
+              Solve
+            </button>
+            : state === "save" ?
+              <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleSave}>
+                save
+              </button>
+              : state === "edit" ?
+                <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleEdit}>
+                  send
+                </button>
+                :
+                ""
         }
 
         <div className="flex-1 bg-white border border-gray-200 rounded-md">
