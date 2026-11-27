@@ -1,5 +1,7 @@
+import { ChatButton } from "@/components/ChatButton";
 import ErrorPage from "@/components/error-page";
 import { Picture } from "@/components/Picture";
+import { SendFriend } from "@/components/SendFriend";
 import { API } from "@/lib/getAPI";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { ErrorCode, UserProfile } from "@/lib/types";
@@ -45,27 +47,10 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
         <div className="flex justify-between items-end">
           <Picture size={"size-26"} path={GetAvatarPath(user?.avatar ?? "")} shadow={false}></Picture>
           {user.friendState === "FRIEND" ?
-            <Link
-              href={`https://localhost:8443/friends/search?q=${user.username}&page=1`} // fix redirect to chat
-              className="flex h-10 items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600"
-            >
-              <PiChatBold size={20}/>
-              Chat
-            </Link>
-            : user.friendState === "SEND" ? 
-            <Link
-              href={`https://localhost:8443/friends/search?q=${user.username}&page=1`}
-              className="flex h-10 items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600"
-            >
-              <AiOutlineUserAdd fontSize={20} />
-              Add Friend
-            </Link>
-            :
-            <div
-              className="flex h-10 items-center gap-2.5 px-5 py-2 rounded-md text-sm text-gray-500 bg-gray-200 border border-gray-300 cursor-wait"
-            >
-              Pending...
-            </div>
+            <ChatButton />
+            : user.friendState === "SEND" ?
+            <SendFriend id={user.id} />
+            : null
           }
         </div>
         <div className="mt-10 flex flex-col gap-4">

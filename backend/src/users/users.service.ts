@@ -107,11 +107,11 @@ export class UsersService {
 
     let friendState;
     if (isfriend)
-      friendState = 'SEND';
+      friendState = 'FRIEND';
     else if (state)
       friendState = 'PANDING';
     else
-      friendState = 'FRIEND';
+      friendState = 'SEND';
 
     return { ...user, friendState};
   }
