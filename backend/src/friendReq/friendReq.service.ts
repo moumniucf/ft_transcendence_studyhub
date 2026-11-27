@@ -8,32 +8,41 @@ import { ErrorCode } from "../common/types.js";
 export class FriendReqService {
 	constructor(private prisma: PrismaService, private activity: ActivityLogsService) { }
 
-	async sendRequest(receiverId: string, senderId: string) {
-		if (receiverId === senderId)
-			throw new BadRequestException("You can't add yourself");
-		let result = (await this.prisma.user.findMany({ where: { id: receiverId } })).length;
-		if (!result) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
-
-		result = (await this.prisma.friendRequest.findMany({
-			where: {
-				OR: [
-					{ senderId, receiverId },
-					{ senderId: receiverId, receiverId: senderId },
-				],
-			},
-		})).length;
-		if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
-
-		result = (await this.prisma.friends.findMany({
+	async countFriends(receiverId: string, senderId: string) {
+		return await this.prisma.friends.count({
 			where: {
 				OR: [
 					{ user1Id: receiverId, user2Id: senderId },
 					{ user2Id: receiverId, user1Id: senderId },
 				],
 			}
-		})).length;
-		if (result) throw new BadRequestException({ code: "request_exist", message: "You are already friends" })
+		})
+	}
 
+	async countFriendRequest(receiverId: string, senderId: string) {
+		return await this.prisma.friendRequest.count({
+			where: {
+				OR: [
+					{ senderId, receiverId },
+					{ senderId: receiverId, receiverId: senderId },
+				],
+			},
+		});
+	}
+
+	async sendRequest(receiverId: string, senderId: string) {
+		if (receiverId === senderId)
+			throw new BadRequestException("You can't add yourself");
+		let result = await this.prisma.user.count({ where: { NOT: [{ id: receiverId }, { role: "OWNER" }] } });
+		if (!result) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
+
+		result = await this.countFriendRequest(receiverId, senderId)
+		if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
+
+		result = await this.countFriends(receiverId, senderId);
+		if (result) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
+
+		await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
 		await this.prisma.friendRequest.create({ data: { senderId, receiverId } });
 		return { message: "send request succesfully" };
 	}
@@ -41,6 +50,7 @@ export class FriendReqService {
 	async getFriendRequest(id: string, page: number) {
 		if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }); //!
 		const n = 12;
+		await this.prisma.user.update({ where: { id }, data: { hasNotification: false } });
 		const where = {
 			OR: [
 				{ senderId: id },

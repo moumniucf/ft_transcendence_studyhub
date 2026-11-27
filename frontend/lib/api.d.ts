@@ -87,6 +87,23 @@ export interface paths {
         patch: operations["UsersController_updateCurrentData"];
         trace?: never;
     };
+    "/api/users/profile/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get user info's by id */
+        get: operations["UsersController_getUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/me/change-password": {
         parameters: {
             query?: never;
@@ -647,12 +664,38 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
             /** @example false */
+            hasNotification: boolean;
+            /** @example false */
             hasPassword: boolean;
             /**
              * Format: date-time
              * @example 2026-11-01T20:00:00.000Z
              */
             createdAt: string;
+        };
+        UserProfileResDto: {
+            /** @example 4cfe6748-248c-49d5-817e-7ce3df8f00f7 */
+            id: string;
+            /** @example ahmed rasta */
+            fullname: string;
+            /** @example rasta2000 */
+            username: string;
+            /** @example rasta@gmail.com */
+            email: string;
+            /** @example I'm new here */
+            bio: string;
+            /** @example /uploads/avatar.png */
+            avatar: string;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @example SEND
+             * @enum {string}
+             */
+            friendState: "SEND" | "PENDING" | "FRIEND";
         };
         UpdateUserDto: {
             /** @example ahmed rasta */
@@ -713,6 +756,8 @@ export interface components {
             role: string;
             /** @example false */
             isBlocked: boolean;
+            /** @example false */
+            hasNotification: boolean;
             /**
              * Format: date-time
              * @example 2026-11-01T20:00:00.000Z
@@ -915,6 +960,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
+    UsersController_getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResDto"];
                 };
             };
         };

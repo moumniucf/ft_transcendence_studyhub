@@ -10,7 +10,7 @@ import { Picture } from "@/components/Picture";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { FiUpload } from "react-icons/fi";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { Loading } from "@/components/loading";
 
 async function changeAvatar(path: string, method: string, event: ChangeEvent<HTMLInputElement, HTMLInputElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
@@ -119,10 +119,7 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 							className="w-25 py-2 flex justify-center items-center gap-2 cursor-pointer text-white bg-(--specific-color) rounded-md text-sm font-medium hover:scale-95"
 						>
 							{isLoading === 1 ? (
-								<>
-									<AiOutlineLoading3Quarters className="animate-spin" />
-									uploading
-								</>
+								<Loading justIcon={false} />
 							) : (
 								<>
 									<FiUpload />
@@ -145,10 +142,7 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 							className="cursor-pointer duration-300 py-2 border-none hover:bg-gray-200 hover:text-gray-600 hover:scale-95 w-25"
 							bgColor="bg-gray-100" textColor="text-gray-400">
 							{isLoading === 2 ? (
-								<>
-									<AiOutlineLoading3Quarters className="animate-spin" />
-									removing
-								</>
+								<Loading justIcon={false} />
 							) : (
 								<>
 									remove

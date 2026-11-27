@@ -107,7 +107,7 @@ export default function UserCard({ user, onStateChange, onRoleChange, view = "AD
             <div className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
               <button
                 className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-gray-800 hover:bg-gray-100 cursor-pointer"
-                onClick={() => router.push("/profile")}
+                onClick={() => router.push(`/profile/${user.username}`)}
               >
                 view profile
               </button>

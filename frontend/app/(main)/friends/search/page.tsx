@@ -13,8 +13,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 	try {
 		res = await API<{ data: SearchDto[] }>(`users?q=${query}&page=${page}`, "GET");
 	}
-	catch (error)
-	{
+	catch (error) {
 		if (isRedirectError(error)) throw error;
 		return <ErrorPage />
 	}
@@ -28,7 +27,14 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 
 	if (total && total > (page - 1) * 12 === false) (redirect(`/friends/search?q=${query}&page=1`)); //! redirect throw
 
-	if (!data.length) return (<div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">There are no users whose names contain '{query}'</div>);
+	if (!data.length)
+		return (
+			<div className="w-150 max-md:w-70 h-50 flex justify-center items-center">
+				<p className="w-full max-md:text-[16px] text-[#8d9ab3] text-2xl text-center text-wrap truncate">
+					There are no users whose names contain <span title={query}>'{query}'</span>
+				</p>
+			</div>
+		);
 
 	return (
 		<ul className="w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
@@ -44,8 +50,7 @@ async function Suggestions() {
 	try {
 		res = await API<{ data: SearchDto[] }>("users/suggestions", "GET");
 	}
-	catch (error)
-	{
+	catch (error) {
 		if (isRedirectError(error)) throw error;
 		return <ErrorPage />
 	}
@@ -69,11 +74,10 @@ export default async function Search({ searchParams, }: { searchParams: Promise<
 	let { q, page } = await searchParams;
 	let pageNum = Math.max(1, Number(page) || 1);
 	let res;
-	try{
+	try {
 		res = await API<TotalDto>(`users/number-users?q=${q}`, "GET");
 	}
-	catch (error)
-	{
+	catch (error) {
 		if (isRedirectError(error)) throw error;
 		return <ErrorPage />
 	}
@@ -88,7 +92,7 @@ export default async function Search({ searchParams, }: { searchParams: Promise<
 		<>
 			<SearchUser />
 			<div className="h-full w-full flex flex-col justify-between items-center">
-				{q? <Users query={q} page={pageNum} total={total} />: <Suggestions/>}
+				{q ? <Users query={q} page={pageNum} total={total} /> : <Suggestions />}
 				{q && total ? <Pagination page={pageNum} total={total} /> : null}
 			</div>
 		</>

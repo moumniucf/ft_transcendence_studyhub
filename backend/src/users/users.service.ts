@@ -13,18 +13,23 @@ import { Role } from "../generated/prisma/enums.js";
 import * as argon2 from "argon2";
 import { ErrorCode } from "../common/types.js";
 import { CreateUserDto, PaginationDto, StrictPasswordDto, UpdatePasswordDto, UpdateUserDto } from "./dtos/user.dto.js";
-import { UserResDto, UsersListResDto } from "./dtos/response.dto.js";
+import { UserProfileResDto, UserResDto, UsersListResDto } from "./dtos/response.dto.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { fileTypeFromBuffer } from "file-type";
 import { join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
+import { FriendReqService } from "../friendReq/friendReq.service.js";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly Friend: FriendReqService
+  
+  ) { }
 
   async create(data: CreateUserDto) {
     try {
@@ -43,7 +48,7 @@ export class UsersService {
     const users = await this.prisma.user.findMany({
       where: { role },
       take: limit + 1,
-      ...(cursor && {cursor: {id: cursor}, skip: 1})
+      ...(cursor && { cursor: { id: cursor }, skip: 1 })
     })
 
     const hasMore = users.length > limit;
@@ -70,6 +75,7 @@ export class UsersService {
         role: true,
         isBlocked: true,
         createdAt: true,
+        hasNotification: true
       },
     });
 
@@ -78,6 +84,36 @@ export class UsersService {
     const { password, ...userData } = user;
 
     return { ...userData, hasPassword: !!password };
+  }
+
+  async findProfileByUsername(id: string, username: string): Promise<UserProfileResDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        fullname: true,
+        username: true,
+        email: true,
+        bio: true,
+        avatar: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+
+    const isfriend = await this.Friend.countFriends(user.id, id);
+    const state = await this.Friend.countFriendRequest(user.id, id);
+
+    let friendState;
+    if (isfriend)
+      friendState = 'SEND';
+    else if (state)
+      friendState = 'PANDING';
+    else
+      friendState = 'FRIEND';
+
+    return { ...user, friendState};
   }
 
   async findByGoogleId(googleId: string) {
@@ -315,7 +351,7 @@ export class UsersService {
     const n = 12;
     q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
     const data = await this.prisma.user.findMany({
-       where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, 
+      where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } },
       select: { id: true, username: true, fullname: true, avatar: true },
       skip: n * (page - 1),
       take: n,
@@ -329,7 +365,7 @@ export class UsersService {
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
     q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
-    const total = await this.prisma.user.count({ where: { NOT: { id }, username: { contains: q, mode: "insensitive" } }, });
+    const total = await this.prisma.user.count({ where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } }, });
     return { total };
   }
 
@@ -399,11 +435,11 @@ export class UsersService {
   }
 
   async suggestions(userId: string) {
-    const where = { NOT: { id: userId } }
-    const count = await this.prisma.user.count({ where });
+    //const where = { NOT: [{ id : userId}, { role: "OWNER" }] } as const
+    const count = await this.prisma.user.count({ where: { NOT: [{ id: userId }, { role: "OWNER" }] } });
     const skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
     const data = await this.prisma.user.findMany({
-      where,
+      where: { NOT: [{ id: userId }, { role: "OWNER" }] },
       take: 10,
       skip,
       orderBy: {
