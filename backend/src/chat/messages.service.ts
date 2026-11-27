@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Chat } from '../generated/prisma/client.js';
+import { Chat, Message } from '../generated/prisma/client.js';
 import { Injectable } from '@nestjs/common';
 import { CreateChatDto } from './chat.dto.js';
 import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
@@ -25,9 +25,12 @@ export class MessagesService
 					{ participants: {some: { userId: userTwoId } } }
 				],
 			},
-			include: {
-				participants: true,
-			},
+			select: {
+				id: true
+			}
+			// include: {
+			// 	participants: true,
+			// },
 		});
 		if (!DirectChat)
 		{
@@ -116,6 +119,15 @@ export class MessagesService
 		});
 
 		return Message;
+	}
+
+	async getLastMessage(chatId: string): Promise<Message | null> {
+		const lastMessage = await this.prisma.chat.findUnique({
+			where: { id: chatId },
+			include : { lastMessage: true },
+		});
+
+		return lastMessage?.lastMessage || null;
 	}
 
 	async getChatHistory(chatId: string, limit: number, cursor?: string) {

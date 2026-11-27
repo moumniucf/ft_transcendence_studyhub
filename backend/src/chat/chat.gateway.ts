@@ -155,22 +155,27 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
-	joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
+	async joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() roomId: string)
 	{
-		if (await this.messagesService.sender(client.data.userId, chatId))
+		// if (client.data.userId in this roomId)
+			// .............
+
+
+		if (!client.rooms.has(roomId))
 		{
-			client.join(chatId);
+			const roomChat = await this.messagesService.createRoomChat(roomId);
+			client.join(roomId);
 		}
 	}
 
-	saveMessage(client: ISocket, createChat :CreateChatDto)
+	async saveMessage(client: ISocket, createChat :CreateChatDto)
 	{
 		try {
-			const savedMessage = await this.messagesService.saveMessage({
-				chatId: createChat.chatId,
-				senderId: client.data.userId,
-				text: createChat.text,
-			});
+			const savedMessage = await this.messagesService.saveMessage(
+				createChat.chatId,
+				client.data.userId,
+				createChat.text
+			);
 
 			if (createChat.roomId)
 				client.to(createChat.roomId).emit(CHAT_EVENTS.CHAT_MESSAGE, savedMessage);

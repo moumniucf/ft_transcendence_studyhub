@@ -22,7 +22,7 @@ export default function SocketProvider({children}: {children: React.ReactNode})
 
         const handleConnectError = (err: Error) => {
             console.error("❌ Socket Error: ", err.message);
-            // router.push('/logout');
+            router.push('/logout');
         };
 
         socket.on('connect', handleConnection);

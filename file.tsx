@@ -127,3 +127,23 @@ export default function NotificationsPage() {
 
   return <div>...</div>;
 }
+
+
+
+
+
+
+
+
+
+
+
+let res;
+
+try {
+  res = await API<User>("users/me", "GET");
+}
+catch (error) {
+  if (isRedirectError(error)) throw error;
+  return <ErrorPage />
+}

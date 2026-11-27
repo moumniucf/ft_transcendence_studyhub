@@ -38,4 +38,6 @@ export class FriendReqController {
 	rejectFriend(@Param('id', ParseUUIDPipe) id: string, @User("id") currId: string) {
 		return this.friendReq.rejectFriend(id, currId);
 	}
+
+	
 }

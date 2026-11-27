@@ -143,7 +143,8 @@ model Room  {
 	name        String
 	description String?
 	category    String
-	chatId		Chat?
+	chatId		String      @unique
+	chat		Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
 }
 
 
@@ -153,9 +154,7 @@ model Chat {
 
   createdAt		DateTime @default(now())
 
-  roomId String? @unique
-  room   Room?   @relation(fields: [roomId], references: [id], onDelete: Cascade) 
-
+  room			Room[]
 
   lastMessageId	String? @unique
   lastMessage	Message? @relation("LastMessageRelation", fields: [lastMessageId], references: [id])
