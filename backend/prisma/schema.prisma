@@ -44,6 +44,8 @@ model User {
   uploadedFiles    File[]
   categories       Category[]
   dashboards       Dashboard[]     @relation("dashboard")
+
+  user Members[]
   notes            Note[]
   editNoteUser     EditNote[]
 }
@@ -126,6 +128,28 @@ model File {
   storageKey  String    @unique
   mimeType    String
   @@index([uploaderId])
+}
+
+model Room  {
+  id          String       @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
+
+
+  room Members[]
+}
+
+model Members{
+  id          String @id @default(uuid())
+  userId      String
+  roomId      String
+  leftedAt    DateTime?
+  joinedAt    DateTime   @default(now())
+  isJoined    Boolean   @default(false)
+  user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
+  room        Room     @relation( fields: [roomId], references: [id], onDelete: Cascade)
 }
 
 model Dashboard {
