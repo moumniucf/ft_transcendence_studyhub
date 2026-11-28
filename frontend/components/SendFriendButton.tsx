@@ -29,7 +29,7 @@ async function send(id: string, method: string, { refresh }: { refresh: () => vo
 	return true;
 }
 
-export function SendFriend({id}: {id: string}) {
+export function SendFriendButton({ id, full }: { id: string, full: boolean }) {
 	const [isLoading, setIsLoading] = useState(false);
 	const router = useRouter();
 
@@ -45,7 +45,7 @@ export function SendFriend({id}: {id: string}) {
 		<button
 			disabled={isLoading}
 			onClick={handleSendFriend}
-			className="max-md:w-full bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
+			className={`${full ? 'max-md:w-full': ''} bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}
 		>
 			{isLoading ? (
 				<Loading justIcon={false} />

@@ -16,7 +16,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { useState } from "react";
 import { Loading } from "@/components/loading";
-import { SendFriend } from "@/components/SendFriend";
+import { SendFriendButton } from "@/components/SendFriendButton";
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
 
@@ -31,7 +31,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
 						<RiUserForbidLine fontSize={20} />
 						Blocked
 					</button>) :
-					(<SendFriend id={item.id} />)
+					(<SendFriendButton id={item.id} full={true} />)
 			}
 		</li>
 	);

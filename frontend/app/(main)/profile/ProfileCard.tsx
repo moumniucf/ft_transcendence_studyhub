@@ -15,17 +15,17 @@ export function ProfileCard() {
 	return (
 		<div
 			className="
-        pt-22 pb-4 px-8 max-md:px-4 rounded-xl border border-gray-200 bg-white
+        pt-22 pb-4 px-8 rounded-xl border border-gray-200 bg-white
         relative before:absolute before:rounded-t-xl
         before:left-0 before:top-0 before:h-36 before:w-full
         before:bg-linear-to-bl before:from-indigo-600 before:to-indigo-400
         "
 		>
-			<div className="flex max-md:justify-center justify-between items-end w-full">
-				<Picture size={"size-30"} path={GetAvatarPath(user?.avatar ?? "")} shadow={false}></Picture>
+			<div className="flex max-md:flex-col max-md:items-center md:justify-between items-end max-md:mb-2 gap-5">
+				<Picture size={"size-30"} path={GetAvatarPath(user?.avatar ?? "")} shadow={true}></Picture>
 				<Link
 					href="/settings"
-					className="max-md:absolute max-md:top-4 max-md:right-4 max-md:bg-white max-md:text-indigo-600 max-md:hover:text-white flex items-center gap-2.5 px-5 py-3 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600 border-2 border-white"
+					className="flex items-center gap-2.5 px-4 py-2 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600 border-2 border-white"
 				>
 					<LuPen />
 					Edit

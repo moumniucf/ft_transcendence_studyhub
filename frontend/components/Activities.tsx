@@ -83,7 +83,7 @@ export async function Activities() {
 				  </div>
 				</div>
 			  )) :
-			  <div className="flex flex-col items-center justify-center py-10 gap-2">
+			  <div className="flex flex-col items-center justify-center w-full p-10 gap-2">
 				<LuActivity size={30} className="text-gray-400 mb-5" />
 				<p className="font-medium text-gray-700">
 				  No recent activity
