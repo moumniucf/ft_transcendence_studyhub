@@ -99,7 +99,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 				</div>
 			)}
 			<UserInfo user={{ avatar, fullname, username }} />
-			<ChatButton />
+			<ChatButton full={true}/>
 		</li>
 	);
 }

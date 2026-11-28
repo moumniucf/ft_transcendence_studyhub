@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ErrorCode, SearchDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
+import { LuUsersRound } from "react-icons/lu";
 
 async function Users({ query, page, total }: { query?: string; page: number, total: number }) {
 	// if (!query) return (<div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">Try searching for users</div>);
@@ -61,6 +62,19 @@ async function Suggestions() {
 	}
 
 	const { data } = res.data;
+	if (!data.length) {
+		return (
+			<div className="bg-white border-[#afbcdb] border rounded-md flex flex-col items-center justify-center w-full px-10 h-50 gap-2">
+				<LuUsersRound size={30} className="text-gray-400 mb-5" />
+				<p className="font-medium text-gray-700">
+					No suggestions available
+				</p>
+				<p className="text-xs text-gray-500 text-center">
+					We couldn't find people to suggest right now. Try searching for users instead
+				</p>
+			</div>
+		)
+	}
 	return (
 		<ul className="w-full pb-10 grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
 			{data.map((item) => (
