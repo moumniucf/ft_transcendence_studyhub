@@ -6,11 +6,12 @@ import { FriendReqtModule } from "./friendReq/friendReq.module.js";
 import { FriendsModule } from "./friends/friends.module.js";
 import { ActivityLogsModule } from "./activityLogs/activityLogs.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
-import { NoteModule } from "./Notes/Note.Module.js";
 import { CategoriesModule } from "./categories/categories.module.js";
 import { FilesModule } from "./files/files.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { RoomsModule } from "./rooms/rooms.module.js"
+import { NoteModule } from "./notes/note.module.js";
+
 @Module({
   imports: [
     AuthModule,

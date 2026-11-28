@@ -18,7 +18,7 @@ type ParamType = {
 	hasPassword: boolean,
 }
 
-async function updatePassword(param: ParamType, { refresh }: { refresh: () => void },) {
+async function updatePassword(param: ParamType, { refresh }: { refresh: () => void }) {
 	param.event.preventDefault();
 	const formData = new FormData(param.event.currentTarget);
 	const body = param.hasPassword ? {

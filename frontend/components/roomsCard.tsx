@@ -9,6 +9,7 @@ import {Button} from '../@/components/ui/button';
 import { API } from '@/lib/getAPI';
 import { useRouter } from 'next/navigation';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
+import Link from 'next/link';
 
 
 
@@ -58,6 +59,7 @@ export default function RoomCard({room}:any) {
         <div className="flex justify-center">
             <hr className="border-gray-200 w-full "/>
         </div>
+        <Link href={`rooms/${room.id}`}> join room </Link>
         <JoinLeave  Cjoin={isJoined} Csetjoin={setJoined}/>
         <div className="flex justify-center">
             <Button onClick={deleteroom}className="w-full max-w-xs rounded-xl border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">
