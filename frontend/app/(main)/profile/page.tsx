@@ -3,16 +3,20 @@
 import NavLink from "@/components/nav-link";
 import { Picture } from "@/components/Picture";
 import StateBox from "@/components/state-box";
+import StaticCard from "@/components/staticCard";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
+import { DashboardDto } from "@/lib/types";
 import Link from "next/link";
 import { useContext } from "react";
 import { CiCalendar } from "react-icons/ci";
 import { FiBookOpen, FiClock, FiFileText, FiUsers } from "react-icons/fi";
 import { HiOutlineMail } from "react-icons/hi";
 import { LuPen } from "react-icons/lu";
+import { string } from "zod";
 
-export default function MyProfile() {
+export default function MyProfile({dashboard}:{dashboard: DashboardDto}) {
+
   const user = useContext(CurrentUserContext);
 
   return (
@@ -59,12 +63,13 @@ export default function MyProfile() {
           </div>
         </div>
       </div>
-      <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {/* <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <StaticCard files={files} friends={friends} studying={studying} />
         <StateBox icon={FiBookOpen} title="Rooms" total="7" />
-        <StateBox icon={FiUsers} title="Friends" total="42" />
-        <StateBox icon={FiClock} title="Hours" total="128" />
-        <StateBox icon={FiFileText} title="Files" total="34" />
-      </div>
+        <StateBox icon={FiUsers} title="Friends" total={friends} />
+        <StateBox icon={FiClock} title="Hours" total={studying} />
+        <StateBox icon={FiFileText} title="Files" total={files} />
+      </div> */}
     </div>
   );
 }
