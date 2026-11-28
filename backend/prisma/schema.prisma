@@ -185,7 +185,6 @@ model Message {
   sender	User     @relation(fields: [senderId], references: [id])
 
   chatAsLastMessage Chat? @relation("LastMessageRelation")
-
 }
 
 
@@ -201,4 +200,5 @@ model ChatParticipant {
 
 	@@unique([userId, chatId])
 }
+
 

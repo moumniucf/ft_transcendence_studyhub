@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from 'next/navigation';
 import { SocketContext, SocketStatus } from "../contexts/socket-context";
 import { socket } from "@/lib/socket/socket";
+import { API } from "@/lib/getAPI";
+import { Message } from "@/lib/types";
 
 
 export default function SocketProvider({children}: {children: React.ReactNode})
@@ -14,14 +16,17 @@ export default function SocketProvider({children}: {children: React.ReactNode})
     useEffect(() => {
         socket.connect();
         
-        const handleConnection = () => {
+        const handleConnection =  () => {
+
             setStatus('connected');
             console.log("🟢 Client Connected");
         };
 
-        const handleDisconnection = (reason: string) => {
-            setStatus('disconnected');
+        const handleDisconnection = async (reason: string) => {
+            
             console.log("🔴 Client Disconnected, reason:", reason);
+            setStatus('disconnected');
+
         }
 
         const handleConnectError = (err: Error) => {

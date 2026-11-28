@@ -1,7 +1,9 @@
 import { useState, useRef, useLayoutEffect } from 'react';
-import { iMessageItem } from './types.chat.js';
+import { iMessageItem } from '../types.chat.js';
 import './RoomChat.css';
 import { API } from '@/lib/getAPI.js';
+import { HeaderChatWindow } from './chat-header.js';
+import { InputChat } from './chat-input.js';
 
 const PAGE_SIZE = 50;
 
@@ -22,7 +24,7 @@ function OtherMsg({ message }: { message: iMessageItem }) {
   );
 }
 
-export function Chat({ initialMessages, myId, roomId, senderName }: { initialMessages: iMessageItem[]; myId: string; roomId: string, senderName: string }) {
+export function ChatWindow({ initialMessages, myId, roomId, senderName }: { initialMessages: iMessageItem[]; myId: string; roomId: string, senderName: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prevScrollHeightRef = useRef<number | null>(null);
   const isLoadingRef = useRef(false);
@@ -95,7 +97,7 @@ export function Chat({ initialMessages, myId, roomId, senderName }: { initialMes
 
   return (
     <div className='chat-frame'>
-      <div className='chat-header'>Room Chat</div>
+      <HeaderChatWindow friendName={""}/>
 
       <div className='chat-messages' ref={containerRef} onScroll={handleScroll}>
         {messages.map(m =>
@@ -104,14 +106,7 @@ export function Chat({ initialMessages, myId, roomId, senderName }: { initialMes
             : <OtherMsg key={m.id} message={m} />
         )}
       </div>
-
-      <div className='chat-input-area'>
-        <input className='chat-input' value={text} 
-        onChange={e => setText(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter' ) handleSend(); }}/>
-        <button className='chat-send-btn' onClick={handleSend}>send</button>
-      </div>
+      <InputChat />
     </div>
   );
 }
-

@@ -25,7 +25,7 @@ import { FriendReqService } from '../friendReq/friendReq.service.js'
 interface ISocket extends Socket {
 	data: {
 		userId: string;
-		userNmae?: string;
+		userName?: string;
 		connectedAt: Date;
 		currentChatId?: string;
 		role: Role;
@@ -143,7 +143,8 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			this.handleStatusUsers(client);
 		}
 		catch (error) {
-			// error
+			this.logger.warn(`Socket ${client.id}: Authentication faild`);
+			client.disconnect(true);
 		}
 	}
 	
@@ -155,86 +156,139 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
-	async joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() roomId: string)
+	async joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
 	{
-		// if (client.data.userId in this roomId)
-			// .............
+		// Check If this User Member in roomId in not if yes continue if no 
+		// return not have permition
+		// team meat not complite this function check
 
 
-		if (!client.rooms.has(roomId))
+		if (!client.rooms.has(chatId))
 		{
-			const roomChat = await this.messagesService.createRoomChat(roomId);
-			client.join(roomId);
+			client.join(chatId);
 		}
 	}
 
 	async saveMessage(client: ISocket, createChat :CreateChatDto)
 	{
+
+		
+		// if (!access)
+		// {
+		// 	// return 'Error';
+		// 	return {status: 'error', message: 'Not Have a Access to This Chat'};
+		// 	// ack({status: "error", data: "", error: "Not Have a Access to This Chat"});
+		// }
+
+
 		try {
+
+
+			const access = await this.messagesService.validateParticipant(client.data.userId, createChat.chatId);
+
+			if (!access)
+			{
+				return {status: 'error', message: 'Not Have a Access to This Chat'};
+			}
+
+			const userId = client.data.userId;
+
+
+			if (!userId)
+			{
+				return {
+					status: 'error',
+					message: 'Unauthorized',
+				};
+			}
+
 			const savedMessage = await this.messagesService.saveMessage(
 				createChat.chatId,
-				client.data.userId,
+				userId,
 				createChat.text
 			);
 
-			if (createChat.roomId)
-				client.to(createChat.roomId).emit(CHAT_EVENTS.CHAT_MESSAGE, savedMessage);
-			else
-			{
-				if (createChat.friendId)
-				{
-					if (this.activeUsers.has(createChat.friendId))
-					{
-						const socketIds = this.activeUsers.get(createChat.friendId);
-
-						socketIds?.forEach((socketId) => {
-							this.server.to(socketId).emit(CHAT_EVENTS.CHAT_SEND, createChat.text);
-						})
-					}
-					else
-						console.log("User Is Offline Your Message Not Send To"); // delete
-				}
-				
-			}
-
-			return { status: 'sent', data: savedMessage };
+			return { status: 'sent', savedMessage };
 		} catch (error) {
 			console.error(error);
 			return {status: 'error', message: 'Failed to save message'};
 		}
 	}
 
-	handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
+	async handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
 	{
 		if (!createChat.friendId)
-			return ;
-		if (!this.friendReqService.countFriends(client.data.userId, createChat.friendId))
+			return { status: 'error', data: "error in friend id" };
+		if (!await this.friendReqService.countFriends(client.data.userId, createChat.friendId))
 		{
 			// error not a Friend Can't Chat With You
-			return ;
+			return {status: 'error', message: 'not a Friend Can\'t Chat With You'};
 		}
-		return this.saveMessage(client, createChat);
+		const Message = await this.saveMessage(client, createChat);
+		
+		if (Message.status !== 'sent')
+			return { status: 'error', message: 'Message Not Saved In database'};
+
+		if (this.activeUsers.has(createChat.friendId))
+		{
+			const socketIds = this.activeUsers.get(createChat.friendId);
+
+			socketIds?.forEach((socketId) => {
+				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_SEND, Message);
+			})
+		}
+		else
+			console.log("User Is Offline Your Message Not Send To"); // delete
+
+		return Message;
 	}
 
-	handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
+	async handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
 	{
-		if (!createChat.roomId)
+		if (!createChat.chatId)
 			return ;
-		if (!client.rooms.has(createChat.roomId))
+		if (!client.rooms.has(createChat.chatId))
 		{
 			return ({status: 'error', message: 'Unauthorized: client is not in room'});
 		}
 
-		return this.saveMessage(client, createChat);
+		const Message = await this.saveMessage(client, createChat);
+
+		if (Message.status !== 'sent')
+    		return {status: 'error', message: 'Message Not Saved In database'};
+		
+		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_SEND, Message);
+
+
+		return Message;
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.CHAT_SEND)
 	async sendMessage(
 	@ConnectedSocket() client: ISocket,
-	@MessageBody() data: { msg: string; roomId: (string | null), userId: (string | null) },
-	@Ack() ack: (res: { status: string; data?: any; message?: string }) => void,
+	@MessageBody() data: { msg: string; chatId: string; friendId?: string },
 	) {
-		
+
+		const messageData: CreateChatDto = {
+			friendId: data.friendId,
+			text: data.msg,
+			roomId: "",
+			chatId: data.chatId,
+		}
+		const type = await this.messagesService.typeOfChat(data.chatId);
+
+		if (!type)
+    		return { status: 'error', message: 'Chat not found' };
+
+		if (type?.type === 'DIRECT')
+		{
+			return this.handleSendMessageToFriend(client, messageData);
+		}
+		else
+		{
+			return this.handleSendMessageToRoom(client, messageData);
+		}
+
 	}
 
 
