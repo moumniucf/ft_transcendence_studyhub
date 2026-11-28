@@ -68,9 +68,9 @@ async function handleSubmit(e:any) {
 }
     return (<>
     <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger>
-            <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>
-        </DialogTrigger>
+        <DialogTrigger render={<Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>} />
+            {/* <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button> */}
+        {/* </DialogTrigger> */}
         <DialogContent className="w-md bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
             <DialogHeader>
