@@ -48,6 +48,9 @@ model User {
 
 	participants	 ChatParticipant[]
 	messages		 Message[]
+  editNoteUser     EditNote[]
+  user Members[]
+  notes            Note[]
 }
 
 model FriendRequest {
@@ -80,11 +83,23 @@ model ActivityLogs {
 
 
 model Note {
-	id        Int      @id @default(autoincrement())
-	title     String
-	content   String
-	createdAt DateTime @default(now())
-	updatedAt DateTime @updatedAt
+  id      String @id @default(uuid())
+  content Json?
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EditNote {
+  id           String @id @default(uuid())
+  content      Json
+  roomId       String
+  userId       String
+  //editNoteRoom Room   @relation("room", fields: [roomId], references: [id], onDelete: Cascade)
+  editNoteUser User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Category {
@@ -111,6 +126,28 @@ model File {
   storageKey  String    @unique
   mimeType    String
   @@index([uploaderId])
+}
+
+model Room  {
+  id          String       @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
+
+
+  room Members[]
+}
+
+model Members{
+  id          String @id @default(uuid())
+  userId      String
+  roomId      String
+  leftedAt    DateTime?
+  joinedAt    DateTime   @default(now())
+  isJoined    Boolean   @default(false)
+  user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
+  room        Room     @relation( fields: [roomId], references: [id], onDelete: Cascade)
 }
 
 model Dashboard {

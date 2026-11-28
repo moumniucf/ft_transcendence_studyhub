@@ -24,6 +24,7 @@ export type FriendReqDto = components["schemas"]["FriendReqDto"]
 export type FriendsDto = components["schemas"]["FriendsDto"]
 export type DashboardDto = components["schemas"]["DashboardDto"]
 export type TotalDto = components["schemas"]["TotalUsersResDto"]
+export type ActivityLogs = components["schemas"]["ActivityLogsDto"]
 
 export type Token = components["schemas"]["AuthResDto"];
 export type User = components["schemas"]["UserResDto"];
@@ -31,6 +32,6 @@ export type UserItem = components["schemas"]["UserItemResDto"];
 export type UserProfile = components["schemas"]["UserProfileResDto"];
 export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
+export type CreatRoomDto = components["schemas"]["CreatRoomDto"]
 
-export type chatshapr = components["schemas"]["UpdateStateDto"];
-
+export type Note = components["schemas"]["NoteResDto"];

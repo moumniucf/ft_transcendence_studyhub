@@ -66,7 +66,9 @@ export class FriendReqService {
 			},
 			skip: n * (page - 1),
 			take: n,
-			orderBy: { receiver: { fullname: "desc" } }
+		});
+		data.sort((a, b) => {
+			return Number(b.receiver.id === id) - Number(a.receiver.id === id);
 		});
 		//const total = await this.prisma.friendRequest.count({ where });
 		return { data };
@@ -93,8 +95,8 @@ export class FriendReqService {
 		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId } }))?.username;
 		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID } }))?.username;
 
-		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with ${senderName}`, currentID)
-		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with ${receiverName}`, r.senderId)
+		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${senderName}`, currentID)
+		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${receiverName}`, r.senderId)
 		await this.prisma.friends.create({ data: { user1Id: r.senderId, user2Id: currentID } });
 		await this.prisma.friendRequest.delete({ where: { id } });
 

@@ -20,7 +20,7 @@ export default function Settings() {
         <h1 className="max-md:text-3xl text-4xl font-semibold">Settings</h1>
         <p className="text-[#687690]">Manage your account preferences</p>
       </div>
-      <div className="w-full flex flex-col justify-center items-start gap-y-5 pb-10">
+      <div className="w-full flex flex-col justify-center items-start gap-y-5 pb-4">
         <Avatar user={user} router={router} />
         <Info user={user} router={router} />
         <Password hasPassword={user.hasPassword} router={router} />
