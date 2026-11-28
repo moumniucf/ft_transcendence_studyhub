@@ -452,8 +452,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["NotesController_findAll"];
+        get?: never;
         put?: never;
+        /** Create note */
         post: operations["NotesController_create"];
         delete?: never;
         options?: never;
@@ -468,13 +469,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Get note by id */
         get: operations["NotesController_findOne"];
         put?: never;
         post?: never;
-        delete: operations["NotesController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["NotesController_update"];
+        patch?: never;
         trace?: never;
     };
     "/api/categories/{id}": {
@@ -834,8 +836,23 @@ export interface components {
             user1: components["schemas"]["GetUsersResDto"];
             user2: components["schemas"]["GetUsersResDto"];
         };
-        CreateNoteDto: Record<string, never>;
-        UpdateNoteDto: Record<string, never>;
+        CreateNoteDto: {
+            /** @example [] */
+            content: Record<string, never>;
+            /** @example UUID */
+            ownerId: string;
+        };
+        NoteResDto: {
+            /** @example UUID */
+            id: string;
+            /** @example [] */
+            content: Record<string, never>;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            updatedAt: string;
+        };
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
         UploadFileDto: Record<string, never>;
@@ -1479,23 +1496,6 @@ export interface operations {
             };
         };
     };
-    NotesController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     NotesController_create: {
         parameters: {
             query?: never;
@@ -1509,11 +1509,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
@@ -1522,59 +1524,19 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    NotesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "application/json": components["schemas"]["NoteResDto"];
                 };
-                content?: never;
-            };
-        };
-    };
-    NotesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateNoteDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

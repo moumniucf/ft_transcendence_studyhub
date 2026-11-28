@@ -1,5 +1,7 @@
+import { ChatButton } from "@/components/ChatButton";
 import ErrorPage from "@/components/error-page";
 import { Picture } from "@/components/Picture";
+import { SendFriendButton } from "@/components/SendFriendButton";
 import { API } from "@/lib/getAPI";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { ErrorCode, UserProfile } from "@/lib/types";
@@ -42,39 +44,22 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
         before:bg-linear-to-bl before:from-indigo-600 before:to-indigo-400    
         "
       >
-        <div className="flex justify-between items-end">
-          <Picture size={"size-26"} path={GetAvatarPath(user?.avatar ?? "")} shadow={false}></Picture>
+        <div className="flex max-md:flex-col max-md:items-center md:justify-between items-end max-md:mb-2 gap-5">
+          <Picture size={"size-30"} path={GetAvatarPath(user?.avatar ?? "")} shadow={true}></Picture>
           {user.friendState === "FRIEND" ?
-            <Link
-              href={`https://localhost:8443/friends/search?q=${user.username}&page=1`} // fix redirect to chat
-              className="flex h-10 items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600"
-            >
-              <PiChatBold size={20}/>
-              Chat
-            </Link>
-            : user.friendState === "SEND" ? 
-            <Link
-              href={`https://localhost:8443/friends/search?q=${user.username}&page=1`}
-              className="flex h-10 items-center gap-2.5 px-2.5 py-2 rounded-md text-sm text-white bg-indigo-500 hover:bg-indigo-600"
-            >
-              <AiOutlineUserAdd fontSize={20} />
-              Add Friend
-            </Link>
-            :
-            <div
-              className="flex h-10 items-center gap-2.5 px-5 py-2 rounded-md text-sm text-gray-500 bg-gray-200 border border-gray-300 cursor-wait"
-            >
-              Pending...
-            </div>
+            <ChatButton full={false} />
+            : user.friendState === "SEND" ?
+              <SendFriendButton id={user.id} full={false} />
+              : null
           }
         </div>
-        <div className="mt-10 flex flex-col gap-4">
-          <div className="flex flex-col">
+        <div className="mt-10 flex flex-col max-md:items-center gap-4">
+          <div className="flex flex-col gap-1.5 max-md:items-center">
             <h2 className="text-xl font-bold text-gray-900">{user?.fullname}</h2>
             <p className="text-sm text-gray-500">@{user?.username}</p>
           </div>
-          <p className="text-sm text-gray-700 leading-relaxed wrap-anywhere">{user?.bio}</p>
-          <div className="flex flex-col sm:flex-row gap-4 text-gray-500">
+          <p className="text-sm border-y p-2.5 border-y-gray-200 w-full max-md:text-center text-gray-700 leading-relaxed wrap-anywhere">{user?.bio}</p>
+          <div className="flex flex-col max-md:items-center sm:flex-row gap-4 text-gray-500">
             <span className="flex items-center gap-1">
               <HiOutlineMail />
               {user?.email}

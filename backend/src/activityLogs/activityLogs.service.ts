@@ -7,7 +7,7 @@ export class ActivityLogsService {
 	constructor(private prisma: PrismaService) { }
 
 	async getActivityLogs(userID: string) {
-		const data = await this.prisma.activityLogs.findMany({ where: { userID } });
+		const data = await this.prisma.activityLogs.findMany({ where: { userID }, orderBy:{createdAt: "desc"}, take: 5 });
 		return { data };
 	}
 

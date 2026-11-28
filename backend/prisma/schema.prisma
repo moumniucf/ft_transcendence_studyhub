@@ -46,6 +46,8 @@ model User {
   dashboards       Dashboard[]     @relation("dashboard")
 
   user Members[]
+  notes            Note[]
+  editNoteUser     EditNote[]
 }
 
 model FriendRequest {
@@ -83,11 +85,23 @@ model Message {
 }
 
 model Note {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String
+  id      String @id @default(uuid())
+  content Json?
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model EditNote {
+  id           String @id @default(uuid())
+  content      Json
+  roomId       String
+  userId       String
+  //editNoteRoom Room   @relation("room", fields: [roomId], references: [id], onDelete: Cascade)
+  editNoteUser User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Category {
