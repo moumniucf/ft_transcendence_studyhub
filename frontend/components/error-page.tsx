@@ -14,7 +14,7 @@ export default function ErrorPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+    <main className="flex flex-col items-center justify-center gap-4 p-6 text-center">
       <h2 className="text-2xl font-bold">Something went wrong!</h2>
 
       <p>Please try again later.</p>
