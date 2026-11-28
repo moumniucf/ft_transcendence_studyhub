@@ -5,7 +5,8 @@ import { ErrorCode, FriendReqDto, TotalDto } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { API } from "@/lib/getAPI";
-import { NoResult } from "../NoResult";
+import { NoResult } from "../../../../components/NoResult";
+import { LuUsersRound } from "react-icons/lu";
 
 export default async function Requests({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
 
@@ -17,7 +18,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 		res2 = await API<TotalDto>("number-friend-req", "GET");
 	} catch (error) {
 		if (isRedirectError(error)) throw error;
-			return <ErrorPage />;
+		return <ErrorPage />;
 	}
 
 	if (!res1.ok && res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
@@ -41,8 +42,16 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 
 	if (total && total > (pageNum - 1) * 12 === false) (redirect(`/friends/requests`)); //! redirect throw
 
-	if (!data.length) return <NoResult message="No pending requests"/>
-
+	if (!data.length) {
+		return (
+			<NoResult
+				Icon={LuUsersRound}
+				title="No pending requests"
+				desc="You don't have any friend requests at the moment"
+			/>
+		)
+	}
+	// return <NoResult message="No pending requests" />
 	return (
 		<div className="h-full w-full flex flex-col justify-between items-center">
 			<ul className="py-3 w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
