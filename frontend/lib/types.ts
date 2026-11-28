@@ -32,3 +32,5 @@ export type UserProfile = components["schemas"]["UserProfileResDto"];
 export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
 
+export type chatshapr = components["schemas"]["UpdateStateDto"];
+

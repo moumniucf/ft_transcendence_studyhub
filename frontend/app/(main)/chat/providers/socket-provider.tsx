@@ -1,26 +1,31 @@
 "use client"
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from 'next/navigation';
-import { socket } from './socket';
+import { SocketContext, SocketStatus } from "../contexts/socket-context";
+import { socket } from "@/lib/socket/socket";
 
 
 export default function SocketProvider({children}: {children: React.ReactNode})
 {
     const router = useRouter();
+    const [status, setStatus] = useState<SocketStatus>("connecting");
 
     useEffect(() => {
         socket.connect();
         
         const handleConnection = () => {
+            setStatus('connected');
             console.log("🟢 Client Connected");
         };
 
         const handleDisconnection = (reason: string) => {
+            setStatus('disconnected');
             console.log("🔴 Client Disconnected, reason:", reason);
         }
 
         const handleConnectError = (err: Error) => {
+            setStatus('error');
             console.error("❌ Socket Error: ", err.message);
             router.push('/logout');
         };
@@ -37,7 +42,7 @@ export default function SocketProvider({children}: {children: React.ReactNode})
         });
     }, []);
 
-    return (<>
+    return (<SocketContext.Provider value={{status}}>
         {children}
-    </>);
+    </SocketContext.Provider>);
 }

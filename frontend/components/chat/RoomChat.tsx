@@ -1,7 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react';
-import { iMessageItem } from '../types/chat';
-import '../css/RoomChat.css';
-import { API } from '../../app/api.tsx'
+import { iMessageItem } from './types.chat.js';
+import './RoomChat.css';
+import { API } from '@/lib/getAPI.js';
 
 const PAGE_SIZE = 50;
 
@@ -114,3 +114,4 @@ export function Chat({ initialMessages, myId, roomId, senderName }: { initialMes
     </div>
   );
 }
+

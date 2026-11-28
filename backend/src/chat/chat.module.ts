@@ -4,11 +4,12 @@ import { MessagesService } from './messages.service.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service.js'
+import { FriendReqtModule } from '../friendReq/friendReq.module.js';
 
 
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, FriendReqtModule],
   providers: [ChatGateway, MessagesService, JwtService, UsersService],
   exports: [MessagesService],
 })

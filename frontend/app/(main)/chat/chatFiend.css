@@ -1,8 +1,9 @@
+.side-bar {
+    background-color: #4a9eab99;
 
-sid-bare {
-    background-color: #17696f99;
-    width: 100px;
-    height: 500px;
-    border: 10px;
+    width: flix;
+    min-height: 500px;
+
     border-radius: 20px;
+    padding: 15px;
 }
