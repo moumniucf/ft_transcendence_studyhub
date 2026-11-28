@@ -148,9 +148,9 @@ export function FriendReqCard({ item }: { item: FriendReqDto }) {
 
 	if (!user) throw new Error("Oops! Something went wrong")
 
-	if (item.sender.isBlocked) {
-		handleFriendRequest(`reject/${item.id}`, "DELETE");
-		return null;
-	}
+	//if (item.sender.isBlocked) {
+	//	handleFriendRequest(`reject/${item.id}`, "DELETE");
+	//	return null;
+	//}
 	return user.id === item.receiver.id ? <Receiver item={item} /> : <Sender item={item} />;
 }

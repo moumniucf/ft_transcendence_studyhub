@@ -23,16 +23,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
 	return (
 		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4`}>
 			<UserInfo user={item} />
-			{
-				item.isBlocked ?
-					(<button
-						title="You can't send friend request"
-						className="max-md:w-full bg-red-500 py-3 px-5 rounded-md text-white flex justify-center items-center gap-x-1.25">
-						<RiUserForbidLine fontSize={20} />
-						Blocked
-					</button>) :
-					(<SendFriendButton id={item.id} full={true} />)
-			}
+			<SendFriendButton id={item.id} full={true} />
 		</li>
 	);
 }
