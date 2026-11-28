@@ -132,7 +132,7 @@ model Members{
   userId      String
   roomId      String
   leftedAt    DateTime?
-  joinedAt    DateTime?
+  joinedAt    DateTime   @default(now())
   isJoined    Boolean   @default(false)
   user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
   room        Room     @relation( fields: [roomId], references: [id], onDelete: Cascade)

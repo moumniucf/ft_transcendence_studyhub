@@ -1,7 +1,9 @@
-// "use client";import {ResponsiveContainer, XAxis, YAxis, Tooltip, AreaChart, Area, PieChart, Pie} from 'recharts'
+// "use client";
+// import {ResponsiveContainer, XAxis, YAxis, Tooltip, AreaChart, Area, PieChart, Pie} from 'recharts'
 // import { Card, CardContent} from '../../../components/ui/card'
 // import StaticCard from '../../../components/staticCard'
 // import StudyHoursChart from '../../../components/pieChartX'
+// import { API } from '@/lib/getAPI';
 
 
 // const chartData = [
@@ -14,7 +16,9 @@
 //   { day: "Sun", hours: 1 }
 // ];
 
-// export default function Dashboard() {
+// export default async function Dashboard() {
+//   // const response = await API<any>("dashboard", "GET");
+//   // console.log(response);
 //   return (
 //     <div className="">
 //       <div className="lg:w-9/9">
@@ -57,6 +61,7 @@ import { ResponsiveContainer, XAxis, YAxis, Tooltip, AreaChart, Area, CartesianG
 import { Card, CardContent } from "../../../components/ui/card";
 import StaticCard from "../../../components/staticCard";
 import StudyHoursChart from "../../../components/pieChartX";
+import { API } from "@/lib/getAPI";
 
 const chartData = [
   { day: "Mon", hours: 9 },
@@ -81,10 +86,12 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-export default function Dashboard() {
+export default async function Dashboard() {
+  // const response = await API<any>("dashboard", "GET");
+  // const chartData = response.ok ? response.data : [];
+  // console.log(response);
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-8">
-      {/* Top stat cards */}
         <div>
           <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">Dashboard</h1>
         </div>
@@ -92,9 +99,7 @@ export default function Dashboard() {
         <StaticCard />
       </section>
 
-      {/* Charts */}
       <section className="grid w-full grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
-        {/* Area chart */}
         <Card className="w-full rounded-3xl border border-zinc-200 bg-white shadow-sm xl:col-span-2">
           <CardContent className="flex h-full flex-col gap-6 p-4 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -115,7 +120,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* The parent needs a real height, otherwise ResponsiveContainer collapses */}
             <div className="h-[240px] w-full sm:h-[320px] lg:h-[380px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
@@ -155,7 +159,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Donut chart (same height as the area card on xl) */}
         <div className="w-full xl:col-span-1">
           <StudyHoursChart />
         </div>
