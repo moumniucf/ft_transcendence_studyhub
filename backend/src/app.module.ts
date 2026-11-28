@@ -24,7 +24,11 @@ import { NoteModule } from "./notes/note.module.js";
     CategoriesModule,
     FilesModule,
     DashboardModule,
+<<<<<<< HEAD
+    ChatModule,
+=======
     RoomsModule,
+>>>>>>> main
     ConfigModule.forRoot({ isGlobal: true,
         envFilePath: '.env',
      })
