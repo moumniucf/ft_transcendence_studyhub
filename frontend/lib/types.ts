@@ -24,6 +24,7 @@ export type FriendReqDto = components["schemas"]["FriendReqDto"]
 export type FriendsDto = components["schemas"]["FriendsDto"]
 export type DashboardDto = components["schemas"]["DashboardDto"]
 export type TotalDto = components["schemas"]["TotalUsersResDto"]
+export type ActivityLogs = components["schemas"]["ActivityLogsDto"]
 
 export type Token = components["schemas"]["AuthResDto"];
 export type User = components["schemas"]["UserResDto"];

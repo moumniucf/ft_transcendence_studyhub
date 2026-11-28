@@ -15,6 +15,7 @@ import { API } from "@/lib/getAPI";
 import { UserInfo } from "./UserInfo";
 import { HiDotsHorizontal } from "react-icons/hi";
 import { PiChatBold } from "react-icons/pi";
+import { ChatButton } from "@/components/ChatButton";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
 	let CTRL = true;
@@ -98,13 +99,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 				</div>
 			)}
 			<UserInfo user={{ avatar, fullname, username }} />
-			<Link
-				href={`/chat`}
-				className={`max-md:w-full bg-(--specific-color) py-2 px-4 rounded-md text-[#e5ebff] cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-2`}
-			>
-				<PiChatBold size={20}/>
-				chat
-			</Link>
+			<ChatButton />
 		</li>
 	);
 }

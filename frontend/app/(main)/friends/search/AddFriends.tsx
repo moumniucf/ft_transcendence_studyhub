@@ -16,37 +16,10 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { useState } from "react";
 import { Loading } from "@/components/loading";
-
-async function sendFriend(id: string, method: string) {
-	let res;
-	try {
-		res = await API<Message>(`send-req/${id}`, method);
-	} catch (error) {
-		if (isRedirectError(error)) throw error;
-		ErrorToaster("Oops! Something went wrong");
-		return false;
-	}
-	if (!res.ok) {
-		if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
-		else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-		else ErrorToaster("Oops! Something went wrong");
-		return false;
-	}
-	SuccessToaster(res.data.message);
-	return true;
-}
+import { SendFriendButton } from "@/components/SendFriendButton";
 
 export function AddFriendCard({ item }: { item: SearchDto }) {
-	const [isLoading, setIsLoading] = useState(false);
 
-	const handleSendFriend = async () => {
-		setIsLoading(true);
-		try {
-			await sendFriend(item.id, "POST");
-		} finally {
-			setIsLoading(false);
-		}
-	}
 	return (
 		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4`}>
 			<UserInfo user={item} />
@@ -58,20 +31,7 @@ export function AddFriendCard({ item }: { item: SearchDto }) {
 						<RiUserForbidLine fontSize={20} />
 						Blocked
 					</button>) :
-					(<button
-						disabled={isLoading}
-						onClick={handleSendFriend}
-						className="max-md:w-full bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25"
-					>
-						{isLoading ? (
-							<Loading justIcon={false} />
-						) : (
-							<>
-								<AiOutlineUserAdd fontSize={20} />
-								add
-							</>
-						)}
-					</button>)
+					(<SendFriendButton id={item.id} full={true} />)
 			}
 		</li>
 	);
