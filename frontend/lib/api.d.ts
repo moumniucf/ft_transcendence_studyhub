@@ -776,6 +776,13 @@ export interface components {
             sender: components["schemas"]["GetUsersResDto"];
             receiver: components["schemas"]["GetUsersResDto"];
         };
+        ActivityLogsDto: {
+            id: string;
+            action: string;
+            message: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         FriendsDto: {
             id: string;
             user1: components["schemas"]["GetUsersResDto"];
@@ -1348,11 +1355,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ActivityLogsDto"];
+                };
             };
         };
     };

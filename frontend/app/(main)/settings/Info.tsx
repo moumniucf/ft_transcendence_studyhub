@@ -81,7 +81,7 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 					<textarea
 						name="bio"
 						defaultValue={user.bio}
-						maxLength={255}
+						maxLength={254}
 						placeholder="Tell others about yourself..."
 						className="w-full h-40 resize-none text-[16px] p-2.5 rounded-md border-solid border border-border outline-none shadow-xs placeholder:text-[#8d9ab3]"
 					/>
