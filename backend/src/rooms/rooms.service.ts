@@ -1,20 +1,44 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
-import { throwError } from "rxjs";
+import { ChatType } from "../generated/prisma/enums.js";
 
 
 @Injectable()
 export class CreatRoomService{
     constructor(private prisma: PrismaService) {}
-    async creatroom(id :string, dto: CreatRoomDto){
-        return this.prisma.room.create({
+ async creatroom(userId :string, dto: CreatRoomDto){
+        const room = await this.prisma.room.create({
             data: {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
+                chat: {
+                    create: {
+                        type: ChatType.ROOM,
+                    }
+                },
+                note:{
+                    create:{
+                        ownerId: userId,
+                    }
+                },
+            },
+            include: {
+                chat: true,
+                note: true, 
             },
         });
+        
+
+        const chatParticipant = await this.prisma.chatParticipant.create({
+            data: {
+                chatId: room.chatId,
+                userId: userId,
+            },
+        });
+
+        return room;
     }
     async getroominfo(id: string){
         const roominfo = await this.prisma.room.findUnique({where : {id: id}})
