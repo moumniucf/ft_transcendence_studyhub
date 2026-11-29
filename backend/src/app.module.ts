@@ -11,6 +11,7 @@ import { FilesModule } from "./files/files.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
 import { RoomsModule } from "./rooms/rooms.module.js"
 import { NoteModule } from "./notes/note.module.js";
+import { ChatModule } from "./chat/chat.module.js";
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { NoteModule } from "./notes/note.module.js";
     CategoriesModule,
     FilesModule,
     DashboardModule,
+    ChatModule,
     RoomsModule,
     ConfigModule.forRoot({ isGlobal: true,
         envFilePath: '.env',
