@@ -102,7 +102,7 @@ export default function CreateRoom() {
         }
     }
     return (<>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={setOpen} >
             <DialogTrigger render={<Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>} />
             <DialogContent className="w-md bg-white">
                 <form onSubmit={handleSubmit} className="space-y-6">

@@ -18,7 +18,7 @@ export class CreatRoomService{
                         type: ChatType.ROOM,
                     }
                 },
-                note:{
+                noteId:{
                     create:{
                         ownerId: userId,
                     }
@@ -26,7 +26,7 @@ export class CreatRoomService{
             },
             include: {
                 chat: true,
-                note: true, 
+                noteId: true, 
             },
         });
 

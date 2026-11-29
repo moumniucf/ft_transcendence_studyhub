@@ -88,7 +88,8 @@ model Note {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  room Room[]
+  roomId		String      @unique
+  room		Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
 }
 
 model EditNote {
@@ -127,16 +128,17 @@ model File {
 }
 
 model Room  {
-  id          String    @id @default(uuid())
-  name        String
-  description String?
-  category    String
-  createdAt   DateTime  @default(now())
+  	id          String       @id @default(uuid())
+  	name        String
+  	description String?
+  	category    String
+  	createdAt   DateTime  @default(now())
+	chatId		String      @unique
+	chat		Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
-  chatId      String    @unique
-  chat		  Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+	noteId Note?
 
-  room Members[]
+  	room Members[]
 }
 
 model Members{

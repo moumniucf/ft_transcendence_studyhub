@@ -4,6 +4,7 @@ export class CreatRoomDto{
     @IsString()
     @IsNotEmpty()
     @Length(3, 20)
+    // @RegExp(\[a-z]\n)
     name: string;
 
     @IsString()
