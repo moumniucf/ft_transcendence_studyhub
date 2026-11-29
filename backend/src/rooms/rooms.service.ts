@@ -1,24 +1,50 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
-import { throwError } from "rxjs";
+import { ChatType } from "../generated/prisma/enums.js";
 
 
 @Injectable()
 export class CreatRoomService{
     constructor(private prisma: PrismaService) {}
-    async creatroom(id :string, dto: CreatRoomDto){
-        return this.prisma.room.create({
+ async creatroom(userId :string, dto: CreatRoomDto){
+        const room = await this.prisma.room.create({
             data: {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                // room: {
-                // create: {
-                //     userid: id,
-                // }}
+                chat: {
+                    create: {
+                        type: ChatType.ROOM,
+                    }
+                },
+                note:{
+                    create:{
+                        ownerId: userId,
+                    }
+                },
+            },
+            include: {
+                chat: true,
+                note: true, 
             },
         });
+
+
+        const chatParticipant = await this.prisma.chatParticipant.create({
+            data: {
+                chatId: room.chatId,
+                userId: userId,
+            },
+        });
+
+        return room;
+    }
+    async getroominfo(id: string){
+        const roominfo = await this.prisma.room.findUnique({where : {id: id}})
+        if (!roominfo)
+            throw new NotFoundException("Room Not Found");
+        // return this.prisma.room.f
     }
     async getAllRooms(){
         return this.prisma.room.findMany({
@@ -28,7 +54,7 @@ export class CreatRoomService{
     async deleteroom(id: string) {
         const room = await this.prisma.room.findUnique({where: {id}});
         if (!room)
-            throw new NotFoundException("ID NOT FOUND");
+            throw new NotFoundException("Id Not Found");
         return this.prisma.room.delete({where: {id}});
     }
 }

@@ -30,12 +30,12 @@
 
 
 
-export function InputChat()
-{
-    return (<div className='chat-input-area'>
-        <input className='chat-input' value={text} 
-        onChange={e => setText(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter' ) handleSend(); }}/>
-        <button className='chat-send-btn' onClick={handleSend}>send</button>
-    </div>);
-}
+// export function InputChat()
+// {
+//     return (<div className='chat-input-area'>
+//         <input className='chat-input' value={text} 
+//         onChange={e => setText(e.target.value)}
+//         onKeyDown={e => { if (e.key === 'Enter' ) handleSend(); }}/>
+//         <button className='chat-send-btn' onClick={handleSend}>send</button>
+//     </div>);
+// }
