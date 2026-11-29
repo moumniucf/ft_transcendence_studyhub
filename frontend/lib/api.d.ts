@@ -476,6 +476,55 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Update note */
+        patch: operations["NotesController_update"];
+        trace?: never;
+    };
+    "/api/notes/get-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotesController_getEditNote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/send-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotesController_sendEditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/delete-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["NotesController_deleteEditNote"];
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -852,6 +901,10 @@ export interface components {
              * @example 2026-11-01T20:00:00.000Z
              */
             updatedAt: string;
+        };
+        UpdateNoteDto: {
+            /** @example [] */
+            content: Record<string, never>;
         };
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
@@ -1242,6 +1295,7 @@ export interface operations {
     UsersController_getUsers: {
         parameters: {
             query?: {
+                username?: string;
                 cursor?: string;
                 limit?: number;
             };
@@ -1264,6 +1318,7 @@ export interface operations {
     UsersController_getAdmins: {
         parameters: {
             query?: {
+                username?: string;
                 cursor?: string;
                 limit?: number;
             };
@@ -1537,6 +1592,92 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NoteResDto"];
                 };
+            };
+        };
+    };
+    NotesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
+    NotesController_getEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotesController_sendEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotesController_deleteEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

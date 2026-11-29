@@ -9,12 +9,13 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { API } from "@/lib/getAPI";
 import { ErrorToaster, SuccessToaster } from "./Toasts";
+import { confirmToast } from "./confirm-toster";
 
-export default function UserCard({ user, onStateChange, onRoleChange, view = "ADMIN" }: {
+export default function UserCard({ user, onStateChange, onChange, view = "ADMIN" }: {
   user: UserItem;
   view: string;
   onStateChange: (id: string, isBlocked: boolean) => void;
-  onRoleChange: (id: string) => void;
+  onChange: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [lock, setLock] = useState(false);
@@ -76,7 +77,36 @@ export default function UserCard({ user, onStateChange, onRoleChange, view = "AD
     }
 
     SuccessToaster(res.data.message);
-    onRoleChange(user.id);
+    onChange(user.id);
+    setLock(false);
+  }
+
+  async function RemoveUser() {
+    if (lock) return;
+
+    setLock(true);
+    setOpen(false);
+
+    let res;
+
+    try {
+      res = await API<Message>(`users/${user.id}`, "DELETE");
+    } catch {
+      ErrorToaster("Oops! Something went wrong")
+      setLock(false);
+      return;
+    }
+
+    if (!res.ok) {
+      if (res.error.code === ErrorCode.FORBIDDEN)
+        router.refresh()
+
+      ErrorToaster(res.error.message)
+      return;
+    }
+
+    SuccessToaster(res.data.message);
+    onChange(user.id);
     setLock(false);
   }
 
@@ -98,6 +128,7 @@ export default function UserCard({ user, onStateChange, onRoleChange, view = "AD
           <Picture size="size-12" path={GetAvatarPath(user.avatar)} shadow={false} />
           <div>
             <h1 className="text-base font-semibold text-gray-900">{user.fullname}</h1>
+            <p className="text-xs text-gray-500">@{user.username}</p>
             <p className="text-xs text-gray-500">{user.email}</p>
           </div>
         </div>
@@ -113,17 +144,42 @@ export default function UserCard({ user, onStateChange, onRoleChange, view = "AD
               </button>
               <button
                 className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
-                onClick={() => toggleState()}
+                onClick={() => confirmToast({
+                    title: user.isBlocked ? "Unblock this User" : "Block this User",
+                    description: "This will change this user state.",
+                    actionLabel: user.isBlocked ? "Unblock" : "Block",
+                    danger: true,
+                    onConfirm: toggleState,
+                  })}
               >
                 {user.isBlocked ? "Unblock" : "Block"}
               </button>
-              {view === "OWNER" &&
+              {view === "OWNER" && <>
                 <button
                   className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
-                  onClick={() => toggleRole()}
+                  onClick={() => confirmToast({
+                    title: user.role === "USER" ? "Change To Admin User" : "Change To Normal User",
+                    description: "This will change this user role.",
+                    actionLabel: "Change",
+                    danger: true,
+                    onConfirm: toggleRole,
+                  })}
                 >
                   {user.role === "USER" ? "Change To Admin" : "Change To User"}
                 </button>
+                <button
+                  className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
+                  onClick={() => confirmToast({
+                    title: "Delete User",
+                    description: "This will permanently delete this user.",
+                    actionLabel: "Delete",
+                    danger: true,
+                    onConfirm: RemoveUser,
+                  })}
+                >
+                  Delete User
+                </button>
+              </>
               }
             </div>
           }
