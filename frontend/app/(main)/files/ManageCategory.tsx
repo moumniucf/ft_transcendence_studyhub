@@ -30,6 +30,7 @@ export default function ManageCategory(
     } catch (error) {
       if (isRedirectError(error)) throw error;
           return toast.error("Unable to reach the server. Please try again", {
+            id: "manage-category-feedback",
             toasterId: "updateCategory",
           });
     }
@@ -44,7 +45,7 @@ export default function ManageCategory(
     categoryDialogRef.current?.close();
     router.refresh();
     toast.success("Category deleted successfully", {
-      toasterId: "fileSuccess",
+      toasterId: "toastNormal",
     });
   }
 
@@ -71,12 +72,10 @@ export default function ManageCategory(
   function handleCancelCategory(event: React.MouseEvent<HTMLButtonElement>){
     categoryDialogRef.current?.close()
     event.currentTarget.form?.reset();
-    toast.dismiss();
   }
 
   function handleEscCategory( event: React.SyntheticEvent<HTMLDialogElement>) {
     event.currentTarget.querySelector("form")?.reset();
-    toast.dismiss();
   }
 
   async function handleUpdateCategory(event: React.SubmitEvent<HTMLFormElement>) {
@@ -89,44 +88,57 @@ export default function ManageCategory(
     const name = updCategory.trim();
     if (name.length < 2) {
       toast.info("Category name must contain at least 2 characters", {
+        id: "manage-category-feedback",
         toasterId: "updateCategory",
       });
       return;
     }
     let res;
-    if (name !== selectedCategory?.name) {
-      try {
-        res = await API(`categories/${selectedCategory?.id}`, "PATCH", { name })
-      } catch (error) {
-        if (isRedirectError(error)) throw error;
-            return toast.error("Oops! Something went wrong", {
-              toasterId: "updateCategory",
-            });
-      }
-      if (!res.ok)
-      {
-        if (res.status === 409 || res.status === 400)
-          toast.info(res.error.message, {
+    if (name === selectedCategory?.name) {
+      toast.info("No changes made.", {
+        id: "manage-category-feedback",
+        toasterId: "updateCategory",
+      });
+      return;
+    }
+    try {
+      res = await API(`categories/${selectedCategory?.id}`, "PATCH", { name })
+    } catch (error) {
+      if (isRedirectError(error)) throw error;
+          return toast.error("Oops! Something went wrong", {
+            id: "manage-category-feedback",
             toasterId: "updateCategory",
           });
-        else
-          toast.error("Oops! Something went wrong", {
-            toasterId: "updateCategory",
-          })
-        return ;
-      }
+    }
+    if (!res.ok)
+    {
+      if (res.status === 409 || res.status === 400)
+        toast.info(res.error.message, {
+          id: "manage-category-feedback",
+          toasterId: "updateCategory",
+        });
+      else
+        toast.error("Oops! Something went wrong", {
+          id: "manage-category-feedback",
+          toasterId: "updateCategory",
+        })
+      return ;
     }
     categoryDialogRef.current?.close();
     router.refresh();
     form.reset();
     toast.success("Category updated successfully", {
-      toasterId: "fileSuccess",
+      toasterId: "toastNormal",
     });
   }
   
   return (
     <div>
        <dialog
+          onClose={() => {
+            toast.dismiss("manage-category-feedback");
+            toast.dismiss("category-delete-confirm");
+          }}
           onCancel={handleEscCategory}
           ref={categoryDialogRef}
           className="relative category-settings-dialog bg-white border border-[#e4e4e7] rounded-xl p-6 m-auto"
@@ -135,7 +147,7 @@ export default function ManageCategory(
             position='bottom-right'
             id='updateCategory'
             richColors
-            visibleToasts={4}
+            visibleToasts={1}
             duration={5000}
           />
           <Toaster

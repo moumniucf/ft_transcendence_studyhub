@@ -27,10 +27,11 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
   const isFilesEmpty = files.length === 0;
   let message = null;
 
-  const [search, setSearch] = useState<string>("");
+  const [search, setSearch] = useState("");
   const normalizedSearch = search.trim().toLowerCase()
   const visibleFiles = filteredFiles.filter(
-    (file) => file.name.toLowerCase().includes(normalizedSearch))
+    (file) => file.name.toLowerCase().includes(normalizedSearch)
+  )
 
   if (isFilesEmpty)
     message = "You haven't uploaded any files yet."
@@ -49,7 +50,6 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
     <>
       <div className="flex flex-col sm:flex-row items-center justify-between mb-3">
         <input
-          value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="bg-white my-6 outline-none w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
           type="search"
