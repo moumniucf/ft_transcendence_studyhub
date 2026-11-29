@@ -29,7 +29,6 @@ export class CreatRoomService{
                 note: true, 
             },
         });
-        
 
         const chatParticipant = await this.prisma.chatParticipant.create({
             data: {

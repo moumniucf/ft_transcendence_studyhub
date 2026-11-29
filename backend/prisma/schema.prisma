@@ -127,16 +127,14 @@ model File {
 }
 
 model Room  {
-  	id          String       @id @default(uuid())
-  	name        String
-  	description String?
-  	category    String
-  	createdAt   DateTime  @default(now())
-	chatId		String      @unique
-	chat		Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
-	noteId		String      @unique
-	note		Note        @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
 
+  chatId      String    @unique
+  chat		  Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   room Members[]
 }
