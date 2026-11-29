@@ -7,7 +7,7 @@ import { Users , Clock } from 'lucide-react'
 import { useState } from 'react';
 import {Button} from '../@/components/ui/button';
 import { API } from '@/lib/getAPI';
-import { useRouter } from 'next/navigation';
+import { redirect, useRouter } from 'next/navigation';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import Link from 'next/link';
 import { ErrorToaster, SuccessToaster } from './Toasts';
@@ -20,11 +20,12 @@ export default function RoomCard({room}:any) {
     async function deleteroom(){
         try
         {
-            const response = await API<any>(`rooms/${room.id}`, "DELETE");
+            let response = await API<any>(`rooms/${room.id}`, "DELETE");
             if (!response.ok)
             {
                 ErrorToaster("Oops! Something went wrong");
-                // return;
+                router.refresh();
+                return;
             }
             else
             {
@@ -41,7 +42,7 @@ export default function RoomCard({room}:any) {
     }
     return (
     <>
-    <Card className="w-[357.3px] rounded-2xl justify-self-center p-2 space-y-5 hover:text-indigo-600 ">
+    <Card className="w-[357.3px] rounded-2xl justify-self-center p-2 space-y-5 hover:text-indigo-600" onClick={() => (redirect(`rooms/${room.id}`))}>
     <CardHeader className="justify-between flex flex-row items-center gap-2 p-0 font-bold">
         <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-gray-500 shrink-0" />

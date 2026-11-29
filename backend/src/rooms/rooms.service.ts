@@ -13,12 +13,14 @@ export class CreatRoomService{
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                // room: {
-                // create: {
-                //     userid: id,
-                // }}
             },
         });
+    }
+    async getroominfo(id: string){
+        const roominfo = await this.prisma.room.findUnique({where : {id: id}})
+        if (!roominfo)
+            throw new NotFoundException("Room Not Found");
+        // return this.prisma.room.f
     }
     async getAllRooms(){
         return this.prisma.room.findMany({
@@ -28,7 +30,7 @@ export class CreatRoomService{
     async deleteroom(id: string) {
         const room = await this.prisma.room.findUnique({where: {id}});
         if (!room)
-            throw new NotFoundException("ID NOT FOUND");
+            throw new NotFoundException("Id Not Found");
         return this.prisma.room.delete({where: {id}});
     }
 }
