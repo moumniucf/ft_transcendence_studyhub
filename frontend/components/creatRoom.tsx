@@ -16,6 +16,7 @@ import {Select,
 import { useState } from 'react';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
+import { ErrorToaster, SuccessToaster } from './Toasts';
 
 const categories = [
     "Computer Science",
@@ -37,6 +38,7 @@ export default function CreateRoom()
     const[category,setCategory] = useState<string | null>("");
     const[description,setDescription] = useState("");
     const[open,setOpen] = useState(false);
+    const[IsLoading,setIsLoading] = useState(false);
 
     function resetStat(){
         setRoomName("");
@@ -44,33 +46,40 @@ export default function CreateRoom()
         setDescription("");
     }
 
-async function handleSubmit(e:any) {
-  e.preventDefault();
-  if (!roomName.trim() || !category) 
+    async function handleSubmit(e:any) {
+    e.preventDefault();
+    if (IsLoading ||!roomName.trim() || !category) 
     return;
-  try{
+    setIsLoading(true)
+      try{
     const response = await API<any>("rooms", "POST", {name:roomName.trim(), category, description:description.trim()})
     if (!response.ok)
     {
-        console.error("ERROR", response.error);
-        return;
+        ErrorToaster("Oops! Something went wrong");
+        // router.refresh();
+        // return;
     }
-    resetStat();
-    setOpen(false);
-    router.refresh();
-  }
-  catch(error)
-  {
-    if (isRedirectError(error)) throw error;
-    console.error("Network Error:", error);
-  }
-
-}
+    else
+    {
+        resetStat();
+        setOpen(false);
+        router.refresh();
+        SuccessToaster("Room Created Successfully");
+        console.log()
+    }
+      }
+      catch(error)
+      {
+        if (isRedirectError(error)) throw error;
+        ErrorToaster("Oops! Something went wrong");
+      }
+      finally{
+        setIsLoading(false);
+      }
+    }
     return (<>
     <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger>
-            <Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>
-        </DialogTrigger>
+        <DialogTrigger render={<Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>} />
         <DialogContent className="w-md bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
             <DialogHeader>
@@ -98,7 +107,7 @@ async function handleSubmit(e:any) {
             </SelectContent>
             </Select>
             <div className="flex justify-center">
-                <Button className=" w-60 bg-[#615fff] text-white" disabled={!roomName.trim() || !category}  type="submit">Create Room</Button>
+                <Button className=" w-60 bg-[#615fff] text-white" disabled={IsLoading ||!roomName.trim() || !category}  type="submit">Create Room</Button>
             </div>
         </form>
         </DialogContent>
