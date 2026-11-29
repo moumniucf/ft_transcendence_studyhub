@@ -10,6 +10,7 @@ import { API } from '@/lib/getAPI';
 import { useRouter } from 'next/navigation';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import Link from 'next/link';
+import { ErrorToaster, SuccessToaster } from './Toasts';
 
 
 
@@ -22,15 +23,20 @@ export default function RoomCard({room}:any) {
             const response = await API<any>(`rooms/${room.id}`, "DELETE");
             if (!response.ok)
             {
-                console.log("Delete Error", response.error);
-                return;
+                ErrorToaster("Oops! Something went wrong");
+                // return;
             }
-            router.refresh();
+            else
+            {
+                router.refresh();
+                SuccessToaster("Room Deleted Successfully");
+            
+            }
         }
         catch(error)
         {
             if (isRedirectError(error)) throw error;
-                console.error("Network Error:", error);
+            ErrorToaster("Oops! Something went wrong");
         }
     }
     return (
