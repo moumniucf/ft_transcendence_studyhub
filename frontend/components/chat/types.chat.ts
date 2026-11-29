@@ -1,7 +1,5 @@
 
 export interface iMessageItem {
-    id: string;
-    roomId: string;
     senderId: string;
     senderName: string;
     content: string;

@@ -3,8 +3,14 @@
 import { useFriends } from "@/hooks/use-friends";
 import { API } from "@/lib/getAPI";
 import { FriendItem } from "./friends-item";
+import { SearchDto } from "@/lib/types";
 
-export function FriendsList() {
+interface FriendsListProps {
+    lastMessage: string;
+    onSelect: (friend: SearchDto) => void;
+}
+
+export function FriendsList({ lastMessage, onSelect }: FriendsListProps) {
     const { friends } = useFriends();
 
     return (
@@ -13,10 +19,8 @@ export function FriendsList() {
                 <FriendItem
                     key={friend.id}
                     friend={friend}
-                    lastMessage="Hi How Are You??"
-                    onSelect={() => {
-                        console.log(`Click To Friend ${friend.username}`);
-                    }}
+                    lastMessage={lastMessage}
+                    onSelect={onSelect}
                 />
             ))}
         </div>

@@ -7,21 +7,38 @@ import { throwError } from "rxjs";
 @Injectable()
 export class CreatRoomService{
     constructor(private prisma: PrismaService) {}
-    async creatroom(id :string, dto: CreatRoomDto){
-        return this.prisma.room.create({
+    async creatroom(userId :string, dto: CreatRoomDto){
+        const room = await this.prisma.room.create({
             data: {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
+                chat: {
+                    create: {
+                        type: 'ROOM',
+                    }
+                }
                 // room: {
                 // create: {
                 //     userid: id,
                 // }}
             },
+            include: {
+                chat: true, 
+            },
         });
+
+        const chatParticipant = await this.prisma.chatParticipant.create({
+            data: {
+                chatId: room.chatId,
+                userId: userId,
+            },
+        });
+
+        return room;
     }
     async getAllRooms(){
-        return this.prisma.room.findMany({
+        return await this.prisma.room.findMany({
             orderBy: {createdAt: 'desc'},
         });
     }

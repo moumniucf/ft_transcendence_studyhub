@@ -20,8 +20,8 @@ export function FriendItem({ friend, lastMessage, onSelect}:
     const handleClick = () => {
         onSelect(friend);
         console.log(`user Click on Friend: ${friend.username}`);
-
     }
+
 
     return (
 

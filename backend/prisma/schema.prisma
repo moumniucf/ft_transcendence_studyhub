@@ -48,9 +48,9 @@ model User {
 
 	participants	 ChatParticipant[]
 	messages		 Message[]
-  editNoteUser     EditNote[]
-  user Members[]
-  notes            Note[]
+	editNoteUser     EditNote[]
+	user Members[]
+	notes            Note[]
 }
 
 model FriendRequest {
@@ -129,12 +129,14 @@ model File {
 }
 
 model Room  {
-  id          String       @id @default(uuid())
-  name        String
-  description String?
-  category    String
-  createdAt   DateTime  @default(now())
+  id			String       @id @default(uuid())
+  name			String
+  description	String?
+  category		String
+  createdAt		DateTime  @default(now())
 
+  chatId		String      @unique
+  chat			Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   room Members[]
 }
@@ -170,25 +172,9 @@ model Dashboard {
 
 
 
-
-
-
-
 enum ChatType {
   DIRECT
   ROOM
-}
-
-
-
-
-model Room  {
-	id          String       @id @default(uuid())
-	name        String
-	description String?
-	category    String
-	chatId		String      @unique
-	chat		Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
 }
 
 

@@ -1,13 +1,6 @@
 
+import './RoomChat.css';
 
-// .chat-header {
-//     padding: 14px 16px;
-//     border-bottom: 1px solid #e5e7eb;
-//     font-weight: 600;
-//     font-size: 0.95rem;
-//     color: #111827;
-//     background-color: #f9fafb;
-// }
 
 export function HeaderChatWindow({friendName}: {friendName?: string })
 {
