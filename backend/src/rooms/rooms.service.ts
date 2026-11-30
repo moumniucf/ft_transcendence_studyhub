@@ -2,11 +2,15 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
 import { ChatType } from "../generated/prisma/enums.js";
+import { FilesService } from "../files/files.service.js";
 
 
 @Injectable()
 export class CreatRoomService{
-    constructor(private prisma: PrismaService) {}
+    constructor(
+        private prisma: PrismaService,
+        private readonly filesService: FilesService,
+    ) {}
  async creatroom(userId :string, dto: CreatRoomDto){
         const room = await this.prisma.room.create({
             data: {
@@ -53,8 +57,16 @@ export class CreatRoomService{
     }
     async deleteroom(id: string) {
         const room = await this.prisma.room.findUnique({where: {id}});
+
         if (!room)
             throw new NotFoundException("Id Not Found");
-        return this.prisma.room.delete({where: {id}});
+
+        const storageKeys = await this.filesService.getRoomFileStorageKeys(id); //* added for youssef you can remove that comment once you read it
+
+        const deletedRoom = await this.prisma.room.delete({where: {id}});
+
+        await this.filesService.removePhysicalFiles(storageKeys); //* added for youssef you can remove that comment once you read it
+
+        return deletedRoom
     }
 }
