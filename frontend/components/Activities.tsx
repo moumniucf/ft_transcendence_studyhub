@@ -10,6 +10,7 @@ import { RxEnter } from "react-icons/rx";
 import { TbNotes } from "react-icons/tb";
 import { isToday, format, isYesterday, differenceInCalendarDays } from "date-fns";
 import { NoResult } from "./NoResult";
+import { TfiLock } from "react-icons/tfi";
 
 function getActionIcon(action: string) {
 	switch (action) {
@@ -44,10 +45,10 @@ function getCreateTime(created: string) {
 	return time.toDateString();
 }
 
-export async function Activities() {
+export async function Activities({ path }: { path: string }) {
 	let res;
 	try {
-		res = await API<{ data: ActivityLogs[] }>("activity-logs", "GET")
+		res = await API<{ data: ActivityLogs[] }>(path, "GET")
 	}
 	catch (error) {
 		if (isRedirectError(error)) throw error;
@@ -56,13 +57,25 @@ export async function Activities() {
 
 	if (!res.ok) {
 		if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
+		else if (res.status === 403) {
+			return (
+				<div className="flex flex-col bg-white rounded-xl border border-gray-200">
+					<p className=" px-5 py-3.5 border-b text-[16px] font-semibold border-gray-200">Recent Activity</p>
+					<NoResult
+						Icon={TfiLock}
+						title="Activity is private"
+						desc="You don't have permission to view this user's recent activity"
+					/>
+				</div>
+			);
+		}
 		else return <ErrorPage />
 	}
 	const { data } = res.data;
 
 	return (
-		<div className="flex flex-col bg-white rounded-xl border border-gray-200">
-			<p className=" px-5 py-3.5 border-b text-[16px] font-semibold border-gray-100">Recent Activity</p>
+		<div className="flex flex-col bg-white rounded-xl border border-gray-200 h-100 overflow-y-scroll">
+			<p className="px-5 py-3.5 border-b text-[16px] font-semibold border-gray-100">Recent Activity</p>
 			{
 
 				<div className="flex flex-col">
@@ -71,10 +84,10 @@ export async function Activities() {
 							data.map(activity => (
 								<div key={activity.id} className="flex items-center py-3 border-t border-t-gray-100">
 									{getActionIcon(activity.action)}
-									<div>
+									<div className="w-full">
 										<p
 											title={activity.message}
-											className="max-md:w-50 max-md:truncate text-[14px] text-gray-800"
+											className="w-9/10 truncate text-[14px] text-gray-800"
 										>
 											{activity.message}
 										</p>

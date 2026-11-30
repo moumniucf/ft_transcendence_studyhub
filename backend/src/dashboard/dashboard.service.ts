@@ -96,7 +96,7 @@ export class DashboardService {
 		return {
 			week,
 			studying: this.toHours(data[today]),
-			remaining: Math.max(0, 24 - this.toHours(data[today])),
+			// remaining: Math.max(0, 24 - this.toHours(data[today])),
 			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
 			files,
 			friends,
