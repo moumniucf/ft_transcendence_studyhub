@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
-import { ChatType } from "../generated/prisma/enums.js";
+// import { ChatType } from "../generated/prisma/enums.js";
 
 
 @Injectable()
@@ -13,30 +13,35 @@ export class CreatRoomService{
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                chat: {
-                    create: {
-                        type: ChatType.ROOM,
-                    }
-                },
+                ownerId: userId,
                 note:{
-                    create:{
-                        ownerId: userId,
-                    }
+                    create: {
+                        content: [
+                            { type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
+                            { type: "paragraph","content": [] }
+                        ]
+                    } 
                 },
+                // chat: {
+                //     create: {
+                //         type: ChatType.ROOM,
+                //     }
+                // },
+               
             },
-            include: {
-                chat: true,
-                note: true, 
-            },
+        //     include: {
+        //         // chat: true,
+        //         note: true, 
+        //     },
         });
 
 
-        const chatParticipant = await this.prisma.chatParticipant.create({
-            data: {
-                chatId: room.chatId,
-                userId: userId,
-            },
-        });
+        // const chatParticipant = await this.prisma.chatParticipant.create({
+        //     data: {
+        //         // chatId: room.chatId,
+        //         userId: userId,
+        //     },
+        // });
 
         return room;
     }

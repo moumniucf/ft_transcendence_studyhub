@@ -36,6 +36,7 @@ model User {
 	createdAt        DateTime        @default(now())
 	updatedAt        DateTime        @updatedAt
 	hasNotification  Boolean         @default(false)
+
 	sentRequests     FriendRequest[] @relation("Sender")
 	receivedRequests FriendRequest[] @relation("Receiver")
 	user1            Friends[]       @relation("User1")
@@ -46,11 +47,12 @@ model User {
 
 	dashboards       Dashboard[]     @relation("dashboard")
 
-	participants	 ChatParticipant[]
-	messages		 Message[]
-  editNoteUser     EditNote[]
-  user Members[]
-  notes            Note[]
+	// participants	 ChatParticipant[]
+	// messages		 Message[]
+    user  			 Members[]
+
+	room			 Room[]
+    edits            EditNote[]
 }
 
 model FriendRequest {
@@ -78,24 +80,49 @@ model ActivityLogs {
 	createdAt DateTime @default(now())
 }
 
+model Room  {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
+
+  ownerId     String
+  owner		  User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+//   chatId      String    @unique
+//   chat		  Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  members Members[]
+  note	Note?
+}
+
 model Note {
-  id      String @id @default(uuid())
-  content Json?
+  id		String @id @default(uuid())
+  content	Json?
 
-  ownerId String
-  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  roomId	String @unique
+  room		Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt	DateTime @default(now())
+  updatedAt	DateTime @updatedAt
+
+  edits		EditNote[]
 }
 
 model EditNote {
-  id           String @id @default(uuid())
-  content      Json
-  roomId       String
-  userId       String
-  //editNoteRoom Room   @relation("room", fields: [roomId], references: [id], onDelete: Cascade)
-  editNoteUser User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id		String @id @default(uuid())
+  content	Json
+
+  ownerId	String
+  owner 	User	@relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  noteId	String
+  note 	    Note	@relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([noteId])
 }
 
 model Category {
@@ -122,19 +149,6 @@ model File {
   storageKey  String    @unique
   mimeType    String
   @@index([uploaderId])
-}
-
-model Room  {
-  id          String    @id @default(uuid())
-  name        String
-  description String?
-  category    String
-  createdAt   DateTime  @default(now())
-
-  chatId      String    @unique
-  chat		  Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
-
-  room Members[]
 }
 
 model Members{
@@ -168,47 +182,47 @@ enum ChatType {
   ROOM
 }
 
-model Chat {
-  id			String   @id @default(uuid())
-  type			ChatType @default(DIRECT)
+// model Chat {
+//   id			String   @id @default(uuid())
+//   type			ChatType @default(DIRECT)
 
-  createdAt		DateTime @default(now())
+//   createdAt		DateTime @default(now())
 
-  room			Room[]
+//   room			Room[]
 
-  lastMessageId	String? @unique
-  lastMessage	Message? @relation("LastMessageRelation", fields: [lastMessageId], references: [id])
+//   lastMessageId	String? @unique
+//   lastMessage	Message? @relation("LastMessageRelation", fields: [lastMessageId], references: [id])
 
 
-  messages		Message[] @relation("ChatMessagesRelation")
-  participants	ChatParticipant[]
-}
+//   messages		Message[] @relation("ChatMessagesRelation")
+//   participants	ChatParticipant[]
+// }
 
-model Message {
-  id		String   @id @default(uuid())
-  text		String
-  createdAt	DateTime @default(now())
+// model Message {
+//   id		String   @id @default(uuid())
+//   text		String
+//   createdAt	DateTime @default(now())
 
-  chatId	String
-  chat		Chat     @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
+//   chatId	String
+//   chat		Chat     @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
 
-  senderId	String
-  sender	User     @relation(fields: [senderId], references: [id])
+//   senderId	String
+//   sender	User     @relation(fields: [senderId], references: [id])
 
-  chatAsLastMessage Chat? @relation("LastMessageRelation")
-}
+//   chatAsLastMessage Chat? @relation("LastMessageRelation")
+// }
 
-model ChatParticipant {
-	id			String	@id @default(uuid())
-	userId		String
-	chatId		String
-	joinedAt	DateTime @default(now())
-	lastReadAt	DateTime?
+// model ChatParticipant {
+// 	id			String	@id @default(uuid())
+// 	userId		String
+// 	chatId		String
+// 	joinedAt	DateTime @default(now())
+// 	lastReadAt	DateTime?
 
-	user		User		@relation(fields: [userId], references: [id], onDelete: Cascade)
-	chat		Chat		@relation(fields: [chatId], references: [id], onDelete: Cascade)
+// 	user		User		@relation(fields: [userId], references: [id], onDelete: Cascade)
+// 	chat		Chat		@relation(fields: [chatId], references: [id], onDelete: Cascade)
 
-	@@unique([userId, chatId])
-}
+// 	@@unique([userId, chatId])
+// }
 
 

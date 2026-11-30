@@ -9,35 +9,31 @@ import { API } from "@/lib/getAPI";
 import { FriendsProvider } from "./chat/providers/friends-provider";
 import SocketProvider from "./chat/providers/socket-provider";
 
-
 export default async function Layout({ children }: { children: React.ReactNode }) {
-	await connection();
+  await connection();
 
-	let res;
+  let res;
 
-	try {
-		res = await API<User>("users/me", "GET");
-	}
-	catch (error) {
-		if (isRedirectError(error)) throw error;
-		return <ErrorPage />
-	}
+  try {
+    res = await API<User>("users/me", "GET");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />;
+  }
 
-	if (!res.ok) {
-		if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout")
+  if (!res.ok) {
+    if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 
-		return <ErrorPage />
-	}
+    return <ErrorPage />;
+  }
 
-	return (
-			<CurrentUserProvider user={res.data}>
-				<SocketProvider>
-				<FriendsProvider>
-					<DashboardLayout>
-						{children}
-					</DashboardLayout>
-					</FriendsProvider>
-				</SocketProvider>
-			</CurrentUserProvider>
-	);
+  return (
+    <CurrentUserProvider user={res.data}>
+      {/* <SocketProvider> */}
+        <FriendsProvider>
+          <DashboardLayout>{children}</DashboardLayout>
+        </FriendsProvider>
+      {/* </SocketProvider> */}
+    </CurrentUserProvider>
+  );
 }

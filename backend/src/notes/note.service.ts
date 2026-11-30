@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
+import { UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
@@ -10,26 +10,30 @@ import { ErrorCode } from '../common/types.js';
 export class NotesService {
   constructor(private readonly prisma: PrismaService) { }
 
-  async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
-    try {
-      await this.prisma.note.create({
-        data: createNoteDto,
-      });
-      return { message: "note created successfully" }
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        if (error.code === "P2025") throw new ConflictException("Note already exists");
-        if (error.code === "P2025") throw new NotFoundException("User not found");
-      }
+  // async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
+  //   try {
+  //     await this.prisma.note.create({
+  //       data: createNoteDto,
+  //     });
+  //     return { message: "note created successfully" }
+  //   } catch (error) {
+  //     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+  //       if (error.code === "P2025") throw new ConflictException("Note already exists");
+  //       if (error.code === "P2025") throw new NotFoundException("User not found");
+  //     }
 
-      throw error;
-    }
-  }
+  //     throw error;
+  //   }
+  // }
 
-  async findById(id: string): Promise<NoteResDto> {
-    // check if id of auth user have permition to read
+  async findByRoomId(roomId: string, userId: string): Promise<NoteResDto> {
     const note = await this.prisma.note.findUnique({
-      where: { id },
+      where: {
+        roomId,
+        room: {
+          room: { some: { userId } } // change later
+        }
+      },
       select: {
         id: true,
         content: true,
@@ -43,15 +47,19 @@ export class NotesService {
     return note;
   }
 
-  async update(id: string, updateNoteDto: UpdateNoteDto) {
-    // check if id of auth user have permition to update
+  async update(noteId: string, userId: string, updateNoteDto: UpdateNoteDto) {
     try {
-      await this.prisma.note.update({
-        where: { id },
+      const { count } = await this.prisma.note.updateMany({
+        where: {
+          id: noteId,
+          room: { ownerId: userId },
+        },
         data: updateNoteDto,
-      })
+      });
 
-      return { message: "Note Updated" };
+      if (count === 0) throw new NotFoundException("note not found");
+
+      return { message: "Note updated successfully" };
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")
         throw new NotFoundException("Note not found");
@@ -60,33 +68,55 @@ export class NotesService {
     }
   }
 
-  async getEditNote(roomId: string, userId: string) {
-    //! check user is owner 
-    const data = await this.prisma.editNote.findMany({
-      where: { roomId },
+  // async getEditNote(roomId: string, userId: string) {
+  //   //! check user is owner 
+  //   const data = await this.prisma.editNote.findMany({
+  //     where: { roomId },
+  //   });
+  //   return { data };
+  // }
+
+
+  async sendEditNote(noteId: string, userId: string, data: Prisma.InputJsonValue) {
+    const note = await this.prisma.note.findFirst({
+      where: {
+        id: noteId,
+        room: {
+          room: { some: { userId } }, // change later
+        },
+      },
+      select: { id: true },
     });
-    return { data };
+
+    if (!note) throw new NotFoundException();
+
+    try {
+      await this.prisma.editNote.create({
+        data: {
+          content: data,
+          ownerId: userId,
+          noteId: note.id,
+        },
+      });
+      return { message: "Note sent successfully" };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError)
+        if (error.code === "P2025") throw new NotFoundException("the Room Note not found");
+
+      throw error;
+    }
   }
 
-
-  async sendEditNote(roomId: string, userId: string, data: Prisma.InputJsonValue) {
-    //! Check if the user is the owner of the room, and if so, reject the request
-    await this.prisma.editNote.create({
-      data: {
-        userId,
-        content: data,
-        roomId
-      }
+  async deleteEditNote(editId: string, userId: string) {
+    const { count } = await this.prisma.editNote.deleteMany({
+      where: {
+        id: editId,
+        note: { room: { ownerId: userId } },
+      },
     });
-    return { message: "Note sent successfully" };
-  }
 
-  async deleteEditNote(userId: string, id: string) {
-    const res = await this.prisma.editNote.count({ where: { id } })
-    if (!res) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "edit note not found" });
-    
-    //! Check if the user is the member of the room, and if so, reject the request
-    await this.prisma.editNote.delete({ where: { id } })
-    return { message: "edit note deleted" };
+    if (count === 0) throw new NotFoundException("the edit note not found");
+
+    return { message: "the edit note deleted" };
   }
-} 
+}
