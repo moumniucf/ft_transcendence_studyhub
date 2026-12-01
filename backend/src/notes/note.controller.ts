@@ -32,10 +32,10 @@ export class NotesController {
     return this.notesService.update(noteId, userId, updateNoteDto);
   }
 
-  // @Get("get-edits/:id")
-  // getEditNote(@Param("id", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
-  //   return this.notesService.getEditNote(roomId, userId);
-  // }
+  @Get("get-edits/:roomId")
+  getEditNote(@Param("roomId", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
+    return this.notesService.getEditNote(roomId, userId);
+  }
 
   @Post("send-edits/:roomid")
   sendEditNote(@Param('roomid', ParseUUIDPipe) roomId: string, @User("id") userId: string, @Body() content: UpdateNoteDto) {

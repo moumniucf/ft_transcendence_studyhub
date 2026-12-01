@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -68,13 +68,22 @@ export class NotesService {
     }
   }
 
-  // async getEditNote(roomId: string, userId: string) {
-  //   //! check user is owner 
-  //   const data = await this.prisma.editNote.findMany({
-  //     where: { roomId },
-  //   });
-  //   return { data };
-  // }
+  async getEditNote(roomId: string, userId: string) {
+    const room = await this.prisma.room.findUnique({
+      where: { id: roomId },
+      select: { ownerId: true },
+    });
+
+    if (!room) throw new NotFoundException('Room not found');
+    if (room.ownerId !== userId) throw new ForbiddenException('Only the owner can view edit requests');
+
+    const data = await this.prisma.editNote.findMany({
+      where: { note: { roomId } },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return { data };
+  }
 
 
   async sendEditNote(noteId: string, userId: string, data: Prisma.InputJsonValue) {
@@ -82,7 +91,7 @@ export class NotesService {
       where: {
         id: noteId,
         room: {
-          room: { some: { userId } }, // change later
+          members: { some: { userId } },
         },
       },
       select: { id: true },

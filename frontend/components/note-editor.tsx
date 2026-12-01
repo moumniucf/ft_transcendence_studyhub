@@ -27,6 +27,15 @@ export default function NoteEditor({
   const [resetKey, setResetKey] = useState(0);
   const router = useRouter();
 
+
+  const actions = {
+    solve: { label: "Solve", onClick: handleDelete },
+    save: { label: "Save", onClick: handleSave },
+    edit: { label: "Send", onClick: handleEdit },
+  } as const;
+
+  const action = state in actions ? actions[state as keyof typeof actions] : null;
+
   async function handleSave() {
     let res;
 
@@ -104,23 +113,13 @@ export default function NoteEditor({
     <>
       <div className="flex flex-col gap-2 rounded-lg border border-gray-300 p-2">
         {head && <span className="text-sm text-gray-500">{head}</span>}
-        {
-          state === "solve" ?
-            <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleDelete}>
-              Solve
-            </button>
-            : state === "save" ?
-              <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleSave}>
-                save
-              </button>
-              : state === "edit" ?
-                <button className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600" onClick={handleEdit}>
-                  send
-                </button>
-                :
-                ""
-              }
-
+        {action &&
+          <button
+            className="w-20 px-4 py-2 bg-indigo-500 rounded-md cursor-pointer text-gray-100 hover:bg-indigo-600"
+            onClick={action.onClick}>
+            {action.label}
+          </button>
+        }
         <div className="flex-1 bg-white border border-gray-200 rounded-md">
           <Editor
             key={resetKey}
