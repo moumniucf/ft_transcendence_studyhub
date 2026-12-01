@@ -20,7 +20,7 @@ import { parseCookie } from 'cookie'
 import { CreateChatDto } from './chat.dto.js';
 import { Role } from '../generated/prisma/enums.js'
 import { FriendReqService } from '../friendReq/friendReq.service.js'
-
+import { StatusService } from '../statusUser/status.service.js';
 
 interface ISocket extends Socket {
 	data: {
@@ -49,11 +49,11 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		private readonly usersService: UsersService,
 		private readonly configService: ConfigService,
 		private readonly friendReqService: FriendReqService,
+		private readonly statusService: StatusService,
 	) { }
 
 	@WebSocketServer()
 	server: Server;
-	private activeUsers = new Map<string, Set<string>>();
 
 	private readonly logger = new Logger(ChatGateway.name);
 
@@ -68,16 +68,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	handleStatusUsers(client: ISocket)
 	{
-		if (this.activeUsers.has(client.data.userId))
+		
+		if (this.statusService.activeUsers.has(client.data.userId))
 		{
-			this.activeUsers.get(client.data.userId)?.add(client.id);
+			this.statusService.activeUsers.get(client.data.userId)?.add(client.id);
 		}
 		else
 		{
-			this.activeUsers.set(client.data.userId, new Set([client.id]));
+			this.statusService.activeUsers.set(client.data.userId, new Set([client.id]));
 			this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 					userId: client.data.userId,
-					status: 'online',
+					status: true,
 				});
 		}
 
@@ -86,19 +87,19 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		client.on('disconnecting', () => {
 			const customRooms = [...client.rooms].filter((room) => room !== client.id);
 
-			if (this.activeUsers.has(client.data.userId))
+			if (this.statusService.activeUsers.has(client.data.userId))
 			{
-				if (this.activeUsers.get(client.data.userId)?.size === 1)
+				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
 				{
-					this.activeUsers.delete(client.data.userId);
+					this.statusService.activeUsers.delete(client.data.userId);
 					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 						userId: client.data.userId,
-						status: 'offline',
+						status: false,
 					});
 				}
 				else
 				{
-					this.activeUsers.get(client.data.userId)?.delete(client.id);
+					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
 				}
 			}
 
@@ -152,7 +153,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	@SubscribeMessage(CHAT_EVENTS.PRESENCE_LIST)
 	presenceList(@Ack() ack: ( res: {status: string, data: any} ) => void)
 	{
-		ack({status: "ok", data: Array.from(this.activeUsers.keys()) });
+		ack({status: "ok", data: Array.from(this.statusService.activeUsers.keys()) });
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
@@ -229,12 +230,13 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		if (Message.status !== 'sent')
 			return { status: 'error', message: 'Message Not Saved In database'};
 
-		if (this.activeUsers.has(createChat.friendId))
+		if (this.statusService.activeUsers.has(createChat.friendId))
 		{
-			const socketIds = this.activeUsers.get(createChat.friendId);
+			console.log("CLient Connected");
+			const socketIds = this.statusService.activeUsers.get(createChat.friendId);
 
 			socketIds?.forEach((socketId) => {
-				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_SEND, Message);
+				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
 			})
 		}
 		else
@@ -257,7 +259,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		if (Message.status !== 'sent')
     		return {status: 'error', message: 'Message Not Saved In database'};
 		
-		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_SEND, Message);
+		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
 
 
 		return Message;
@@ -290,27 +292,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 
 	}
-
-
-	// @SubscribeMessage(CHAT_EVENTS.CHAT_HISTORY)
-	// async handleChatHistory(@ConnectedSocket() client: Socket,
-	// @MessageBody() roomId: string,
-	// @Ack() ack: (res: { status: string; data?: any; message?: string }) => void)
-	// {
-	// 	if (!client.rooms.has(roomId)) {
-	// 		ack({status: 'error', message: 'Unauthorized: client is not in room'});
-	// 		return;
-	// 	}
-	// 	try {
-	// 		const ChatHistory = await this.messagesService.findByRoom(roomId);
-
-	// 		ack({ status: 'sent', data: ChatHistory });
-	// 	} catch (error) {
-	// 		console.error(error);
-	// 		ack({status: 'error', message: 'Failed to save message'});
-	// 	}
-	// }
-
 
 
 }

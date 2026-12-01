@@ -17,7 +17,7 @@ export class ChatController {
 	@Get(':chatId/messages')
 	async getChatHistory(
 		@Param('chatId') chatId: string,
-		@User() userId: string,
+		@User('id') userId: string,
 		@Query('limit') limit?: string,
 		@Query('cursor') cursor?: string,
 	) {
@@ -36,7 +36,7 @@ export class ChatController {
 	@Post('direct/:targetUserId')
 	async startDirectChat(
 		@Req() req: any,
-		@User() userId: string,
+		@User('id') userId: string,
 		@Param('targetUserId') targetUserId: string,
 	) {
 		if (!userId) {

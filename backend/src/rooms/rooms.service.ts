@@ -30,7 +30,6 @@ export class CreatRoomService{
             },
         });
 
-
         const chatParticipant = await this.prisma.chatParticipant.create({
             data: {
                 chatId: room.chatId,
@@ -47,7 +46,7 @@ export class CreatRoomService{
         // return this.prisma.room.f
     }
     async getAllRooms(){
-        return this.prisma.room.findMany({
+        return await this.prisma.room.findMany({
             orderBy: {createdAt: 'desc'},
         });
     }
