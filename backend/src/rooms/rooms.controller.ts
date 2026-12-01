@@ -31,4 +31,8 @@ export class RoomsController {
     leaveRoom(@Param("id") roomId: string, @User("id") userId: string) {
         return this.roomsService.leaveRoom(roomId, userId);
     }
+    @Get(":id/chats")
+    getUserJoinedChatIds(@Param("id") userId:string){
+        return this.roomsService.getUserJoinedChatIds(userId);
+    }
 }
