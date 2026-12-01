@@ -9,7 +9,7 @@ import { FriendsContext } from "../contexts/friends-context";
 
 export function FriendsProvider({ children }: {children: React.ReactNode})
 {
-    const [friends, setFriends] = useState<SearchDto[]>([]);
+    const [friends, setFriends] = useState<Map<string, SearchDto>>(new Map());
 
     return (<FriendsContext.Provider value={{friends, setFriends}}>
         {children}

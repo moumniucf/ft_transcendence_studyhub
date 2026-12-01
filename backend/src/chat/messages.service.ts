@@ -61,8 +61,50 @@ export class MessagesService
 				id: true
 			}
 		});
+	}
 
+	async getLastMessagesUsers(currentUserId: string, friendsIds: string[]) {
+		const chats = await this.prisma.chat.findMany({
+			where: {
+				type: 'DIRECT',
+				AND: [
+					{
+						participants: {
+							some: {
+								userId: currentUserId
+							}
+						}
+					},
+					{
+						participants: {
+							some: {
+								userId: {
+									in: friendsIds,
+								}
+							}
+						}
+					}
+				]
+			},
 
+			select: {
+				id: true,
+				lastMessage: true,
+				participants: {
+					where: {
+						userId: {
+							in: friendsIds
+						}
+					},
+					select: {
+						userId: true
+					}
+				}
+			}
+
+		});
+
+		return chats;
 	}
 
 	async getUserChats(userId: string)
@@ -93,6 +135,8 @@ export class MessagesService
 				userId: userId,
 			} },
 		});
+		console.log("chatId: ", chatId);
+		console.log("userId: ", userId);
 		return (participant !== null);
 	}
 

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { Dispatch, SetStateAction, useContext } from "react";
-import { iMessageItem } from "./types.chat";
+import React, { Dispatch, SetStateAction, useContext, useState } from "react";
+import { SendMessagePayload } from "./types.chat";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { toast } from "sonner";
 import { ErrorToaster } from "../Toasts";
@@ -15,40 +15,31 @@ import './RoomChat.css';
 interface InputChat {
     text: string;
     setText: Dispatch<SetStateAction<string>>;
-    setMessages: React.Dispatch<React.SetStateAction<iMessageItem[]>>;
+    setMessages: React.Dispatch<React.SetStateAction<SendMessagePayload[]>>;
 }
 
 
 
-export function InputChat({text, setText, setMessages}: InputChat)
+export function InputChat({onSend}: {onSend: (text: string) => void})
 {
 
-    function handleSend() {
+    const [text, setText] = useState("");
 
+    function handleSend()
+    {
         const content = text.trim();
-        const user = useContext(CurrentUserContext);
 
-        if (!user)
-        {
-            ErrorToaster("Message Cant Send");
-            return ;
-        }
+        console.log(content);
 
         if (!content) return;
 
-        const ownMsg: iMessageItem = {
-            senderId: user.id,
-            senderName: user?.username,
-            content: content,
-        }
-
-        setMessages(prev => [...prev, ownMsg]);
+        onSend(content);
         setText('');
     }
-    
 
 
-    return (<div className='chat-input-area'>
+
+    return (<div className='chat-input-area h-16 shrink-0'>
         <input className='chat-input' value={text} 
         onChange={e => setText(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' ) handleSend(); }}/>

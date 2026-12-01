@@ -1,54 +1,197 @@
-import { useEffect, useRef, useState } from "react";
-import { iMessageItem } from "./types.chat";
+import { useContext, useEffect, useRef, useState } from "react";
+import { CHAT_EVENTS, MessageDto, SendMessagePayload, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { HeaderChatWindow } from "./chat-header";
 import { ChatWindow } from "./chat-window";
 import { InputChat } from "./chat-input";
 import { API } from "@/lib/getAPI";
 import { toast } from "sonner";
+import { CurrentUserContext } from "@/lib/auth-provider";
+import { ErrorToaster } from "../Toasts";
+import { useSocket } from "@/hooks/use-socket";
+import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
+import { useFriends } from "@/hooks/use-friends";
 
 
-export function Chat({chatId}: {chatId: string})
+const LIMIT_MESSAGE = 50;
+
+
+export function Chat({chatId, friendName, friendId}: {chatId: (string | null), friendName?: string, friendId?: string})
 {
-    const [messages, setMessages] = useState<iMessageItem[]>([]);
-    const [hasMore, setHasMore] = useState(true);
-    const prevScrollHeightRef = useRef<number | null>(null);
-    const isLoadingRef = useRef(false);
-
-    const shouldScrollBottomRef = useRef(false);
-
-    const [text, setText] = useState<string>('');
-
-
-    useEffect(() => {
-
-        const GetMessages = async () => {
-            try {
-                const older = await API<iMessageItem[]>(`/chat/history?${chatId}`);
-                if (!older.ok)
-                {
-                    return toast.error("Unable to reach the server. Please try again", {
-                    toasterId: "getChat",
-                    });
-                }
-                else
-                {
-                    setMessages(older.data);
-                }
-            } catch (error) {
-                return 
-            }
-
-        }
-
-        GetMessages();
-
-    }, [])
+	const [messages, setMessages] = useState<MessageDto[]>([]);
+	const hasMore = useRef(true);
+	const isLoadingRef = useRef(false);
+	const prevScrollHeightRef = useRef<number | null>(null);
+	const user = useContext(CurrentUserContext);
+	const  socket  = useSocket();
+	const [getData, setGetData] = useState(true);
+	const {friends, setFriends} = useFriends();
 
 
-    return (<div>
-            <HeaderChatWindow />
-            <ChatWindow chatMessage={messages}/>
-            <InputChat text={text} setText={setText} setMessages={setMessages}/>
-        </div>
-    );
+	function updateLastMessage(message: MessageDto)
+	{
+		if (friendId !== undefined)
+		{
+			setFriends(prev => {
+				const update = new Map(prev);
+				const friend = update.get(friendId);
+
+				const massege: SimpleMessageDto = {
+					id: message.id,
+					text: message.text,
+					chatId: message.chatId,
+					createdAt: message.createdAt,
+					senderId: message.sender.id,
+				};
+
+				if (!friend)
+					return prev;
+				update.set(friendId, {
+					...friend,
+					lastMessage: massege,
+				});
+				
+				return update;
+			});
+		}
+	}
+
+	useEffect(() => {
+
+		const GetMessages = async () => {
+
+			if (
+				!chatId ||
+				!getData ||
+				!hasMore.current ||
+				isLoadingRef.current
+			)
+				return;
+
+			isLoadingRef.current = true;
+
+			try {
+				const cursor = messages[0]?.id;
+
+				const older = await API<MessageDto[]>(
+					`chats/${chatId}/messages?limit=${LIMIT_MESSAGE}${cursor ? `&cursor=${cursor}` : ""}`
+				);
+
+				if (!older.ok) {
+					toast.error("Unable to reach the server");
+					return;
+				}
+
+				setMessages(prev => {
+					const merged = new Map<string, MessageDto>();
+
+					for (const message of older.data) {
+						merged.set(message.id, message);
+					}
+
+					for (const message of prev) {
+						merged.set(message.id, message);
+					}
+
+					return Array.from(merged.values());
+				});
+
+				if (older.data.length < LIMIT_MESSAGE) {
+					hasMore.current = false;
+				}
+
+			} catch (error) {
+				console.error(error);
+			} finally {
+				isLoadingRef.current = false;
+				setGetData(false);
+			}
+		};
+
+		GetMessages();
+
+	}, [chatId, getData]);
+
+	function handleSend(content: string) {
+		if (!chatId) return;
+
+		if (socket.status !== 'connected') {
+			toast.error("Socket is disconnected");
+			return;
+		}
+
+		const data: SendMessagePayload = {
+			msg: content,
+			chatId: chatId,
+			friendId: friendId,
+		};
+
+		socket.socket.emit(
+			CHAT_EVENTS.CHAT_SEND,
+			data,
+			(ack: MessageResponse) => {
+				console.log("ACK:", ack);
+
+				if (ack.status === "sent") {
+					setMessages(prev => [...prev, ack.savedMessage]);
+
+
+					updateLastMessage(ack.savedMessage);
+
+				} else {
+					toast.error(
+						ack.message ?? "Failed to send message"
+					);
+				}
+
+
+			}
+		);
+	}
+	
+	useEffect(() => {
+
+		const handleReceiveMessage = (res: MessageResponse) => {
+
+			if (res.status !== 'sent')
+				return ;
+
+			if (res.savedMessage.chatId !== chatId)
+				return ;
+
+			setMessages(prev => [...prev, res.savedMessage]);
+
+			updateLastMessage(res.savedMessage);
+
+		};
+
+		socket.socket.on(CHAT_EVENTS.CHAT_MESSAGE, handleReceiveMessage);
+
+
+		return () => {
+			socket.socket.off(CHAT_EVENTS.CHAT_MESSAGE, handleReceiveMessage);
+		}
+
+
+	}, [socket.socket, chatId]);
+	
+
+	if (chatId)
+	{
+		return (<div className="flex flex-col h-full min-h-0">
+				<HeaderChatWindow friendName={friendName}/>
+				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData}/>
+				
+				<InputChat onSend={handleSend}/>
+			</div>
+		);
+	}
+	else {
+		return (
+			<div className="flex items-center justify-center w-full h-full">
+				<p className="text-gray-400 text-lg font-medium">
+					Select a friend to start chatting
+				</p>
+			</div>
+		);
+	}
 }

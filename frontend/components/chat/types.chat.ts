@@ -1,17 +1,4 @@
 
-export interface iMessageItem {
-    senderId: string;
-    senderName: string;
-    content: string;
-    createdAt?: string;
-}
-
-export interface iSocketAck<T = any> {
-    status: 'ok' | 'error';
-    data?: T;
-    message?: string;
-}
-
 
 
 export interface Member
@@ -22,3 +9,57 @@ export interface Member
     status: 'online' | 'away';
     avatar?: string;
 }
+
+
+
+export const CHAT_EVENTS = {
+    ROOM_JOIN: 'room:join',
+    CHAT_SEND: 'chat:send',
+    CHAT_MESSAGE: 'chat:message',
+    CHAT_HISTORY: 'chat:history',
+    USER_LEFT: 'user:left',
+    PRESENCE_UPDATE: 'presence:update',
+    PRESENCE_LIST: 'presence:list',
+} as const;
+
+
+export interface SendMessagePayload {
+    msg: string;
+    chatId: string;
+    friendId?: string;
+}
+
+export interface MessageDto {
+    id: string;
+    text: string;
+    chatId: string;
+    createdAt: string;
+
+    sender: {
+        id: string;
+        fullname: string;
+        username: string;
+        avatar: string;
+    };
+}
+
+
+export interface SimpleMessageDto {
+    id: string;
+    text: string;
+    chatId: string;
+    createdAt: string;
+    senderId: string;
+}
+
+
+export type MessageResponse =
+    | {
+        status: "sent";
+        savedMessage: MessageDto;
+    }
+    | {
+        status: "error";
+        message?: string;
+        data?: string;
+    };

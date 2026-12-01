@@ -29,7 +29,9 @@
     font-size: 0.9rem;
     outline: none;
     color: #111827;
-    background-color: #ffffff
+    background-color: #ffffff;
+    min-width: 30px;
+
 }
 
 .chat-input:focus {
@@ -53,6 +55,7 @@
     display: flex;
     flex-direction: column;
     max-width: 70%;
+    flex-shrink: 1;
 }
 
 .message-wrapper.own {
@@ -78,6 +81,7 @@
     font-size: 0.9rem;
     line-height: 1.4;
     word-wrap: break-word;
+    overflow-wrap: anywhere;
 }
 
 .message-wrapper.own .message-bubble {
@@ -101,6 +105,7 @@
     border-radius: 8px;
     font-weight: 500;
     cursor: pointer;
+    /* min-width: 11px; */
 }
 
 .chat-send-btn:hover {

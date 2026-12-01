@@ -19,103 +19,87 @@ import { Chat } from "@/components/chat/chat";
 
 
 type Id = {
-    id: string,
+		id: string,
 };
 
 
 
-function createBoxPersonInfo() {
-
-}
-
-
-
-function SidebarChat1() {
-
-  const [frinds, setFriends] = useState([]);
-  const [lastMessage, setLastMessage] = useState([]);
-
-  useEffect(() => {
-    // Fetch friends and last messages from the backend
-  }, [lastMessage])
-
-
-  return (<div className="sid-bare bg-amber-950 flex-1">
-         Messages
-    </div>);
-}
-
 
 export default function ChatPage() {
-  
-  const [selectedFriend, setSelectedFriend] = useState<SearchDto | null>(null);
-  const [chatId, setChatId] = useState<string | null>(null);
-  const {friends, setFriends} = useFriends();
-  
-  let varible = 0;
+	
+	const [selectedFriend, setSelectedFriend] = useState<SearchDto | null>(null);
+	const [chatId, setChatId] = useState<string | null>(null);
+	const {friends, setFriends} = useFriends();
+	
 
-  useEffect( () => {
-    const SetDataFriends = async () => {
+	useEffect( () => {
+		const SetDataFriends = async () => {
 
-      try {
-        const res = await API<{data: SearchDto[]}>('all-friends');
+			try {
+				const res = await API<{data: SearchDto[]}>('all-friends');
 
-          if (res.ok)
-          {
-            setFriends(res.data.data);
-          }
-          else
-          {
-            if (isRedirectError(res.error)) throw res.error;
-            return <ErrorPage />
-          }
-      }
-      catch (error) {
-          if (isRedirectError(error)) throw error;
-          return <ErrorPage />
-      }
-    }
+					if (res.ok)
+					{
+						setFriends(new Map(res.data.data.map(friend => [friend.id, friend])));
+					}
+					else
+					{
+						if (isRedirectError(res.error)) throw res.error;
+						return <ErrorPage />
+					}
+			}
+			catch (error) {
+					if (isRedirectError(error)) throw error;
+					return <ErrorPage />
+			}
+		}
 
-    SetDataFriends();
-  
-  }, [varible, setFriends]);
+		SetDataFriends();
+	
+	}, [setFriends]);
 
 
-  const handleSelectFriend = async (friend: SearchDto) => {
-  
-     let res;
-    console.log("handleSelectFriend");
-      try {
-          const res = await API<Id>(
-            `chats/direct/${friend.id}`,
-            "POST"
-          );
+	const handleSelectFriend = async (friend: SearchDto) => {
+	
+		 let res;
+			try {
+					const res = await API<Id>(
+						`chats/direct/${friend.id}`,
+						"POST"
+					);
 
-          console.log(res.status);
-          if (res.ok)
-          {
-            setSelectedFriend(friend);
-            setChatId(res.data.id);
-          }
-          else
-          {
-            if (isRedirectError(res.error)) throw res.error;
-            return <ErrorPage />
-          }
-      }
-      catch (error) {
-          if (isRedirectError(error)) throw error;
-          return <ErrorPage />
-      }
+					if (res.ok)
+					{
+						setSelectedFriend(friend);
+						setChatId(res.data.id);
+					}
+					else
+					{
+						if (isRedirectError(res.error)) throw res.error;
+						return <ErrorPage />
+					}
+			}
+			catch (error) {
+					if (isRedirectError(error)) throw error;
+					return <ErrorPage />
+			}
 
-  }
-  
+	}
+	
 
-  return (
-    <div>
-      {chatId ? 
-          <Chat chatId={chatId}/>
-          : <FriendsList lastMessage="Hello This Just A fix Message" onSelect={handleSelectFriend} />}
-    </div>
-  );
+	return (
+		<div className="flex w-full h-full min-h-0">
+					<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r border-r ${chatId ? "hidden" : "block"}`}>
+						<FriendsList onSelect={handleSelectFriend} />
+					</div>
+						<div className="flex-1 min-w-0 min-h-0">
+							<Chat
+								key={chatId ?? "empty"}
+								chatId={chatId}
+								friendName={selectedFriend?.username}
+								friendId={selectedFriend?.id}
+							/>
+					</div>
+		</div>
+	);
 }
