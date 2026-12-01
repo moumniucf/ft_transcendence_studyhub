@@ -5,7 +5,8 @@ import {
     MinLength,
     IsOptional,
     IsInt,
-    MaxLength
+    MaxLength,
+    Max
 
 } from "class-validator";
 
@@ -21,5 +22,6 @@ export class UploadFileDto {
     @Type(() => Number)
     @IsInt()
     @Min(1)
+    @Max(2147483647)
     categoryId?: number
 }

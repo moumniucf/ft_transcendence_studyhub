@@ -23,28 +23,28 @@ enum Actions {
 }
 
 model User {
-	id               String          @id @default(uuid())
-	fullname         String
-	username         String          @unique(map: "username")
-	email            String          @unique
-	password         String?
-	bio              String          @default("I'm new here")
-	avatar           String          @default("/avatars/default-avatar.png")
-	role             Role            @default(USER)
-	isBlocked        Boolean         @default(false)
-	googleId         String?         @unique
-	createdAt        DateTime        @default(now())
-	updatedAt        DateTime        @updatedAt
-	hasNotification  Boolean         @default(false)
-	sentRequests     FriendRequest[] @relation("Sender")
-	receivedRequests FriendRequest[] @relation("Receiver")
-	user1            Friends[]       @relation("User1")
-	user2            Friends[]       @relation("User2")
-	activityUserLogs ActivityLogs[]  @relation("UserActivity")
-	uploadedFiles    File[]
-	category		 Category[]
-
-	dashboards       Dashboard[]     @relation("dashboard")
+	id                String          @id @default(uuid())
+	fullname          String
+	username          String          @unique(map: "username")
+	email             String          @unique
+	password          String?
+	bio               String          @default("I'm new here")
+	avatar            String          @default("/avatars/default-avatar.png")
+	role              Role            @default(USER)
+	isBlocked         Boolean         @default(false)
+	googleId          String?         @unique
+	createdAt         DateTime        @default(now())
+	updatedAt         DateTime        @updatedAt
+	hasNotification   Boolean         @default(false)
+	sentRequests      FriendRequest[] @relation("Sender")
+	receivedRequests  FriendRequest[] @relation("Receiver")
+	user1             Friends[]       @relation("User1")
+	user2             Friends[]       @relation("User2")
+	activityUserLogs  ActivityLogs[]  @relation("UserActivity")
+	uploadedFiles     File[]
+	category		      Category[]
+  uploadedRoomFiles RoomFile[]
+	dashboards        Dashboard[]     @relation("dashboard")
 
 	participants	 ChatParticipant[]
 	messages		 Message[]
@@ -128,22 +128,39 @@ model File {
   uploadedAt  DateTime  @default(now())
   storageKey  String    @unique
   mimeType    String
+
   @@index([uploaderId])
 }
 
-model Room  {
-  	id          String       @id @default(uuid())
-	ownerId     String       
-  	name        String
-  	description String?
-  	category    String
-  	createdAt   DateTime  @default(now())
-	chatId		String      @unique
-	chat		Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
+model Room {
+  id          String    @id @default(uuid())
+  ownerId     String
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
+  chatId      String    @unique
+  chat        Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
-	noteId Note?
+  noteId      Note?
+  members     Members[]
+  files       RoomFile[]
+}
 
-  	members Members[]
+model RoomFile {
+  id          String    @id @default(uuid())
+  name        String
+  extension   String
+  size        Int?
+  uploaderId  String?
+  uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  roomId      String
+  room        Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  uploadedAt  DateTime  @default(now())
+  storageKey  String    @unique
+  mimeType    String
+
+  @@index([roomId])
 }
 
 model Members{
@@ -155,6 +172,8 @@ model Members{
   isJoined    Boolean   @default(false)
   user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
   room        Room     @relation( fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roomId])
 }
 
 model Dashboard {
