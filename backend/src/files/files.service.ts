@@ -10,7 +10,7 @@ import {
 
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
-import { type File as PrismaFile, Actions, Prisma } from "../generated/prisma/client.js";
+import { Actions, Prisma } from "../generated/prisma/client.js";
 import { fileTypeFromFile } from 'file-type';
 import { extname } from "node:path";
 import { unlink } from "node:fs/promises";
@@ -48,12 +48,34 @@ export class FilesService {
     ){
     }
 
-    private serializeFile(file: PrismaFile){
-        const result = {
-            ...file,
-            size: file.size === null ? null : Number(file.size)
+    async getUserFileStorageKeys(userId: string){
+        const userStorageFiles = await this.prisma.file.findMany({
+            where:{
+                uploaderId: userId,
+            },
+            select:{
+                storageKey: true
+            }
+        })
+        const storageFiles = userStorageFiles.map(file => file.storageKey)
+        return storageFiles;
+    }
+
+    async removePhysicalFiles(storageKeys: string[]){
+        for (const storageKey of storageKeys){
+            const filePath = join(process.cwd(), 'upload', storageKey)
+            try {
+                await unlink(filePath)
+            } catch (error) {
+                const fileSystemError = error as NodeJS.ErrnoException
+                if (fileSystemError.code !== 'ENOENT'){
+                    this.logger.error(
+                        `Failed to delete uploaded file: ${storageKey}`,
+                        error
+                    );
+                }
+            }
         }
-        return result;
     }
 
     private async isValidTextFile(path: string){
@@ -95,7 +117,7 @@ export class FilesService {
                 uploadedAt: 'desc',
             }
         })
-        return files.map(file => this.serializeFile(file))
+        return files;
     }
 
     async getFiles(uploaderId: string){
@@ -105,7 +127,7 @@ export class FilesService {
                 uploadedAt: 'desc'
             }
         })
-        return files.map(file => this.serializeFile(file));
+        return files;
     }
 
     async uploadFile(file: Express.Multer.File, uploaderId: string, body: UploadFileDto){
@@ -128,7 +150,7 @@ export class FilesService {
                 _sum: { size: true}
             })
 
-            const usedStorage = Number(result._sum.size ?? 0) ;
+            const usedStorage = result._sum.size ?? 0;
             const maxStorage = 1024 * 1024 * 1024;
             if (usedStorage + file.size > maxStorage)
                 throw new BadRequestException("Storage limit exceeded. You can store up to 1 GB of files");
@@ -165,7 +187,7 @@ export class FilesService {
                     name: file.originalname,
                     extension: ext,
                     mimeType: expectedMime ?? 'text/plain',
-                    size: BigInt(file.size),
+                    size: file.size,
                     uploaderId: uploaderId,
                     storageKey: file.filename,
                     categoryId: body.categoryId,
@@ -173,7 +195,7 @@ export class FilesService {
                 }
             })
             this.activity.createActivityLog(Actions.UPLOAD_FILE, `Uploaded ${file.originalname}`, uploaderId)
-            return this.serializeFile(createdFile)
+            return createdFile;
 
         } catch (error) {
             try {
@@ -239,7 +261,7 @@ export class FilesService {
             const file = await this.prisma.file.delete({
                 where: { id, uploaderId },
             });
-            return this.serializeFile(file);
+            return file;
         } catch (error) {
             if (
                 error instanceof Prisma.PrismaClientKnownRequestError
@@ -253,7 +275,7 @@ export class FilesService {
 
     async getFileBy(id : string, uploaderId: string){
         const file = await this.findFile(id, uploaderId);
-        return this.serializeFile(file);
+        return file;
     }
 
     async updateFileBy(id : string, uploaderId: string, dto: UpdateFileDto ){
@@ -282,7 +304,7 @@ export class FilesService {
                     categoryId: dto.categoryId,
                 }
             })
-            return this.serializeFile(updatedFile);
+            return updatedFile;
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError){
                 if (error.code === "P2025")
@@ -293,6 +315,5 @@ export class FilesService {
             throw error;
         }
     }
-
 
 }

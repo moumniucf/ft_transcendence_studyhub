@@ -21,14 +21,15 @@ import { randomUUID } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
 import { FriendReqService } from "../friendReq/friendReq.service.js";
+import { FilesService } from "../files/files.service.js";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
   constructor(
     private readonly prisma: PrismaService,
-    private readonly Friend: FriendReqService
-
+    private readonly Friend: FriendReqService,
+    private readonly filesService: FilesService,
   ) { }
 
   async create(data: CreateUserDto) {
@@ -319,6 +320,9 @@ export class UsersService {
 
   async remove(id: string): Promise<MessageResDto> {
     let avatar;
+
+    const storageKeys = await this.filesService.getUserFileStorageKeys(id);
+
     try {
       const user = await this.prisma.user.delete({
         where: { id, role: { not: "OWNER" } },
@@ -332,6 +336,8 @@ export class UsersService {
       throw error;
     }
 
+    await this.filesService.removePhysicalFiles(storageKeys);
+  
     if (avatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), "uploads", "avatars", basename(avatar));
       try {

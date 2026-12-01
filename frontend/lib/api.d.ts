@@ -688,6 +688,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_getAllRooms"];
+        put?: never;
+        post: operations["RoomsController_creatRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RoomsController_deleteroom"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -888,8 +920,12 @@ export interface components {
         UpdateCategoryDto: Record<string, never>;
         UploadFileDto: Record<string, never>;
         UpdateFileDto: Record<string, never>;
+        WeekDayDto: {
+            day: string;
+            hours: number;
+        };
         DashboardDto: {
-            week: string[];
+            week: components["schemas"]["WeekDayDto"][];
             studying: number;
             reminding: number;
             totalHours: number;
@@ -897,6 +933,7 @@ export interface components {
             friends: number;
             room: number;
         };
+        CreatRoomDto: Record<string, never>;
     };
     responses: never;
     parameters: never;
@@ -1940,6 +1977,63 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DashboardDto"];
                 };
+            };
+        };
+    };
+    RoomsController_getAllRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RoomsController_creatRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatRoomDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RoomsController_deleteroom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,85 +1,81 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+	provider = "prisma-client"
+	output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+	provider = "postgresql"
 }
 
 enum Role {
-  USER
-  ADMIN
-  OWNER
+	USER
+	ADMIN
+	OWNER
 }
 
 enum Actions {
-  ACCEPT_FRIEND
-  CREATE_ROOM
-  JOIN_ROOM
-  SHARE_NOTE
-  UPLOAD_FILE
-  // more in future
+	ACCEPT_FRIEND
+	CREATE_ROOM
+	JOIN_ROOM
+	SHARE_NOTE
+	UPLOAD_FILE
+	// more in future
 }
 
 model User {
-  id               String          @id @default(uuid())
-  fullname         String
-  username         String          @unique(map: "username")
-  email            String          @unique
-  password         String?
-  bio              String          @default("I'm new here")
-  avatar           String          @default("/avatars/default-avatar.png")
-  role             Role            @default(USER)
-  isBlocked        Boolean         @default(false)
-  googleId         String?         @unique
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  hasNotification  Boolean         @default(false)
-  sentRequests     FriendRequest[] @relation("Sender")
-  receivedRequests FriendRequest[] @relation("Receiver")
-  user1            Friends[]       @relation("User1")
-  user2            Friends[]       @relation("User2")
-  activityUserLogs ActivityLogs[]  @relation("UserActivity")
-  uploadedFiles    File[]
-  categories       Category[]
-  dashboards       Dashboard[]     @relation("dashboard")
-  notes            Note[]
+	id               String          @id @default(uuid())
+	fullname         String
+	username         String          @unique(map: "username")
+	email            String          @unique
+	password         String?
+	bio              String          @default("I'm new here")
+	avatar           String          @default("/avatars/default-avatar.png")
+	role             Role            @default(USER)
+	isBlocked        Boolean         @default(false)
+	googleId         String?         @unique
+	createdAt        DateTime        @default(now())
+	updatedAt        DateTime        @updatedAt
+	hasNotification  Boolean         @default(false)
+	sentRequests     FriendRequest[] @relation("Sender")
+	receivedRequests FriendRequest[] @relation("Receiver")
+	user1            Friends[]       @relation("User1")
+	user2            Friends[]       @relation("User2")
+	activityUserLogs ActivityLogs[]  @relation("UserActivity")
+	uploadedFiles    File[]
+	category		 Category[]
+
+	dashboards       Dashboard[]     @relation("dashboard")
+
+	participants	 ChatParticipant[]
+	messages		 Message[]
   editNoteUser     EditNote[]
+  user Members[]
+  notes            Note[]
 }
 
 model FriendRequest {
-  id         String @id @default(uuid())
-  receiverId String
-  senderId   String
-  sender     User   @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver   User   @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+	id         String @id @default(uuid())
+	receiverId String
+	senderId   String
+	sender     User   @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+	receiver   User   @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
 }
 
 model Friends {
-  id      String @id @default(uuid())
-  user1Id String
-  user2Id String
-  user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
-  user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+	id      String @id @default(uuid())
+	user1Id String
+	user2Id String
+	user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
+	user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
 }
 
 model ActivityLogs {
-  id        String   @id @default(uuid())
-  action    String
-  message   String
-  userID    String
-  userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-}
-
-// chat
-
-model Message {
-  id       Int      @id @default(autoincrement())
-  sender   String
-  content  String
-  updateAt DateTime @default(now())
+	id        String   @id @default(uuid())
+	action    String
+	message   String
+	userID    String
+	userLogs  User     @relation("UserActivity", fields: [userID], references: [id], onDelete: Cascade)
+	createdAt DateTime @default(now())
 }
 
 model Note {
@@ -118,9 +114,9 @@ model File {
   extension   String
   categoryId  Int?
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  uploaderId  String?
-  uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
-  size        BigInt?
+  uploaderId  String
+  uploader    User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  size        Int?
   description String?
   uploadedAt  DateTime  @default(now())
   storageKey  String    @unique
@@ -128,17 +124,91 @@ model File {
   @@index([uploaderId])
 }
 
-model Dashboard {
-  id           String   @id @default(uuid())
-  userID       String   @unique
-  weekStart    DateTime @default(now())
-  totalSeconds Int      @default(0)
-  Mon          Int      @default(0)
-  Tue          Int      @default(0)
-  Wed          Int      @default(0)
-  Thu          Int      @default(0)
-  Fri          Int      @default(0)
-  Sat          Int      @default(0)
-  Sun          Int      @default(0)
-  dashboard    User     @relation("dashboard", fields: [userID], references: [id], onDelete: Cascade)
+model Room  {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  category    String
+  createdAt   DateTime  @default(now())
+
+  chatId      String    @unique
+  chat		  Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  room Members[]
 }
+
+model Members{
+  id          String @id @default(uuid())
+  userId      String
+  roomId      String
+  leftedAt    DateTime?
+  joinedAt    DateTime   @default(now())
+  isJoined    Boolean   @default(false)
+  user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
+  room        Room     @relation( fields: [roomId], references: [id], onDelete: Cascade)
+}
+
+model Dashboard {
+	id           String   @id @default(uuid())
+	userID       String   @unique
+	weekStart    DateTime @default(now())
+	totalSeconds Int      @default(0)
+	Mon          Int      @default(0)
+	Tue          Int      @default(0)
+	Wed          Int      @default(0)
+	Thu          Int      @default(0)
+	Fri          Int      @default(0)
+	Sat          Int      @default(0)
+	Sun          Int      @default(0)
+	dashboard    User     @relation("dashboard", fields: [userID], references: [id], onDelete: Cascade)
+}
+
+enum ChatType {
+  DIRECT
+  ROOM
+}
+
+model Chat {
+  id			String   @id @default(uuid())
+  type			ChatType @default(DIRECT)
+
+  createdAt		DateTime @default(now())
+
+  room			Room[]
+
+  lastMessageId	String? @unique
+  lastMessage	Message? @relation("LastMessageRelation", fields: [lastMessageId], references: [id])
+
+
+  messages		Message[] @relation("ChatMessagesRelation")
+  participants	ChatParticipant[]
+}
+
+model Message {
+  id		String   @id @default(uuid())
+  text		String
+  createdAt	DateTime @default(now())
+
+  chatId	String
+  chat		Chat     @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
+
+  senderId	String
+  sender	User     @relation(fields: [senderId], references: [id])
+
+  chatAsLastMessage Chat? @relation("LastMessageRelation")
+}
+
+model ChatParticipant {
+	id			String	@id @default(uuid())
+	userId		String
+	chatId		String
+	joinedAt	DateTime @default(now())
+	lastReadAt	DateTime?
+
+	user		User		@relation(fields: [userId], references: [id], onDelete: Cascade)
+	chat		Chat		@relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+	@@unique([userId, chatId])
+}
+
+

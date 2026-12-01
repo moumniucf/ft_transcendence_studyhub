@@ -14,7 +14,7 @@ export default function MyProfile() {
         <StateBox icon={FiClock} title="Hours" total="128" />
         <StateBox icon={FiFileText} title="Files" total="34" />
       </div>
-      <Activities />
+      <Activities path="activity-logs"/>
     </div>
   );
 }

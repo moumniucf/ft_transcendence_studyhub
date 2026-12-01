@@ -7,8 +7,6 @@ export class DashboardService {
 
 	private toHours = (sec: number) => Math.round(sec / 3600);
 
-	//getTotalHours(res: { totalSeconds: number }) { return !res ? 0 : this.toHours(res.totalSeconds) }
-
 	private getStartOfWeek() {
 		const date = new Date();
 
@@ -23,6 +21,8 @@ export class DashboardService {
 		const days = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 }
 		let totalSeconds = 0;
 		const weekStart = this.getStartOfWeek();
+		const weekEnd = new Date(weekStart);
+		weekEnd.setUTCDate(weekStart.getDate() + 7);
 
 		for (const room of data) {
 			const current = new Date(room.joinedAt);
@@ -34,7 +34,7 @@ export class DashboardService {
 				const segmentEnd = endTime < midNight ? endTime : midNight;
 				const sec = Math.max(0, Math.floor((segmentEnd.getTime() - current.getTime()) / 1000));
 				totalSeconds += sec;
-				if (current >= weekStart)
+				if (current >= weekStart && current < weekEnd)
 					days[week[current.getUTCDay()]] += sec;
 				current.setTime(segmentEnd.getTime());
 			}
@@ -82,9 +82,6 @@ export class DashboardService {
 				],
 			},
 		})
-		//const rooms = await this.prisma.room.count({
-		//	where: { userID }
-		//});
 		const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 		const displayOrder = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 		const weekStart = this.getStartOfWeek();
@@ -96,7 +93,7 @@ export class DashboardService {
 		return {
 			week,
 			studying: this.toHours(data[today]),
-			remaining: Math.max(0, 24 - this.toHours(data[today])),
+			// remaining: Math.max(0, 24 - this.toHours(data[today])),
 			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
 			files,
 			friends,
