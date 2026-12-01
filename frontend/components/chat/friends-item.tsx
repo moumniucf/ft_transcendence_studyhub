@@ -20,21 +20,28 @@ export function FriendItem({ friend, lastMessage, onSelect}:
     const handleClick = () => {
         onSelect(friend);
         console.log(`user Click on Friend: ${friend.username}`);
-
     }
 
     return (
 
         <button className="flex w-full items-center gap-3
-            rounded-2xl bg-gray-100 p-3 text-left
+             bg-gray-100 p-2 text-left
             transition-colors hover:bg-gray-300" onClick={handleClick}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
-                MS
-            </span>
+        <span className="relative flex h-12 w-12 shrink-0">
+
+            <img className="items-center justify-center rounded-full" src={friend.avatar}/>
+
+            <span className={`
+                absolute bottom-0 right-0 h-3.5 w-3.5
+                rounded-full border-2 border-white
+                ${friend.status ? "bg-green-500" : "bg-gray-400"}
+            `} />
+
+        </span>
             <span className="min-w-0 flex-1 ">
                 <span className="mb-1 flex items-center gap-2">
                     <span className="font-extrabold">{friend.username}</span>
-                    <span className="font-mono">PM</span>
+                    <span className="font-mono bottom-100 right-100">PM</span>
                 </span>
                 <span className="block truncate text-sm text-gray-500">{lastMessage}</span>
             </span>

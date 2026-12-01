@@ -1,4 +1,7 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { SimpleMessageDto } from "../../chat/chat.dto.js";
+
+
 
 export class GetUsersResDto {
 	//@ApiProperty()
@@ -26,6 +29,12 @@ export class GetUsersResDto {
 
 	@ApiProperty()
 	isBlocked: boolean
+
+	@ApiProperty()
+	status: boolean
+
+	@ApiPropertyOptional({type: SimpleMessageDto})
+	lastMessage?: SimpleMessageDto
 }
 
 export class TotalUsersResDto {
