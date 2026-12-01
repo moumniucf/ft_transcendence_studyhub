@@ -2,32 +2,40 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
 import { ChatType } from "../generated/prisma/enums.js";
+import { FilesService } from "../files/files.service.js";
 
 
 @Injectable()
 export class CreatRoomService {
-    constructor(private prisma: PrismaService) { }
+    constructor(
+        private prisma: PrismaService,
+        private readonly filesService: FilesService,
+    ) { }
+
     async creatroom(userId: string, dto: CreatRoomDto) {
         const room = await this.prisma.room.create({
             data: {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                ownerId: userId,
+                owner: { connect: { id: userId} },
+                note: {
+                    create: {
+                        content: [
+                            { type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
+                            { type: "paragraph", "content": [] }
+                        ]
+                    }
+                },
                 chat: {
                     create: {
                         type: ChatType.ROOM,
                     }
-                },
-                noteId: {
-                    create: {
-                        ownerId: userId,
-                    }
-                },
+                }
             },
             include: {
                 chat: true,
-                noteId: true,
+                note: true,
             },
         });
 
@@ -130,7 +138,11 @@ export class CreatRoomService {
             throw new NotFoundException("Id Not Found");
         if (room.ownerId != userId)
             throw new ForbiddenException({ message: "Only the room owner can delete this room", code: "NOT_ROOM_OWNER" });
-        return this.prisma.room.delete({ where: { id } });
+
+        const storageKeys = await this.filesService.getRoomFileStorageKeys(id);
+        const deletedRoom = await this.prisma.room.delete({ where: { id } });
+        await this.filesService.removePhysicalFiles(storageKeys);
+        return deletedRoom;
     }
     async leaveRoom(roomId: string, userId: string) {
         const existing = await this.prisma.members.findFirst({ where: { roomId, userId, isJoined: true } });

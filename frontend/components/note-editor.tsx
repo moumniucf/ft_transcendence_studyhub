@@ -24,7 +24,7 @@ export default function NoteEditor({
 
 }) {
   const [content, setContent] = useState<PartialBlock[]>(initialContent);
-    const [resetKey, setResetKey] = useState(0);
+  const [resetKey, setResetKey] = useState(0);
   const router = useRouter();
 
   async function handleSave() {

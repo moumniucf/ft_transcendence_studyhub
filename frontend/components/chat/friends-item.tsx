@@ -1,4 +1,4 @@
-import type { SearchDto } from "@/lib/types";
+import type { UserInfoSearch } from "@/lib/types";
 import { useState } from "react";
 
 
@@ -14,7 +14,7 @@ function Chat({ onBack }: {onBack: () => void}) {
 }
 
 export function FriendItem({ friend, lastMessage, onSelect}:
-            {friend :SearchDto, lastMessage: string, onSelect: (searchDto: SearchDto) => void})
+            {friend :UserInfoSearch, lastMessage: string, onSelect: (searchDto: UserInfoSearch) => void})
 {
 
     const handleClick = () => {

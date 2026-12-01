@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import './chatFiend.css'
 import { FriendItem } from "@/components/chat/friends-item";
-import { SearchDto } from "@/lib/types";
+import { UserInfoSearch } from "@/lib/types";
 import { HeaderChatWindow } from "@/components/chat/chat-header";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
@@ -27,7 +27,7 @@ type Id = {
 
 export default function ChatPage() {
 	
-	const [selectedFriend, setSelectedFriend] = useState<SearchDto | null>(null);
+	const [selectedFriend, setSelectedFriend] = useState<UserInfoSearch | null>(null);
 	const [chatId, setChatId] = useState<string | null>(null);
 	const {friends, setFriends} = useFriends();
 	
@@ -36,7 +36,7 @@ export default function ChatPage() {
 		const SetDataFriends = async () => {
 
 			try {
-				const res = await API<{data: SearchDto[]}>('all-friends');
+				const res = await API<{data: UserInfoSearch[]}>('all-friends');
 
 					if (res.ok)
 					{
@@ -59,7 +59,7 @@ export default function ChatPage() {
 	}, [setFriends]);
 
 
-	const handleSelectFriend = async (friend: SearchDto) => {
+	const handleSelectFriend = async (friend: UserInfoSearch) => {
 	
 		 let res;
 			try {
