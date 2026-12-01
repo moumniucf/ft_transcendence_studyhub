@@ -20,6 +20,7 @@ import { User } from "../auth/decorator/user.decorator.js";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { randomUUID } from "node:crypto";
 import { UploadFileDto } from "./dto/upload-file.dto.js";
+import { SearchFileDto } from "./dto/search-file.dto.js";
 
 @Controller('files')
 export class FilesController {
@@ -75,10 +76,10 @@ export class FilesController {
 
     @Get('search')
     searchFiles(
-        @Query('q') query: string,
+        @Query() dto: SearchFileDto,
         @User('id') UploaderId: string
     ){
-        return this.filesService.searchFiles(query, UploaderId);
+        return this.filesService.searchFiles(dto, UploaderId);
     }
 
     @Get(':id')

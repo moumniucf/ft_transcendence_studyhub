@@ -20,6 +20,8 @@ import { join } from "node:path";
 import { stat } from "node:fs/promises";
 import { create } from 'content-disposition';
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
+import { SearchFileDto } from "./dto/search-file.dto.js";
+import { FILES_PER_PAGE } from "./files.constants.js";
 
 const allowedMimeTypes: Readonly<Record<string, string>> = {
     '.pdf':  'application/pdf',
@@ -106,33 +108,44 @@ export class FilesService {
         }
     }
 
-    async searchFiles(query: string | undefined, uploaderId: string){
-        if (query !== undefined && typeof query !== 'string')
-            throw new BadRequestException("Search query must be a string")
-        const trimmedQuery = query?.trim();
-        if (!trimmedQuery)
-            return [];
-        if (trimmedQuery.length > 255)
-            throw new BadRequestException("Search query is too long")
-        const escapedQuery = trimmedQuery
-            .replaceAll("\\", "\\\\")
-            .replaceAll("%", "\\%")
-            .replaceAll("_", "\\_")
-        const files = await this.prisma.file.findMany({
-            where:{
-                uploaderId,
-                name:{
-                    contains: escapedQuery,
-                    mode: 'insensitive',
-                }
-            },
-            omit: { storageKey: true },
-            orderBy:{
-                uploadedAt: 'desc',
+    async searchFiles(dto: SearchFileDto, uploaderId: string){
+        const trimmedQuery = dto.q?.trim();
+        const where: Prisma.FileWhereInput = {
+            uploaderId,
+        }
+        if (trimmedQuery) {
+            const escapedQuery = trimmedQuery
+                .replaceAll("\\", "\\\\")
+                .replaceAll("%", "\\%")
+                .replaceAll("_", "\\_");
+            where.name = {
+                contains: escapedQuery,
+                mode: 'insensitive'
             }
+        }
+
+        if (dto.extension)
+            where.extension = dto.extension;
+        if (dto.categoryId)
+            where.categoryId = dto.categoryId
+
+        const total = await this.prisma.file.count({ where })
+        const files = await this.prisma.file.findMany({
+            where: where,
+            omit: { storageKey: true },
+            orderBy: dto.sortBy === 'size'
+                ? { size: dto.order }
+                : { uploadedAt: dto.order },
+            skip: (dto.page - 1) * FILES_PER_PAGE,
+            take: FILES_PER_PAGE,
+
         })
-        return files;
+        return {
+            files,
+            totalPages: Math.ceil(total / FILES_PER_PAGE)
+        };
     }
+
 
     async getFiles(uploaderId: string){
         const files = await this.prisma.file.findMany({
