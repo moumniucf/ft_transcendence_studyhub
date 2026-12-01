@@ -18,7 +18,7 @@ export class CreatRoomService {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                owner: { connect: { id: userId} },
+                owner: { connect: { id: userId } },
                 note: {
                     create: {
                         content: [
@@ -139,5 +139,12 @@ export class CreatRoomService {
                 leftedAt: true,
             }
         })
+    }
+    async getAllMyRooms(userId: string) {
+        return this.prisma.room.findMany({
+            where: {
+                ownerId: userId
+            }
+        });
     }
 }
