@@ -4,8 +4,6 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { redirect } from 'next/navigation';
 import Dashboard from './GetWeeksData';
 import ErrorPage from '@/components/error-page';
-import MyProfile from '../profile/page';
-import StaticCard from '@/components/staticCard';
 
 export default async function getWeeks(){
     let res;

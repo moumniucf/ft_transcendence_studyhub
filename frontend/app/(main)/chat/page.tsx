@@ -1,83 +1,105 @@
-// "use client";
+"use client";
 
 
-// import { useEffect, useState } from "react";
-// import './chatFiend.css'
-// import { FriendItem } from "@/components/chat/components/friends-item";
-// import { SearchDto } from "@/lib/types";
-// import { HeaderChatWindow } from "@/components/chat/components/chat-header";
-// import { API } from "@/lib/getAPI";
-// import { isRedirectError } from "next/dist/client/components/redirect-error";
-// import ErrorPage from "@/components/error-page";
-// import { useFriends } from "@/hooks/use-friends";
-
-
-
-
-// type Id = {
-//     id: string,
-// };
+import { useEffect, useState } from "react";
+import './chatFiend.css'
+import { FriendItem } from "@/components/chat/friends-item";
+import { UserInfoSearch } from "@/lib/types";
+import { HeaderChatWindow } from "@/components/chat/chat-header";
+import { API } from "@/lib/getAPI";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import ErrorPage from "@/components/error-page";
+import { useFriends } from "@/hooks/use-friends";
+import { FriendsList } from "@/components/chat/friends-list";
+import { UserExclamationPoint } from "lucide-react";
+import { ChatWindow } from "@/components/chat/chat-window";
+import { Chat } from "@/components/chat/chat";
 
 
 
-// function createBoxPersonInfo() {
 
-// }
-
-
-
-// function SidebarChat1() {
-
-//   const [frinds, setFriends] = useState([]);
-//   const [lastMessage, setLastMessage] = useState([]);
-
-//   useEffect(() => {
-//     // Fetch friends and last messages from the backend
-//   }, [lastMessage])
-
-
-//   return (<div className="sid-bare bg-amber-950 flex-1">
-//          Messages
-//     </div>);
-// }
-
-
-export default function Chat() {
-  
-//   const [selectedFriend, setSelectedFriend] = useState<SearchDto | null>(null);
-//   const [chatId, setChatId] = useState<string | null>(null);
+type Id = {
+		id: string,
+};
 
 
 
-//   const handleSelectFriend = async () => {
-  
-//      let res;
-    
-//       try {
-//           res = await API<Id>(`/chats/direct/${selectedFriend?.id}`, "POST");
-//           if (res.ok)
-//           {
-//             setChatId(res.data.id);
-//           }
-//           else
-//           {
-//             if (isRedirectError(res.error)) throw res.error;
-//             return <ErrorPage />
-//           }
-//       }
-//       catch (error) {
-//           if (isRedirectError(error)) throw error;
-//           return <ErrorPage />
-//       }
 
-//   }
-  
+export default function ChatPage() {
+	
+	const [selectedFriend, setSelectedFriend] = useState<UserInfoSearch | null>(null);
+	const [chatId, setChatId] = useState<string | null>(null);
+	const {friends, setFriends} = useFriends();
+	
 
-  return (
-    <div>
-      {/* <FriendItem friend={data} lastMessage="Hello I am Moussaab" onSelect={(setSelectedFriend)}></FriendItem> */}
-    </div>
-  );
+	useEffect( () => {
+		const SetDataFriends = async () => {
 
-//   return (<div>Chat</div>)
+			try {
+				const res = await API<{data: UserInfoSearch[]}>('all-friends');
+
+					if (res.ok)
+					{
+						setFriends(new Map(res.data.data.map(friend => [friend.id, friend])));
+					}
+					else
+					{
+						if (isRedirectError(res.error)) throw res.error;
+						return <ErrorPage />
+					}
+			}
+			catch (error) {
+					if (isRedirectError(error)) throw error;
+					return <ErrorPage />
+			}
+		}
+
+		SetDataFriends();
+	
+	}, [setFriends]);
+
+
+	const handleSelectFriend = async (friend: UserInfoSearch) => {
+	
+		 let res;
+			try {
+					const res = await API<Id>(
+						`chats/direct/${friend.id}`,
+						"POST"
+					);
+
+					if (res.ok)
+					{
+						setSelectedFriend(friend);
+						setChatId(res.data.id);
+					}
+					else
+					{
+						if (isRedirectError(res.error)) throw res.error;
+						return <ErrorPage />
+					}
+			}
+			catch (error) {
+					if (isRedirectError(error)) throw error;
+					return <ErrorPage />
+			}
+
+	}
+	
+
+	return (
+		<div className="flex w-full h-full min-h-0">
+					<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r border-r ${chatId ? "hidden" : "block"}`}>
+						<FriendsList onSelect={handleSelectFriend} />
+					</div>
+						<div className="flex-1 min-w-0 min-h-0">
+							<Chat
+								key={chatId ?? "empty"}
+								chatId={chatId}
+								friendName={selectedFriend?.username}
+								friendId={selectedFriend?.id}
+							/>
+					</div>
+		</div>
+	);
 }
