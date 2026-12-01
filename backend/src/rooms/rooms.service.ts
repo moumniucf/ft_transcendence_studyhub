@@ -43,6 +43,16 @@ export class CreatRoomService {
     async joinRoom(roomId: string, userId: string) {
         const memberSelect = { userId: true, isJoined: true, joinedAt: true };
         const existing = await this.prisma.members.findFirst({ where: { roomId, userId } });
+        const max = await this.prisma.room.findUnique({where:{id:roomId},
+        select:{
+            maxMembers:true,
+            _count:{
+                select:{members:{where:{isJoined:true}}},
+            }
+        }})
+        if (!max) throw new NotFoundException("Room not found");
+        if(max._count.members >= max.maxMembers)
+            throw new ForbiddenException({ message: "Room Is Full", code: "ROOM_IS_FULL" });
         if (existing) {
             if (existing.isJoined) {
                 return {
@@ -61,6 +71,8 @@ export class CreatRoomService {
                 select: memberSelect,
             })
         }
+        if(max._count.members >= max.maxMembers)
+            throw new ForbiddenException({ message: "Room Is Full", code: "ROOM_IS_FULL" });
         return this.prisma.members.create({
             data: {
                 roomId,
@@ -83,6 +95,15 @@ export class CreatRoomService {
                     select:{
                         isJoined:true,
                         userId: true,
+                    }
+                },
+                _count:{
+                    select:{
+                        members:{
+                            where:{
+                                isJoined: true,
+                            }
+                        }
                     }
                 }
             }

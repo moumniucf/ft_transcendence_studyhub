@@ -4,9 +4,6 @@ import { Badge } from '../components/ui/badge';
 import JoinLeave from '@/components/joinLeave'
 import { Globe } from 'lucide-react';
 import { Users, Clock } from 'lucide-react'
-import { useState } from 'react';
-import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';
 
@@ -32,7 +29,7 @@ export default function RoomCard({ room }: any) {
                 <div className="flex items-center gap-3 text-xs font-normal text-gray-400">
                     <div className="flex items-center gap-2">
                         <Users className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
-                        {/* <span>{room.members} / {room.maxMembers}</span> */}
+                        <span>{room._count.members} / {room.maxMembers}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Clock className="h-4 w-4 text-gray-400" strokeWidth={1.5} />

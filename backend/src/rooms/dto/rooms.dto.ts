@@ -1,4 +1,4 @@
-import { IsString , IsNotEmpty, IsOptional , Length, IsIn} from "class-validator";
+import { IsString , IsNotEmpty, IsOptional , Length, IsIn, IsInt, Max, Min} from "class-validator";
 
 export const CATEGORIES = [
   "Computer Science",

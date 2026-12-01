@@ -16,6 +16,10 @@ export default function JoinLeave({ room }: any) {
         try {
             let response = await API<any>(`rooms/${room.id}/${action}`, "POST");
             if (!response.ok) {
+                if (response.error.code == "ROOM_IS_FULL") {
+                    ErrorToaster("Oops! Room is Full");
+                    return;
+                }
                 ErrorToaster("Oops! Something went wrong");
                 return;
             }
