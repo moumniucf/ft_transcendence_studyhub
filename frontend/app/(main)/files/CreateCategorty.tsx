@@ -14,12 +14,10 @@ export default function CreateCategorty() {
   function handleCancel(event: React.MouseEvent<HTMLButtonElement>){
     dialogRef.current?.close()
     event.currentTarget.form?.reset();
-    toast.dismiss();
   }
 
   function handleEsc( event: React.SyntheticEvent<HTMLDialogElement>) {
     event.currentTarget.querySelector("form")?.reset();
-    toast.dismiss();
   }
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +30,7 @@ export default function CreateCategorty() {
     const name = category.trim();
     if (name.length < 2) {
       toast.info("Category name must contain at least 2 characters", {
+        id: "create-category-feedback",
         toasterId: "category",
       });
       return;
@@ -41,21 +40,28 @@ export default function CreateCategorty() {
     try {
       res = await API("categories", "POST", { name })
     } catch (error) {
-      if (isRedirectError(error)) throw error;
-          return toast.error("Oops! Something went wrong");
+      if (isRedirectError(error)) 
+        throw error;
+      return toast.error("Oops! Something went wrong", {
+        id: "create-category-feedback",
+        toasterId: "category",
+      });
     }
     if (!res.ok)
     {
       if (res.status === 409)
         toast.info(res.error.message, {
+          id: "create-category-feedback",
           toasterId: "category",
         });
       else if (res.status === 400)
         toast.info(res.error.message, {
+          id: "create-category-feedback",
           toasterId: "category",
         });
       else
         toast.error("Oops! Something went wrong", {
+          id: "create-category-feedback",
           toasterId: "category",
         })
       return ;
@@ -64,7 +70,7 @@ export default function CreateCategorty() {
     router.refresh();
     form.reset();
     toast.success("Category created successfully", {
-      toasterId: "fileSuccess",
+      toasterId: "toastNormal",
     });
 
   }
@@ -76,6 +82,7 @@ export default function CreateCategorty() {
         + New Category
       </button>
       <dialog
+        onClose={() => toast.dismiss("create-category-feedback")}
         onCancel={handleEsc}
         ref={dialogRef}
         className="create-category-dialog  bg-white border border-[#e4e4e7] rounded-xl p-6 m-auto"
@@ -84,7 +91,7 @@ export default function CreateCategorty() {
           position='bottom-right'
           id='category'
           richColors
-          visibleToasts={4}
+          visibleToasts={1}
           duration={3000}
         />
         <div className="space-y-1 mb-5">

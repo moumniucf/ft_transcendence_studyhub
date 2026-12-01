@@ -30,8 +30,6 @@ export class ChatController {
 			);
 		}
 
-		console.log(take);
-
 		return await this.messagesService.getChatHistory(chatId, take, cursor);
 	}
 	

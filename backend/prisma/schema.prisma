@@ -118,9 +118,9 @@ model File {
   extension   String
   categoryId  Int?
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  uploaderId  String?
-  uploader    User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
-  size        BigInt?
+  uploaderId  String
+  uploader    User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  size        Int?
   description String?
   uploadedAt  DateTime  @default(now())
   storageKey  String    @unique

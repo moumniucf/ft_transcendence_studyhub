@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
-import { throwError } from "rxjs";
+import { ChatType } from "../generated/prisma/enums.js";
 
 
 @Injectable()
 export class CreatRoomService{
     constructor(private prisma: PrismaService) {}
-    async creatroom(userId :string, dto: CreatRoomDto){
+ async creatroom(userId :string, dto: CreatRoomDto){
         const room = await this.prisma.room.create({
             data: {
                 name: dto.name,
@@ -15,16 +15,18 @@ export class CreatRoomService{
                 category: dto.category,
                 chat: {
                     create: {
-                        type: 'ROOM',
+                        type: ChatType.ROOM,
                     }
-                }
-                // room: {
-                // create: {
-                //     userid: id,
-                // }}
+                },
+                note:{
+                    create:{
+                        ownerId: userId,
+                    }
+                },
             },
             include: {
-                chat: true, 
+                chat: true,
+                note: true, 
             },
         });
 
@@ -37,6 +39,12 @@ export class CreatRoomService{
 
         return room;
     }
+    async getroominfo(id: string){
+        const roominfo = await this.prisma.room.findUnique({where : {id: id}})
+        if (!roominfo)
+            throw new NotFoundException("Room Not Found");
+        // return this.prisma.room.f
+    }
     async getAllRooms(){
         return await this.prisma.room.findMany({
             orderBy: {createdAt: 'desc'},
@@ -45,7 +53,7 @@ export class CreatRoomService{
     async deleteroom(id: string) {
         const room = await this.prisma.room.findUnique({where: {id}});
         if (!room)
-            throw new NotFoundException("ID NOT FOUND");
+            throw new NotFoundException("Id Not Found");
         return this.prisma.room.delete({where: {id}});
     }
 }

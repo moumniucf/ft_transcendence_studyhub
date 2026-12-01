@@ -294,25 +294,4 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 
-	// @SubscribeMessage(CHAT_EVENTS.CHAT_HISTORY)
-	// async handleChatHistory(@ConnectedSocket() client: Socket,
-	// @MessageBody() roomId: string,
-	// @Ack() ack: (res: { status: string; data?: any; message?: string }) => void)
-	// {
-	// 	if (!client.rooms.has(roomId)) {
-	// 		ack({status: 'error', message: 'Unauthorized: client is not in room'});
-	// 		return;
-	// 	}
-	// 	try {
-	// 		const ChatHistory = await this.messagesService.findByRoom(roomId);
-
-	// 		ack({ status: 'sent', data: ChatHistory });
-	// 	} catch (error) {
-	// 		console.error(error);
-	// 		ack({status: 'error', message: 'Failed to save message'});
-	// 	}
-	// }
-
-
-
 }

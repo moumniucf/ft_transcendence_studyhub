@@ -6,7 +6,7 @@ import { formatFileSize } from "./utils";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { UploadFile } from "./UploadFile";
-import { Toaster } from "sonner";
+// import { Toaster } from "sonner";
 
 
 function getTotal(files: FilesResources[]) {
@@ -52,12 +52,12 @@ export default async function Files() {
             {fileCount} files | {formatFileSize(totalSize)} total
           </p>
         </div>
-      <Toaster
+      {/* <Toaster
         id="fileSuccess"
         position="bottom-right"
         richColors
         duration={4000}
-      />
+      /> */}
       <UploadFile categories={categories} />
       </div>
       <FilesBrowser files={files} categories={categories} />

@@ -135,8 +135,6 @@ export class MessagesService
 				userId: userId,
 			} },
 		});
-		console.log("chatId: ", chatId);
-		console.log("userId: ", userId);
 		return (participant !== null);
 	}
 

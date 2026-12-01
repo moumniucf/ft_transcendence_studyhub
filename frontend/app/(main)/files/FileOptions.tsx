@@ -1,6 +1,6 @@
 import React, { useRef } from "react"
 import { formatFileSize, formatUploadDate } from "./utils"
-import type {FilesResources } from "./utils";
+import type { FilesResources } from "./utils";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { toast, Toaster } from "sonner";
@@ -18,14 +18,14 @@ type FileOptionsProps = {
 
 export default function FileOptions(
 	{
-  	selectedFile,
-  	setSelectedFile,
-  	fileOptionRef,
-  	editFileRef
+		selectedFile,
+		setSelectedFile,
+		fileOptionRef,
+		editFileRef
 	}: FileOptionsProps
 ) {
 	const descriptionDialogRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
+	const router = useRouter();
 
 	async function handleDeleteFile() {
 		if (!selectedFile)
@@ -36,11 +36,13 @@ export default function FileOptions(
 		} catch (error) {
 			if (isRedirectError(error)) throw error;
 			return toast.error("Unable to reach the server. Please try again", {
+				id: "file-delete-error",
 				toasterId: "DeleteFile",
 			});
 		}
 		if (!res.ok) {
 			toast.error("Unable to delete file. Please try again", {
+				id: "file-delete-error",
 				toasterId: "DeleteFile",
 			})
 			return;
@@ -48,10 +50,10 @@ export default function FileOptions(
 		setSelectedFile(null);
 		fileOptionRef.current?.close();
 		router.refresh();
-  
-    toast.success("File deleted successfully", {
-      toasterId: "fileSuccess",
-    });
+
+		toast.success("File deleted successfully", {
+			toasterId: "toastNormal",
+		});
 	}
 
 	function handleDeleteFileConfirm() {
@@ -75,14 +77,15 @@ export default function FileOptions(
 	}
 
 	function handleCloseFileOptions() {
-		toast.dismiss();
+		toast.dismiss("file-delete-confirm");
+		toast.dismiss("file-delete-error");
 	}
 
 	function handelFileOption() {
 		fileOptionRef.current?.close();
 		editFileRef.current?.showModal();
 	}
-  const selectedAppearance = selectedFile ? getFileAppearance(selectedFile.extension) : null
+	const selectedAppearance = selectedFile ? getFileAppearance(selectedFile.extension) : null
 
 	return (
 		<>
@@ -95,7 +98,7 @@ export default function FileOptions(
 					position='bottom-right'
 					id='DeleteFile'
 					richColors
-					visibleToasts={4}
+					visibleToasts={1}
 					duration={5000}
 				/>
 				<Toaster

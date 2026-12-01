@@ -20,14 +20,14 @@ export default function EditFile({
   editFileRef,
   categories
 }: EditFileProps
-){
+) {
   const router = useRouter();
 
-  async function handelUpdateFile(event: React.SubmitEvent<HTMLFormElement>){
+  async function handelUpdateFile(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
- 
+
     const fileName = data.get("fileName");
     if (fileName?.toString() === "")
       data.delete("fileName")
@@ -35,12 +35,14 @@ export default function EditFile({
       const name = fileName?.toString().trim() ?? "";
       if (name === "") {
         toast.info("File name cannot contain only whitespace.", {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
         return;
       }
-      else if (name.length > 255 ) {
+      else if (name.length > 255) {
         toast.info("File Name must be between 1 and 255 characters.", {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
         return;
@@ -55,30 +57,33 @@ export default function EditFile({
       const descriptionStr = description?.toString().trim() ?? "";
       if (descriptionStr === "") {
         toast.info("Description cannot contain only whitespace.", {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
         return;
       }
       else if (descriptionStr.length < 2 || descriptionStr.length > 500) {
         toast.info("Description must be between 2 and 500 characters.", {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
         return;
       }
       data.set("description", descriptionStr);
     }
-  
-  
+
+
     const categoryId = data.get("categoryId");
     const categoryIdStr = categoryId?.toString();
     if (categoryIdStr === "")
       data.delete("categoryId")
-  
+
     else if (Number(categoryIdStr) <= 0 || !Number.isSafeInteger(Number(categoryIdStr))) {
       toast.warning("Invalid category!", {
+        id: "edit-file-feedback",
         toasterId: "updateFile",
       });
-      return; 
+      return;
     }
     const body = {
       name: data.get("fileName")?.toString(),
@@ -86,50 +91,68 @@ export default function EditFile({
         ? Number(data.get("categoryId")?.toString())
         : null,
       description: data.get("description")?.toString() ?? null,
-    } 
+    }
+  
+    if (!selectedFile)
+      return;
+    const originalName = selectedFile.name.slice(0, -selectedFile.extension.length);
+    if (
+      (body.name === undefined || body.name === originalName) &&
+      body.categoryId === (selectedFile.categoryId ?? null) &&
+      body.description === (selectedFile.description ?? null)
+    ) {
+      toast.info("No changes made.", {
+        id: "edit-file-feedback",
+        toasterId: "updateFile",
+      });
+      return;
+    }
+  
     let res;
     try {
       res = await API(`files/${selectedFile?.id}`, "PATCH", body)
     } catch (error) {
       if (isRedirectError(error)) throw error;
-          return toast.error("Unable to reach the server. Please try again", {
-            toasterId: "updateFile",
-          });
+      return toast.error("Unable to reach the server. Please try again", {
+        id: "edit-file-feedback",
+        toasterId: "updateFile",
+      });
     }
     if (!res.ok) {
       if (res.status === 400 && res.error.details)
         toast.info(res.error.details?.join(", "), {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
       else
         toast.error("Unable to update file. Please try again.", {
+          id: "edit-file-feedback",
           toasterId: "updateFile",
         });
-      return ;
+      return;
     }
     toast.success("File updated successfully.", {
-      toasterId: "fileSuccess",
+      toasterId: "toastNormal",
     });
-  
+
     editFileRef.current?.close();
     setSelectedFile(null);
     router.refresh();
     form.reset();
   }
 
-  function handleCancelEdit(event: React.MouseEvent<HTMLButtonElement>){
+  function handleCancelEdit(event: React.MouseEvent<HTMLButtonElement>) {
     editFileRef.current?.close()
     event.currentTarget.form?.reset();
-    toast.dismiss();
   }
 
   function handleEscEdit(event: React.SyntheticEvent<HTMLDialogElement>) {
     event.currentTarget.querySelector("form")?.reset();
-    toast.dismiss();
   }
 
   return (
-    <dialog 
+    <dialog
+      onClose={() => toast.dismiss("edit-file-feedback")}
       onCancel={handleEscEdit}
       ref={editFileRef}
       className="category-settings-dialog bg-white border border-[#e4e4e7] rounded-xl m-auto p-6 w-[90%] max-w-md"
@@ -138,7 +161,7 @@ export default function EditFile({
         position='bottom-right'
         id='updateFile'
         richColors
-        visibleToasts={4}
+        visibleToasts={1}
         duration={4000}
       />
       <form
@@ -213,7 +236,7 @@ export default function EditFile({
             type="submit"
             className="rounded-md bg-[#0d9488] px-4 py-2 text-white hover:bg-[#0f766e] cursor-pointer"
           >
-            Update                
+            Update
           </button>
         </div>
       </form>
