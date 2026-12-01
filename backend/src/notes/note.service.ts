@@ -31,7 +31,7 @@ export class NotesService {
       where: {
         roomId,
         room: {
-          room: { some: { userId } } // change later
+          members: { some: { userId } }
         }
       },
       select: {

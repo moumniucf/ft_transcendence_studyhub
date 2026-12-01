@@ -7,7 +7,6 @@ export type Room = {
   name: string,
   description: string,
   category: string,
-
   ownerId: string,
   noteId: string,
   chatId: string

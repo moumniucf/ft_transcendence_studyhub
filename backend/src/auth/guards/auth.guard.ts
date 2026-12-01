@@ -8,6 +8,8 @@ import { UsersService } from "../../users/users.service.js";
 import { Role } from "../../generated/prisma/enums.js";
 import { ErrorCode, JwtPayload } from "../../common/types.js";
 import { IS_OWNER } from "../decorator/owner.decorator.js";
+import { Socket } from "socket.io";
+import { WsException } from "@nestjs/websockets";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -18,6 +20,41 @@ export class AuthGuard implements CanActivate {
     private readonly reflactor: Reflector
   ) { }
 
+
+  async websocket(context: ExecutionContext): Promise<boolean> {
+      const client = context.switchToWs().getClient<Socket>();
+      const userId = client.data.userId;
+
+      if (!userId)
+          throw new WsException("Unauthorized");
+
+      const user = await this.userService.findByIdToAuth(userId);
+
+      if (!user)
+          throw new WsException("Account no longer exists");
+
+      if (user.isBlocked)
+          throw new WsException("Your account is blocked");
+
+      const isOwner = this.reflactor.getAllAndOverride(
+          IS_OWNER, [context.getHandler(), context.getClass()]
+      );
+
+      if (isOwner && user.role !== Role.OWNER)
+          throw new WsException("Access denied");
+
+      const isAdmin = this.reflactor.getAllAndOverride(
+          IS_ADMIN, [context.getHandler(), context.getClass()]
+      );
+
+      if (isAdmin && user.role !== Role.ADMIN && user.role !== Role.OWNER)
+          throw new WsException("Access denied");
+
+      client.data.role = user.role;
+
+      return true;
+  }
+
   async canActivate(context: ExecutionContext) {
     const isPublic = this.reflactor.getAllAndOverride(
       IS_PUBLIC, [context.getHandler(), context.getClass()]
@@ -25,6 +62,9 @@ export class AuthGuard implements CanActivate {
 
     if (isPublic)
       return true;
+
+    if (context.getType() === "ws")
+      return this.websocket(context);
 
     const request = context.switchToHttp().getRequest();
     const authHeader = request.headers.authorization;

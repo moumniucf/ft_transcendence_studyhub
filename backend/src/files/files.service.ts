@@ -10,7 +10,7 @@ import {
 
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
-import { type File as PrismaFile, Actions, Prisma } from "../generated/prisma/client.js";
+import { Actions, Prisma } from "../generated/prisma/client.js";
 import { fileTypeFromFile } from 'file-type';
 import { extname } from "node:path";
 import { unlink } from "node:fs/promises";
@@ -20,6 +20,8 @@ import { join } from "node:path";
 import { stat } from "node:fs/promises";
 import { create } from 'content-disposition';
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
+import { SearchFileDto } from "./dto/search-file.dto.js";
+import { FILES_PER_PAGE } from "./files.constants.js";
 
 const allowedMimeTypes: Readonly<Record<string, string>> = {
     '.pdf':  'application/pdf',
@@ -48,12 +50,47 @@ export class FilesService {
     ){
     }
 
-    private serializeFile(file: PrismaFile){
-        const result = {
-            ...file,
-            size: file.size === null ? null : Number(file.size)
+    async getRoomFileStorageKeys(roomId: string) {
+        const roomStorageFiles = await this.prisma.roomFile.findMany({
+            where:{
+                roomId
+            },
+            select:{
+                storageKey: true
+            }
+        })
+        const storageFiles = roomStorageFiles.map(file => file.storageKey)
+        return storageFiles;
+    }
+
+    async getUserFileStorageKeys(userId: string){
+        const userStorageFiles = await this.prisma.file.findMany({
+            where:{
+                uploaderId: userId,
+            },
+            select:{
+                storageKey: true
+            }
+        })
+        const storageFiles = userStorageFiles.map(file => file.storageKey)
+        return storageFiles;
+    }
+
+    async removePhysicalFiles(storageKeys: string[]){
+        for (const storageKey of storageKeys){
+            const filePath = join(process.cwd(), 'upload', storageKey)
+            try {
+                await unlink(filePath)
+            } catch (error) {
+                const fileSystemError = error as NodeJS.ErrnoException
+                if (fileSystemError.code !== 'ENOENT'){
+                    this.logger.error(
+                        `Failed to delete uploaded file: ${storageKey}`,
+                        error
+                    );
+                }
+            }
         }
-        return result;
     }
 
     private async isValidTextFile(path: string){
@@ -71,51 +108,100 @@ export class FilesService {
         }
     }
 
-    async searchFiles(query: string | undefined, uploaderId: string){
-        if (query !== undefined && typeof query !== 'string')
-            throw new BadRequestException("Search query must be a string")
-        const trimmedQuery = query?.trim();
-        if (!trimmedQuery)
-            return [];
-        if (trimmedQuery.length > 255)
-            throw new BadRequestException("Search query is too long")
-        const escapedQuery = trimmedQuery
-            .replaceAll("\\", "\\\\")
-            .replaceAll("%", "\\%")
-            .replaceAll("_", "\\_")
-        const files = await this.prisma.file.findMany({
-            where:{
-                uploaderId,
-                name:{
-                    contains: escapedQuery,
-                    mode: 'insensitive',
-                }
-            },
-            orderBy:{
-                uploadedAt: 'desc',
+    async searchFiles(dto: SearchFileDto, uploaderId: string){
+        const trimmedQuery = dto.q?.trim();
+        const where: Prisma.FileWhereInput = {
+            uploaderId,
+        }
+        if (trimmedQuery) {
+            const escapedQuery = trimmedQuery
+                .replaceAll("\\", "\\\\")
+                .replaceAll("%", "\\%")
+                .replaceAll("_", "\\_");
+            where.name = {
+                contains: escapedQuery,
+                mode: 'insensitive'
             }
+        }
+
+        if (dto.extension)
+            where.extension = dto.extension;
+        if (dto.categoryId)
+            where.categoryId = dto.categoryId
+
+        const total = await this.prisma.file.count({ where })
+        const files = await this.prisma.file.findMany({
+            where: where,
+            omit: { storageKey: true },
+            orderBy: dto.sortBy === 'size'
+                ? { size: dto.order }
+                : { uploadedAt: dto.order },
+            skip: (dto.page - 1) * FILES_PER_PAGE,
+            take: FILES_PER_PAGE,
+
         })
-        return files.map(file => this.serializeFile(file))
+        return {
+            files,
+            totalPages: Math.ceil(total / FILES_PER_PAGE)
+        };
     }
+
 
     async getFiles(uploaderId: string){
         const files = await this.prisma.file.findMany({
             where: { uploaderId },
             orderBy:{
                 uploadedAt: 'desc'
-            }
+            },
+            omit: { storageKey: true },
         })
-        return files.map(file => this.serializeFile(file));
+        return files;
     }
 
-    async uploadFile(file: Express.Multer.File, uploaderId: string, body: UploadFileDto){
+    async getFilesStats(uploaderId: string){
+        const filesStats = await this.prisma.file.aggregate({
+            where: { uploaderId },
+            _count: { id: true },
+            _sum: { size: true }
+        });
+        return {
+            fileCount: filesStats._count.id,
+            totalSize: filesStats._sum.size ?? 0,
+        };
+    }
+
+    async validateUploadedFile(file: Express.Multer.File) {
         const ext = extname(file.originalname).toLowerCase();
         const expectedMime = allowedMimeTypes[ext];
         const isTxt = allowedTextExtensions.has(ext);
         const validName = /^[^<>:"/\\|?*\x00-\x1F\x7F]+$/;
-        
-        try {
 
+        if (!validName.test(file.originalname))
+            throw new BadRequestException('Filename contains invalid characters');
+        if (expectedMime === undefined && !isTxt){
+            throw new UnsupportedMediaTypeException('Unsupported file type');
+        }
+
+        const fileData = await fileTypeFromFile(file.path)
+        if (
+            (expectedMime !== undefined && expectedMime !== fileData?.mime) ||
+            (isTxt && fileData !== undefined)
+        ){
+            throw new UnsupportedMediaTypeException('Unsupported file type');
+        }
+        if (isTxt && !await this.isValidTextFile(file.path)){
+            throw new UnsupportedMediaTypeException('Unsupported file type');
+        }
+
+        return {
+            extension: ext,
+            mimeType: expectedMime ?? 'text/plain'
+        };
+
+    }
+
+    async uploadFile(file: Express.Multer.File, uploaderId: string, body: UploadFileDto) {
+        try {
             const count = await this.prisma.file.count({
                 where: { uploaderId: uploaderId },
             });
@@ -128,27 +214,13 @@ export class FilesService {
                 _sum: { size: true}
             })
 
-            const usedStorage = Number(result._sum.size ?? 0) ;
+            const usedStorage = result._sum.size ?? 0;
             const maxStorage = 1024 * 1024 * 1024;
             if (usedStorage + file.size > maxStorage)
                 throw new BadRequestException("Storage limit exceeded. You can store up to 1 GB of files");
 
-            if (!validName.test(file.originalname))
-                throw new BadRequestException('Filename contains invalid characters');
-            if (expectedMime === undefined && !isTxt){
-                throw new UnsupportedMediaTypeException('Unsupported file type');
-            }
+            const { extension, mimeType } = await this.validateUploadedFile(file);
 
-            const fileData = await fileTypeFromFile(file.path)
-            if (
-                (expectedMime !== undefined && expectedMime !== fileData?.mime) ||
-                (isTxt && fileData !== undefined)
-            ){
-                throw new UnsupportedMediaTypeException('Unsupported file type');
-            }
-            if (isTxt && !await this.isValidTextFile(file.path)){
-                throw new UnsupportedMediaTypeException('Unsupported file type');
-            }
             if (body.categoryId !== undefined)
             {
                 const category = await this.prisma.category.findUnique({
@@ -163,42 +235,29 @@ export class FilesService {
             const createdFile = await this.prisma.file.create({
                 data: {
                     name: file.originalname,
-                    extension: ext,
-                    mimeType: expectedMime ?? 'text/plain',
-                    size: BigInt(file.size),
+                    extension,
+                    mimeType,
+                    size: file.size,
                     uploaderId: uploaderId,
                     storageKey: file.filename,
                     categoryId: body.categoryId,
                     description: body.description
-                }
+                },
+                omit: { storageKey: true },
             })
             this.activity.createActivityLog(Actions.UPLOAD_FILE, `Uploaded ${file.originalname}`, uploaderId)
-            return this.serializeFile(createdFile)
+            return createdFile;
 
         } catch (error) {
-            try {
-                await unlink(file.path)
-            } catch (cleanupError) {
-                this.logger.error(
-                    `Failed to delete uploaded file: ${file.filename}`,
-                    cleanupError
-                );
-            }
+            await this.removePhysicalFiles([file.filename]);
             throw error
         }
     }
-    private async findFile(id : string, uploaderId: string){
-        const file = await this.prisma.file.findUnique({
-            where: { id, uploaderId },
-        })
-        if (!file)
-            throw new NotFoundException()
-        return file;
-    }
 
-    private async streamFileBy(id : string, uploaderId: string, disposition: 'inline' | 'attachment')
+    async streamStoredFile(
+        file: { storageKey: string; name: string; mimeType: string;},
+        disposition: 'inline' | 'attachment')
     {
-        const file = await this.findFile(id, uploaderId);
         const filePath = join(process.cwd(), 'upload', file.storageKey)
         let info;
         try {
@@ -216,6 +275,22 @@ export class FilesService {
             type: file.mimeType
         });
     }
+
+    private async findFile(id : string, uploaderId: string){
+        const file = await this.prisma.file.findUnique({
+            where: { id, uploaderId },
+        })
+        if (!file)
+            throw new NotFoundException("File not found")
+        return file;
+    }
+
+    private async streamFileBy(id : string, uploaderId: string, disposition: 'inline' | 'attachment')
+    {
+        const file = await this.findFile(id, uploaderId);
+        return this.streamStoredFile(file, disposition)
+    }
+
     downloadFileBy(id : string, uploaderId: string){
         return this.streamFileBy(id, uploaderId, 'attachment')
     }
@@ -224,36 +299,63 @@ export class FilesService {
         return this.streamFileBy(id, uploaderId, 'inline')
     }
 
-    async deleteFileBy(id: string, uploaderId: string){
-        const file = await this.findFile(id, uploaderId);
-        const filePath = join(process.cwd(), 'upload', file.storageKey)
-        try {
-            await unlink(filePath)
-        } catch (error) {
-            const fileSystemError = error as NodeJS.ErrnoException
-            if (fileSystemError.code !== 'ENOENT')
-                throw new InternalServerErrorException("Unable to delete the stored file")
-        }
-
+    async deleteFileBy(id: string, uploaderId: string) {
         try {
             const file = await this.prisma.file.delete({
                 where: { id, uploaderId },
             });
-            return this.serializeFile(file);
+
+            await this.removePhysicalFiles([file.storageKey]);
+
+            return { message: "File deleted successfully" };
         } catch (error) {
             if (
-                error instanceof Prisma.PrismaClientKnownRequestError
-                && error.code === "P2025"
-            ){
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2025"
+            ) {
                 throw new NotFoundException("File not found");
             }
             throw error;
         }
     }
 
+    // async deleteFileBy(id: string, uploaderId: string) {
+    //     const file = await this.findFile(id, uploaderId);
+    //     const filePath = join(process.cwd(), 'upload', file.storageKey)
+    //     try {
+    //         await unlink(filePath)
+    //     } catch (error) {
+    //         const fileSystemError = error as NodeJS.ErrnoException
+    //         if (fileSystemError.code !== 'ENOENT')
+    //             throw new InternalServerErrorException("Unable to delete the stored file")
+    //     }
+
+    //     try {
+    //         const file = await this.prisma.file.delete({
+    //             where: { id, uploaderId },
+    //             omit: { storageKey: true },
+    //         });
+    //         return file;
+    //     } catch (error) {
+    //         if (
+    //             error instanceof Prisma.PrismaClientKnownRequestError
+    //             && error.code === "P2025"
+    //         ){
+    //             throw new NotFoundException("File not found");
+    //         }
+    //         throw error;
+    //     }
+    // }
+
     async getFileBy(id : string, uploaderId: string){
-        const file = await this.findFile(id, uploaderId);
-        return this.serializeFile(file);
+        const file = await this.prisma.file.findUnique({
+            where: { id, uploaderId },
+            omit: { storageKey: true },
+        });
+
+        if (!file)
+            throw new NotFoundException("File not found");
+        return file ;
     }
 
     async updateFileBy(id : string, uploaderId: string, dto: UpdateFileDto ){
@@ -280,9 +382,10 @@ export class FilesService {
                     : `${dto.name}${file.extension}`,
                     description: dto.description,
                     categoryId: dto.categoryId,
-                }
+                },
+                omit: { storageKey: true },
             })
-            return this.serializeFile(updatedFile);
+            return updatedFile;
         } catch (error) {
             if (error instanceof Prisma.PrismaClientKnownRequestError){
                 if (error.code === "P2025")
@@ -293,6 +396,5 @@ export class FilesService {
             throw error;
         }
     }
-
 
 }

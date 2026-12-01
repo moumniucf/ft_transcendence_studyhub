@@ -29,11 +29,11 @@ export default async function Layout({ children }: { children: React.ReactNode }
 
   return (
     <CurrentUserProvider user={res.data}>
-      {/* <SocketProvider> */}
+      <SocketProvider>
         <FriendsProvider>
           <DashboardLayout>{children}</DashboardLayout>
         </FriendsProvider>
-      {/* </SocketProvider> */}
+      </SocketProvider>
     </CurrentUserProvider>
   );
 }

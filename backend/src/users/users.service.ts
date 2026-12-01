@@ -21,14 +21,15 @@ import { randomUUID } from "node:crypto";
 import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
 import { FriendReqService } from "../friendReq/friendReq.service.js";
+import { FilesService } from "../files/files.service.js";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
   constructor(
     private readonly prisma: PrismaService,
-    private readonly Friend: FriendReqService
-
+    private readonly Friend: FriendReqService,
+    private readonly filesService: FilesService,
   ) { }
 
   async create(data: CreateUserDto) {
@@ -323,6 +324,9 @@ export class UsersService {
 
   async remove(id: string): Promise<MessageResDto> {
     let avatar;
+
+    const storageKeys = await this.filesService.getUserFileStorageKeys(id);
+
     try {
       const user = await this.prisma.user.delete({
         where: { id, role: { not: "OWNER" } },
@@ -336,6 +340,8 @@ export class UsersService {
       throw error;
     }
 
+    await this.filesService.removePhysicalFiles(storageKeys);
+  
     if (avatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), "uploads", "avatars", basename(avatar));
       try {
@@ -352,15 +358,28 @@ export class UsersService {
     if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
+    const me = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
     const n = 12;
-    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
+    q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
     const data = await this.prisma.user.findMany({
-      where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } },
-      select: { id: true, username: true, fullname: true, avatar: true },
+      where: {
+        id: { not: id },
+        role: me?.role === "USER" ? "USER" : { in: ["USER", "ADMIN"] },
+        username: { contains: q, mode: "insensitive" }
+      },
+      select: {
+        id: true,
+        username: true,
+        fullname: true,
+        avatar: true,
+        sentRequests: { where: { receiverId: id }, select: { id: true } },
+        receivedRequests: { where: { senderId: id }, select: { id: true } },
+        user1: { where: { user2Id: id }, select: { id: true } },
+        user2: { where: { user1Id: id }, select: { id: true } }
+      },
       skip: n * (page - 1),
       take: n,
     });
-    //const total = await this.prisma.user.count({ where });
     return { data };
   }
 
@@ -368,8 +387,15 @@ export class UsersService {
     if (!q) return 0;
     if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
 
-    q = q.replaceAll("%", "\\%").replaceAll("_", "\\_");
-    const total = await this.prisma.user.count({ where: { NOT: [{ id }, { role: "OWNER" }], username: { contains: q, mode: "insensitive" } }, });
+    q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
+    const me = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
+    const total = await this.prisma.user.count({
+      where: {
+        id: { not: id },
+        role: me?.role === "USER" ? "USER" : { in: ["USER", "ADMIN"] },
+        username: { contains: q, mode: "insensitive" }
+      },
+    });
     return { total };
   }
 
@@ -439,17 +465,42 @@ export class UsersService {
   }
 
   async suggestions(userId: string) {
-    //const where = { NOT: [{ id : userId}, { role: "OWNER" }] } as const
-    const count = await this.prisma.user.count({ where: { NOT: [{ id: userId }, { role: "OWNER" }] } });
+    const me = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    const count = await this.prisma.user.count({
+      where: {
+        id: { not: userId },
+        role: me?.role === "USER" ? "USER" : { in: ["USER", "ADMIN"] },
+        user1: { none: { user2Id: userId } },
+        user2: { none: { user1Id: userId } },
+        sentRequests: { none: { receiverId: userId } },
+        receivedRequests: { none: { senderId: userId } },
+      }
+    });
     const skip = Math.floor(Math.random() * Math.max(1, count - 10 + 1));
     const data = await this.prisma.user.findMany({
-      where: { NOT: [{ id: userId }, { role: "OWNER" }] },
+      where: {
+        id: { not: userId },
+        role: me?.role === "USER" ? "USER" : { in: ["USER", "ADMIN"] },
+        user1: { none: { user2Id: userId } },
+        user2: { none: { user1Id: userId } },
+        sentRequests: { none: { receiverId: userId } },
+        receivedRequests: { none: { senderId: userId } },
+      },
       take: 10,
       skip,
       orderBy: {
         id: 'asc',
       },
-      select: { id: true, username: true, fullname: true, avatar: true },
+      select: {
+        id: true,
+        username: true,
+        fullname: true,
+        avatar: true,
+        sentRequests: { where: { receiverId: userId }, select: { id: true } },
+        receivedRequests: { where: { senderId: userId }, select: { id: true } },
+        user1: { where: { user2Id: userId }, select: { id: true } },
+        user2: { where: { user1Id: userId }, select: { id: true } }
+      },
     })
     return { data };
   }

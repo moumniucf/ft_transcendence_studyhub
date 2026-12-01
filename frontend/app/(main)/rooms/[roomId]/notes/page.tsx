@@ -18,7 +18,6 @@ export default async function RoomNote({params}: {params: Promise<{ roomId: stri
   }
 
   if (!res.ok) {
-    console.log(res.error)
     return <ErrorPage />
   }
 

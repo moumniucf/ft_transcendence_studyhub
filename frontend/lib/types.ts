@@ -21,6 +21,7 @@ export const ErrorCode = {
 export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: { code: string; message: string; details?: string[] } };
 
 export type SearchDto = components["schemas"]["GetUsersResDto"]
+export type UserInfoSearch = components["schemas"]["UserInfo"]
 export type FriendReqDto = components["schemas"]["FriendReqDto"]
 export type FriendsDto = components["schemas"]["FriendsDto"]
 export type DashboardDto = components["schemas"]["DashboardDto"]

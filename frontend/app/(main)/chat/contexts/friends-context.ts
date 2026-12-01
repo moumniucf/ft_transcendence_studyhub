@@ -1,13 +1,13 @@
 'use client';
 
-import type { SearchDto } from "@/lib/types";
+import type { UserInfoSearch } from "@/lib/types";
 import { createContext } from "react";
 
 
 
 interface FriendsContextType {
-    friends: SearchDto[];
-    setFriends: React.Dispatch<React.SetStateAction<SearchDto[]>>;
+    friends: Map<string, UserInfoSearch>;
+    setFriends: React.Dispatch<React.SetStateAction<Map<string, UserInfoSearch>>>;
 }
 
 export const FriendsContext = createContext<FriendsContextType | null>(null);

@@ -16,7 +16,7 @@ export default function StudyHoursChart({dashboard}:{dashboard: DashboardDto}) {
   return (
     <Card className="w-full h-full rounded-3xl border border-zinc-200 shadow-sm bg-white">
       <CardHeader className="pb-0">
-        <h3 className="text-lg sm:text-xl font-semibold text-zinc-900">Daily Goal</h3>
+        <h3 className="text-lg sm:text-xl font-semibold text-zinc-900">Daily Logtime</h3>
         <p className="text-sm text-zinc-500">Hours studying out of {dashboard.totalHours}h</p>
       </CardHeader>
 
@@ -58,7 +58,7 @@ export default function StudyHoursChart({dashboard}:{dashboard: DashboardDto}) {
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span className="text-2xl sm:text-3xl font-bold text-zinc-900">
               {dashboard.studying}
-              <span className="text-base sm:text-lg font-medium text-zinc-400"> / {dashboard.totalHours}h</span>
+              <span className="text-base sm:text-lg font-medium text-zinc-400"> / {24}h</span>
             </span>
             <span className="text-xs sm:text-sm text-zinc-500">
               {Math.round((dashboard.studying / dashboard.totalHours) * 100)}% completed

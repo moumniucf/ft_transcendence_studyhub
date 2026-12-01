@@ -6,7 +6,7 @@ export default function StaticCard({dashboard}:{dashboard: DashboardDto}) {
   const stats = [
   { icon: FiBookOpen, title: "Rooms", total: "7" },
   { icon: FiUsers, title: "Friends", total: `${dashboard.friends}` },
-  { icon: FiClock, title: "Hours", total: `${dashboard.studying}` },
+  { icon: FiClock, title: "Hours", total: `${dashboard.totalHours}` },
   { icon: FiFileText, title: "Files", total: `${dashboard.files}` }];
   return (
     <div className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">

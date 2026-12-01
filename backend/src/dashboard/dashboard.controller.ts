@@ -12,8 +12,8 @@ export class DashboardController {
 	test(@User("id") id: string) {
 		return this.dashboard.calculeHours(
 			[{
-				joinedAt: new Date("2026-11-26T12:00:00.000Z"),
-				leftedAt: new Date("2026-11-26T16:00:00.000Z"),
+				joinedAt: new Date("2026-12-01T06:00:00.000Z"),
+				leftedAt: new Date("2026-12-01T11:00:00.000Z"),
 			}],
 			id,
 		);
