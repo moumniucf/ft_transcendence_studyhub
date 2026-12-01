@@ -31,7 +31,6 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly Friend: FriendReqService,
     private readonly filesService: FilesService,
-    private readonly roomService: CreatRoomService
   ) { }
 
   async create(data: CreateUserDto) {
@@ -327,10 +326,12 @@ export class UsersService {
   async remove(id: string): Promise<MessageResDto> {
     let avatar;
 
-    const rooms = await this.roomService.getAllMyRooms(id);
+    const rooms = await this.prisma.room.findMany({
+      where: { ownerId: id }
+    });
 
     const roomKeys = (
-      await Promise.all(rooms.map((room) => this.filesService.getRoomFileStorageKeys(room.id) ))
+      await Promise.all(rooms.map((room) => this.filesService.getRoomFileStorageKeys(room.id)))
     ).flat()
     const storageKeys = await this.filesService.getUserFileStorageKeys(id);
 
@@ -348,7 +349,7 @@ export class UsersService {
     }
 
     await this.filesService.removePhysicalFiles([...new Set([...roomKeys, ...storageKeys])]);
-  
+
     if (avatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), "uploads", "avatars", basename(avatar));
       try {

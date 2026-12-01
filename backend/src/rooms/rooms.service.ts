@@ -140,11 +140,4 @@ export class CreatRoomService {
             }
         })
     }
-    async getAllMyRooms(userId: string) {
-        return this.prisma.room.findMany({
-            where: {
-                ownerId: userId
-            }
-        });
-    }
 }

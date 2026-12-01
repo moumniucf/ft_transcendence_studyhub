@@ -9,7 +9,7 @@ import { RoomsModule } from "../rooms/rooms.module.js";
 @Module({
   controllers: [UsersController],
   providers: [UsersService],
-  imports: [PrismaModule, FriendReqtModule, FilesModule, RoomsModule],
+  imports: [PrismaModule, FriendReqtModule, FilesModule],
   exports: [UsersService]
 })
 export class UsersModule {}
