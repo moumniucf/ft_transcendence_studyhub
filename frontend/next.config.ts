@@ -1,15 +1,12 @@
-/** @type {import('next').NextConfig} */
+import type { NextConfig } from "next";
 
-module.exports = {
-  experimental: {
-    serverActions: {
-      bodySizeLimit: '3mb',
-    },
-  },
-}
-
-module.exports = {
-  async headers() {
+const nextConfig: NextConfig = {
+   experimental:{
+       serverActions: {
+          bodySizeLimit: '3mb',
+       },
+   },
+   async headers() {
     return [
       {
         source: "/login",
@@ -21,4 +18,4 @@ module.exports = {
       },
     ];
   },
-};
+}

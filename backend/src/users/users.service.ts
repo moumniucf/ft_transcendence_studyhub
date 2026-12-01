@@ -44,10 +44,14 @@ export class UsersService {
   }
 
   async findAll(query: PaginationDto, role: Role = Role.USER): Promise<UsersListResDto> {
-    const { cursor, limit } = query
+    const { cursor, limit, username } = query
+
+    let searchParam = "";
+    if (username)
+      searchParam = username.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
 
     const users = await this.prisma.user.findMany({
-      where: { role },
+      where: { role, ...(searchParam && { username: { contains: searchParam, mode: 'insensitive' } }) },
       take: limit + 1,
       ...(cursor && { cursor: { id: cursor }, skip: 1 })
     })
