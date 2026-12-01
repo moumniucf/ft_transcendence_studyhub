@@ -71,16 +71,23 @@ export class CreatRoomService {
             select: memberSelect,
         })
     }
-    // async getAllRooms(userId:string) {
-    //     return this.prisma.room.findMany({
-    //         orderBy: { createdAt: 'desc' },
-    //         include:{
-    //             members:{
-    //                 we
-    //             },
-    //         }
-    //     });
-    // }
+    async getAllRooms(userId:string) {
+        return this.prisma.room.findMany({
+            orderBy: { createdAt: 'desc' },
+            include:{
+                members:{
+                    where:{
+                        isJoined: true,
+                        userId: userId,
+                    },
+                    select:{
+                        isJoined:true,
+                        userId: true,
+                    }
+                }
+            }
+        });
+    }
     async getRoomInfo(roomId: string) {
         if (!roomId)
             return Error;
