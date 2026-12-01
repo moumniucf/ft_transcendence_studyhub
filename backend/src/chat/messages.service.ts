@@ -25,7 +25,7 @@ export class MessagesService
 		// - Handle unique constraint conflicts during concurrent requests.
 		// - Reject self-chat (userOneId === userTwoId).
 
-		let DirectChat = await this.prisma.chat.findFirst({
+		let directChat = await this.prisma.chat.findFirst({
 			where: {
 				type: 'DIRECT',
 				participants: {
@@ -41,30 +41,70 @@ export class MessagesService
 			select: {
 				id: true
 			}
-			// include: {
-			// 	participants: true,
-			// },
 		});
-		if (!DirectChat)
-		{
-			DirectChat = await this.prisma.chat.create({
-				data: {
-					type: 'DIRECT',
-					
-					participants: {
+
+		if (directChat)
+        	return directChat;
+
+		return this.prisma.chat.create({
+			data: {
+				type: 'DIRECT',
+				participants: {
 					create: [
 						{ userId: userOneId },
-						{ userId: userTwoId },
-					],
-					},
-				},
-				include: {
-					participants: true, 
-				},
-			});
-		}
-		return DirectChat;
+						{ userId: userTwoId }
+					]
+				}
+			},
 
+			select: {
+				id: true
+			}
+		});
+	}
+
+	async getLastMessagesUsers(currentUserId: string, friendsIds: string[]) {
+		const chats = await this.prisma.chat.findMany({
+			where: {
+				type: 'DIRECT',
+				AND: [
+					{
+						participants: {
+							some: {
+								userId: currentUserId
+							}
+						}
+					},
+					{
+						participants: {
+							some: {
+								userId: {
+									in: friendsIds,
+								}
+							}
+						}
+					}
+				]
+			},
+
+			select: {
+				id: true,
+				lastMessage: true,
+				participants: {
+					where: {
+						userId: {
+							in: friendsIds
+						}
+					},
+					select: {
+						userId: true
+					}
+				}
+			}
+
+		});
+
+		return chats;
 	}
 
 	async getUserChats(userId: string)
