@@ -1,4 +1,7 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { SimpleMessageDto } from "../../chat/chat.dto.js";
+
+
 
 export class RowId {
 	@ApiProperty()
@@ -33,7 +36,11 @@ export class UserInfo {
 	@ApiProperty({ type: [RowId] })
 	user2: RowId[]
 
+	@ApiProperty()
+	status: boolean
 
+	@ApiPropertyOptional({type: SimpleMessageDto})
+	lastMessage?: SimpleMessageDto
 }
 
 export class GetUsersResDto {

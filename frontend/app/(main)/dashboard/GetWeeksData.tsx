@@ -17,7 +17,7 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-export default function Dashboard({dashboard}:{dashboard: DashboardDto}) {
+export default function  Dashboard({dashboard}:{dashboard: DashboardDto}) {
     const total = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
     const average = Math.round(total / dashboard.week.length);
   return (
