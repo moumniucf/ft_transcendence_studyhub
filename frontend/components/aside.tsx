@@ -6,9 +6,10 @@ import { RxHamburgerMenu, RxPeople, RxPerson } from "react-icons/rx";
 import { FaRegFolderOpen } from "react-icons/fa";
 import { PiChatBold } from "react-icons/pi";
 import { HiOutlineBookOpen } from "react-icons/hi";
-import { LuLayoutDashboard, LuSettings } from "react-icons/lu";
+import { LuLayoutDashboard, LuLifeBuoy, LuSettings } from "react-icons/lu";
 import { MdLogout } from "react-icons/md";
 import { FiShield } from "react-icons/fi";
+import Link from "next/link";
 
 const mainLinks = [
   { to: "/dashboard", label: "Dashboard", icon: <LuLayoutDashboard /> },
@@ -22,6 +23,7 @@ const footerLinks = [
   { to: "/profile", label: "Profile", icon: <RxPerson /> },
   { to: "/admin", label: "Admin", icon: <FiShield /> },
   { to: "/settings", label: "Settings", icon: <LuSettings /> },
+  { to: "/support", label: "Help & Support", icon: <LuLifeBuoy /> },
   {
     to: "/logout",
     label: "Logout",
@@ -52,7 +54,7 @@ export default function Aside({
       <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">
         <Logo />
         <button type="button" className="lg:hidden cursor-pointer" onClick={() => setIsOpen(false)}>
-          <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-100"/>
+          <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-100" />
         </button>
       </div>
       <nav className="flex-1 px-3 py-3 space-y-0.5">
@@ -74,6 +76,11 @@ export default function Aside({
               {icon}
             </NavLink>
           ))}
+      </div>
+      <div className="mt-auto ml-7 px-6 py-4 border-t border-zinc-800 text-xs text-zinc-500 flex gap-x-2 gap-y-1">
+        <Link href="/privacy" className="hover:text-zinc-300">Privacy</Link>
+        <span>·</span>
+        <Link href="/terms" className="hover:text-zinc-300">Terms</Link>
       </div>
     </aside>
   );
