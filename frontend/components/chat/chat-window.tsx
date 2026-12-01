@@ -4,13 +4,19 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { MessageDto } from "./types.chat";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import "./RoomChat.css";
+import { formatMessageTime } from "./HelperFunction";
 
 function OwnMsg({ message }: { message: MessageDto }) {
     return (
         <div className="message-wrapper own ">
+
             <div className="message-bubble">
                 {message.text}
             </div>
+             <span className="p-2 text-xs text-gray-500 shrink-0">
+                {formatMessageTime(message?.createdAt)}
+            </span>
+
         </div>
     );
 }
@@ -18,13 +24,12 @@ function OwnMsg({ message }: { message: MessageDto }) {
 function OtherMsg({ message }: { message: MessageDto }) {
     return (
         <div className="message-wrapper other">
-            <span className="message-sender">
-                {message.sender.username}
-            </span>
-
             <div className="message-bubble">
                 {message.text}
             </div>
+           <span className="p-2 text-xs text-gray-500 shrink-0">
+                {formatMessageTime(message?.createdAt)}
+            </span>
         </div>
     );
 }

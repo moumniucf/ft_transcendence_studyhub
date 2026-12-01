@@ -1,9 +1,14 @@
-export default function Chat() {
+import { Chat } from "@/components/chat/chat";
+
+export default function PageChat({chatId}: {chatId: string}) {
   return (
-    <>
-    <h1>
-      this is chat
-    </h1>
-    </>
+        <div className="flex-1 min-w-0 min-h-0">
+          <Chat
+            key={chatId ?? "empty"}
+            chatId={chatId}
+            friendName={''}
+            friendId={''}
+          />
+      </div>
   );
 }

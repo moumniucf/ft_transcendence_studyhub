@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, useEffect, useRef, useState } from "react";
 import { CHAT_EVENTS, MessageDto, SendMessagePayload, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { HeaderChatWindow } from "./chat-header";
@@ -10,12 +12,13 @@ import { ErrorToaster } from "../Toasts";
 import { useSocket } from "@/hooks/use-socket";
 import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
+import { SearchDto } from "@/lib/types";
 
 
 const LIMIT_MESSAGE = 50;
 
 
-export function Chat({chatId, friendName, friendId}: {chatId: (string | null), friendName?: string, friendId?: string})
+export function Chat({chatId, handleBack, friend}: {chatId: (string | null), handleBack: () => void, friend?: SearchDto})
 {
 	const [messages, setMessages] = useState<MessageDto[]>([]);
 	const hasMore = useRef(true);
@@ -29,11 +32,13 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 
 	function updateLastMessage(message: MessageDto)
 	{
-		if (friendId !== undefined)
+		if (!friend)
+			return ;
+		if (friend.id !== undefined)
 		{
 			setFriends(prev => {
 				const update = new Map(prev);
-				const friend = update.get(friendId);
+				const friendData = update.get(friend.id);
 
 				const massege: SimpleMessageDto = {
 					id: message.id,
@@ -43,10 +48,10 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 					senderId: message.sender.id,
 				};
 
-				if (!friend)
+				if (!friendData)
 					return prev;
-				update.set(friendId, {
-					...friend,
+				update.set(friendData.id, {
+					...friendData,
 					lastMessage: massege,
 				});
 				
@@ -122,7 +127,7 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 		const data: SendMessagePayload = {
 			msg: content,
 			chatId: chatId,
-			friendId: friendId,
+			friendId: friend?.id,
 		};
 
 		socket.socket.emit(
@@ -178,7 +183,7 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 	if (chatId)
 	{
 		return (<div className="flex flex-col h-full min-h-0">
-				<HeaderChatWindow friendName={friendName}/>
+				<HeaderChatWindow friend={friend} handleBack={handleBack}/>
 				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData}/>
 				
 				<InputChat onSend={handleSend}/>
