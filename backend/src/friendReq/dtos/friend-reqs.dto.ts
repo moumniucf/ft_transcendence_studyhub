@@ -1,13 +1,13 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { GetUsersResDto } from "../../users/dtos/get-users.dto.js";
+import { UserInfo } from "../../users/dtos/get-users.dto.js";
 
 export class FriendReqDto {
 	@ApiProperty()
 	id: string
 
 	@ApiProperty()
-	sender: GetUsersResDto
+	sender: UserInfo
 
 	@ApiProperty()
-	receiver: GetUsersResDto
+	receiver: UserInfo
 }

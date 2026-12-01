@@ -25,7 +25,6 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 		ErrorToaster("Upload failed: avatar exceeds 2 MB");
 		return false;
 	}
-
 	const formData = new FormData(input.form);
 	let res;
 	try {

@@ -8,6 +8,7 @@ import { ActivityLogsModule } from "../activityLogs/activityLogs.module.js";
     imports: [PrismaModule, ActivityLogsModule],
     controllers : [FilesController],
     providers: [FilesService],
+    exports: [FilesService],
 })
 
 export class FilesModule {}

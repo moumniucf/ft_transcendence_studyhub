@@ -1,6 +1,5 @@
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { Picture } from "@/components/Picture";
-import { SearchDto } from "@/lib/types";
 import Link from "next/link";
 
 type UserInfoData = {

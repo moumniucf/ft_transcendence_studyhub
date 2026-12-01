@@ -2,7 +2,7 @@
 
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { ErrorCode, Message } from "@/lib/types";
-import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
+import { ErrorToaster, InfoToaster, SuccessToaster, WarningToaster } from "@/components/Toasts";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";;
 import { useState } from "react";
@@ -21,6 +21,7 @@ async function send(id: string, method: string, { refresh }: { refresh: () => vo
 	if (!res.ok) {
 		if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
 		else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		else if (res.error.code === ErrorCode.FORBIDDEN) WarningToaster(res.error.message)
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}

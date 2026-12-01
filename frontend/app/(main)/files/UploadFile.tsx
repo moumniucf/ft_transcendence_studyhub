@@ -6,6 +6,7 @@ import { toast, Toaster } from "sonner";
 import { fileTypeFromBlob } from "file-type";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FiUpload } from "react-icons/fi";
 
 const allowedMimeTypes: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -22,13 +23,14 @@ const allowedExtensions = new Set([
   ".txt", ".md", ".c", ".h", ".cpp", ".hpp", ".ts", ".js", ".py",
 ]);
 
-export function UploadFile({ categories }: { categories: Category[] }) {
+export function UploadFile({ categories = [], isRoom = false }: { categories?: Category[]; isRoom?: boolean }) {
 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isValidating, setIsValidating] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const router = useRouter();
+
 
   async function isValidTextFile(file: File) {
     const textDecoder = new TextDecoder('utf-8', { fatal: true });
@@ -47,6 +49,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
   async function validateFile(file: File) {
     if (file.size > (100 * 1024 * 1024)) {
       toast.warning("File exceeds 100 MiB", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile",
       });
       return false;
@@ -54,6 +57,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
     const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
     if (!allowedExtensions.has(extension)) {
       toast.warning("Unsupported file type", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile",
       })
       return false;
@@ -65,6 +69,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
         detected = await fileTypeFromBlob(file);
       } catch (error) {
         toast.warning("Unable to validate file format", {
+          id: "upload-file-feedback",
           toasterId: "uploadFile",
         })
         return false
@@ -72,6 +77,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
 
       if (detected?.mime !== expectedMime) {
         toast.warning("File content does not match its extension", {
+          id: "upload-file-feedback",
           toasterId: "uploadFile",
         });
         return false;
@@ -80,6 +86,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
     else {
       if (!(await isValidTextFile(file))) {
         toast.warning("Invalid text file format", {
+          id: "upload-file-feedback",
           toasterId: "uploadFile",
         });
         return false;
@@ -97,6 +104,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
     const file = data.get("file");
     if (!(file instanceof File) || file.name === "") {
       toast.warning("Please select a file", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile",
       });
       return;
@@ -109,12 +117,13 @@ export function UploadFile({ categories }: { categories: Category[] }) {
       data.delete("categoryId")
     else if (Number(categoryIdStr) <= 0 || !Number.isSafeInteger(Number(categoryIdStr))) {
       toast.warning("Invalid category!", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile",
       });
-      return; 
+      return;
     }
     else
-      data.set("categoryId", categoryIdStr);      
+      data.set("categoryId", categoryIdStr);
 
     const description = data.get("description");
     const descriptionStr = description?.toString().trim() ?? "";
@@ -122,6 +131,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
       data.delete("description")
     else if (descriptionStr.length < 2 || descriptionStr.length > 500) {
       toast.info("Description must be between 2 and 500 characters.", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile",
       });
       return;
@@ -131,7 +141,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/upload-file");
-    
+
     setProgress(0);
     setIsUploading(true);
     dialogRef.current!.setAttribute("closedby", "none");
@@ -148,7 +158,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
       dialogRef.current!.setAttribute("closedby", "closerequest");
       if (xhr.status >= 200 && xhr.status < 300) {
         toast.success("File uploaded successfully.", {
-          toasterId: "fileSuccess",
+          toasterId: "toastNormal",
         });
         dialogRef.current?.close();
         form.reset();
@@ -159,26 +169,30 @@ export function UploadFile({ categories }: { categories: Category[] }) {
           try {
             const error = JSON.parse(xhr.responseText);
             toast.info(error.details?.join(", ") || error.message, {
+              id: "upload-file-feedback",
               toasterId: "uploadFile",
             });
           }
           catch {
             toast.error("Upload failed. Please try again", {
+              id: "upload-file-feedback",
               toasterId: "uploadFile",
             });
           }
         }
         else {
           toast.error("Upload failed. Please try again", {
+            id: "upload-file-feedback",
             toasterId: "uploadFile",
           });
         }
-}
+      }
       setIsUploading(false);
     }
     xhr.onerror = () => {
       dialogRef.current!.setAttribute("closedby", "closerequest");
       toast.error("Unable to reach the server. Please try again", {
+        id: "upload-file-feedback",
         toasterId: "uploadFile"
       })
       setIsUploading(false);
@@ -189,28 +203,29 @@ export function UploadFile({ categories }: { categories: Category[] }) {
   function handleCancel(event: React.MouseEvent<HTMLButtonElement>) {
     dialogRef.current?.close();
     event.currentTarget.form?.reset();
-    toast.dismiss();
   }
 
   function handleEsc(event: React.SyntheticEvent<HTMLDialogElement>) {
-    if (isUploading){
+    if (isUploading) {
       event.preventDefault()
-      return ;
+      return;
     }
     event.currentTarget.querySelector("form")?.reset();
-    toast.dismiss();
   }
+
+
 
   return (
     <div>
       <button
-        className="bg-[#0d9488] hover:bg-[#0f766e] text-white py-2 px-4 border-0 rounded-md cursor-pointer"
         onClick={() => {
           dialogRef.current?.showModal()
         }}
         type="button"
+        className="flex items-center gap-2.5 bg-[#0d9488] hover:bg-[#0f766e] border-0 border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
       >
-        Upload
+        <FiUpload />
+        Upload file
       </button>
       {/* <Toaster
         position='bottom-right'
@@ -220,6 +235,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
         duration={4000}
       /> */}
       <dialog
+        onClose={() => toast.dismiss("upload-file-feedback")}
         onCancel={handleEsc}
         ref={dialogRef}
         className="category-settings-dialog bg-white border border-[#e4e4e7] rounded-xl m-auto p-6 w-[90%] max-w-md"
@@ -228,7 +244,7 @@ export function UploadFile({ categories }: { categories: Category[] }) {
           position='bottom-right'
           id='uploadFile'
           richColors
-          visibleToasts={4}
+          visibleToasts={1}
           duration={4000}
         />
         <form
@@ -267,51 +283,55 @@ export function UploadFile({ categories }: { categories: Category[] }) {
             />
             <p className="text-xs text-[#6a7282]">Maximum file size: 100 MiB</p>
           </div>
-          <div className="space-y-2">
-            <label htmlFor="categoryId" className="block text-base">Category</label>
-            <select
-              id="categoryId"
-              name="categoryId"
-              className="focus:border-teal-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
-            >
-              <option value="">No category</option>
-              {categories.map(category => (
-                <option
-                  key={category.id}
-                  value={category.id}
-                >
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="description" className="block text-base">Description</label>
-            <input
-              maxLength={500}
-              id="description"
-              name="description"
-              placeholder="Optional description..."
-              className="focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
-              type="text"
-            />
-            <p className="text-xs text-[#6a7282]">
-              Optional · 2 - 500 characters
-            </p>
-          </div>
-          {isUploading && (
+          {!isRoom && (
+            <>
               <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>{progress === 100 ? "Processing..." : "Uploading..."}</span>
-                  <span>{progress}%</span>
-                </div>
-                <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-teal-600"
-                    style={{width: `${progress}%`}}/>
-                </div>
+                <label htmlFor="categoryId" className="block text-base">Category</label>
+                <select
+                  id="categoryId"
+                  name="categoryId"
+                  className="focus:border-teal-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
+                >
+                  <option value="">No category</option>
+                  {categories.map(category => (
+                    <option
+                      key={category.id}
+                      value={category.id}
+                    >
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
               </div>
-            )}
+              <div className="space-y-2">
+                <label htmlFor="description" className="block text-base">Description</label>
+                <input
+                  maxLength={500}
+                  id="description"
+                  name="description"
+                  placeholder="Optional description..."
+                  className="focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
+                  type="text"
+                />
+                <p className="text-xs text-[#6a7282]">
+                  Optional · 2 - 500 characters
+                </p>
+              </div>
+            </>
+          )}
+          {isUploading && (
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>{progress === 100 ? "Processing..." : "Uploading..."}</span>
+                <span>{progress}%</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-teal-600"
+                  style={{ width: `${progress}%` }} />
+              </div>
+            </div>
+          )}
           <div className="flex justify-end gap-2">
             <button
               disabled={isUploading}

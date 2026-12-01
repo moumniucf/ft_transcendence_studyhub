@@ -51,10 +51,10 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 
 	const router = useRouter();
 
-	if (item.user1.isBlocked || item.user2.isBlocked) {
-		deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
-		return null;
-	}
+	//if (item.user1.isBlocked || item.user2.isBlocked) {
+	//	deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
+	//	return null;
+	//}
 
 	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
 	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;

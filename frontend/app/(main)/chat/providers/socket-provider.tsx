@@ -47,7 +47,7 @@ export default function SocketProvider({children}: {children: React.ReactNode})
         });
     }, []);
 
-    return (<SocketContext.Provider value={{status}}>
+    return (<SocketContext.Provider value={{status, socket}}>
         {children}
     </SocketContext.Provider>);
 }

@@ -11,9 +11,9 @@ export class CreateNoteDto {
   @IsUUID()
   ownerId: string;
 
-  // @ApiProperty({ example: "UUID" })
-  // @IsUUID()
-  // roomId: string;
+  @ApiProperty({ example: "UUID" })
+  @IsUUID()
+  roomId: string;
 }
 
 export class UpdateNoteDto {

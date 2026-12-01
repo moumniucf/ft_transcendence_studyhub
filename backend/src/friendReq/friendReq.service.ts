@@ -33,10 +33,14 @@ export class FriendReqService {
 	async sendRequest(receiverId: string, senderId: string) {
 		if (receiverId === senderId)
 			throw new BadRequestException("You can't add yourself");
-		let result = await this.prisma.user.count({ where: { NOT: [{ id: receiverId }, { role: "OWNER" }] } });
-		if (!result) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
+		let receiver = await this.prisma.user.findUnique({ where: { id: receiverId }, select: { role: true } });
+		if (!receiver) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
+		let sender = await this.prisma.user.findUnique({ where: { id: senderId }, select: { role: true } });
 
-		result = await this.countFriendRequest(receiverId, senderId)
+		const allowRole = sender?.role === "USER" ? "USER" : ["USER", "ADMIN"];
+		if (!allowRole.includes(receiver.role)) throw new ForbiddenException({ code: ErrorCode.FORBIDDEN, message: "You cannot send a friend request to this user" });
+
+		let result = await this.countFriendRequest(receiverId, senderId)
 		if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
 
 		result = await this.countFriends(receiverId, senderId);
