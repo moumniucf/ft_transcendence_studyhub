@@ -1,3 +1,4 @@
+import { PartialBlock } from "@blocknote/core";
 import { components } from "./api";
 
 export const ErrorCode = {
@@ -35,4 +36,7 @@ export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
 export type CreatRoomDto = components["schemas"]["CreatRoomDto"]
 
-export type Note = components["schemas"]["NoteResDto"];
+export type RawNoteType = components["schemas"]["NoteResDto"];
+export type Note = Omit<RawNoteType, "content"> & {
+  content: PartialBlock[]
+}

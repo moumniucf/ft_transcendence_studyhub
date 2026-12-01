@@ -10,7 +10,7 @@ export class CreatRoomService {
     constructor(
         private prisma: PrismaService,
         private readonly filesService: FilesService,
-    ) {}
+    ) { }
 
     async creatroom(userId: string, dto: CreatRoomDto) {
         const room = await this.prisma.room.create({
@@ -18,21 +18,24 @@ export class CreatRoomService {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                ownerId: userId,
+                owner: { connect: { id: userId} },
+                note: {
+                    create: {
+                        content: [
+                            { type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
+                            { type: "paragraph", "content": [] }
+                        ]
+                    }
+                },
                 chat: {
                     create: {
                         type: ChatType.ROOM,
                     }
-                },
-                noteId: {
-                    create: {
-                        ownerId: userId,
-                    }
-                },
+                }
             },
             include: {
                 chat: true,
-                noteId: true,
+                note: true,
             },
         });
 
@@ -76,17 +79,17 @@ export class CreatRoomService {
             select: memberSelect,
         })
     }
-    async getAllRooms(userId:string) {
+    async getAllRooms(userId: string) {
         return this.prisma.room.findMany({
             orderBy: { createdAt: 'desc' },
-            include:{
-                members:{
-                    where:{
+            include: {
+                members: {
+                    where: {
                         isJoined: true,
                         userId: userId,
                     },
-                    select:{
-                        isJoined:true,
+                    select: {
+                        isJoined: true,
                         userId: true,
                     }
                 }
@@ -130,10 +133,10 @@ export class CreatRoomService {
                 isJoined: false,
                 leftedAt: new Date(),
             },
-            select:{
-                userId:true,
-                isJoined:true,
-                leftedAt:true,
+            select: {
+                userId: true,
+                isJoined: true,
+                leftedAt: true,
             }
         })
     }
