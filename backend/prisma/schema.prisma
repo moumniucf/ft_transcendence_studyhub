@@ -129,6 +129,7 @@ model File {
 
 model Room  {
   	id          String       @id @default(uuid())
+	ownerId     String       
   	name        String
   	description String?
   	category    String
@@ -138,7 +139,7 @@ model Room  {
 
 	noteId Note?
 
-  	room Members[]
+  	members Members[]
 }
 
 model Members{

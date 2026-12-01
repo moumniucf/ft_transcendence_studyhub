@@ -1,4 +1,17 @@
-import { IsString , IsNotEmpty, IsOptional , Length} from "class-validator";
+import { IsString , IsNotEmpty, IsOptional , Length, IsIn} from "class-validator";
+
+export const CATEGORIES = [
+  "Computer Science",
+  "Mathematics",
+  "Chemistry",
+  "Physics",
+  "Philosophy",
+  "Economics",
+  "Biology",
+  "History",
+  "Literature",
+  "Other",
+] as const;
 
 export class CreatRoomDto{
     @IsString()
@@ -9,10 +22,12 @@ export class CreatRoomDto{
 
     @IsString()
     @IsNotEmpty()
+    @IsIn(CATEGORIES, {
+    message: `Category must be one of: ${CATEGORIES.join(", ")}`,})
     category: string;
 
     @IsString()
     @IsOptional()
-    @Length(6, 70)
+    @Length(6, 700)
     description ?: string;
 }
