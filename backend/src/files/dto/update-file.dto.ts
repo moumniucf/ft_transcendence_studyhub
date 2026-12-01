@@ -9,6 +9,7 @@ import {
     IsInt,
     Matches,
     MaxLength,
+    Max,
 } from "class-validator";
 
 
@@ -31,6 +32,7 @@ export class UpdateFileDto {
 
     @IsInt()
     @Min(1)
+    @Max(2147483647)
     @IsOptional()
     categoryId?: number | null
 }

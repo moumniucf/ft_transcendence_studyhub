@@ -6,6 +6,7 @@ import { API } from "@/lib/getAPI";
 import { ErrorCode, UserItem, UsersList } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 
 export default function Admins() {
 
@@ -14,6 +15,7 @@ export default function Admins() {
   const [users, setUsers] = useState<UserItem[]>([])
   const [hasMore, setHasMore] = useState(true);
   const [pagesLoaded, setPagesLoaded] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>("");
 
   const cursorRef = useRef<string | null>(null);
   const loadingRef = useRef(false);
@@ -23,7 +25,7 @@ export default function Admins() {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, isBlocked } : u)));
   }, []);
 
-  const handleRoleChange = useCallback((id: string) => {
+  const handleChange = useCallback((id: string) => {
     setUsers((prev) => prev.filter((u) => (u.id !== id)));
   }, []);
 
@@ -35,6 +37,7 @@ export default function Admins() {
     let res;
     const params = new URLSearchParams({ limit: String(10) });
     if (cursorRef.current) params.set('cursor', String(cursorRef.current));
+    if (searchParam) params.set('username', searchParam);
 
     try {
       res = await API<UsersList>(`users/all/admins?${params}`);
@@ -51,7 +54,6 @@ export default function Admins() {
 
       ErrorToaster(res.error.message)
       return;
-      return;
     }
 
     setUsers((prev) => [...prev, ...res.data.data]);
@@ -61,7 +63,18 @@ export default function Admins() {
 
     loadingRef.current = false;
 
-  }, [hasMore])
+  }, [hasMore, searchParam])
+
+  const handleSearch = useDebouncedCallback((username: string) => {
+    setSearchParam(username)
+  }, 300)
+
+  useEffect(() => {
+    cursorRef.current = null;
+    loadingRef.current = false;
+    setUsers([]);
+    setHasMore(true);
+  }, [searchParam]);
 
   useEffect(() => {
     const loader = loaderRef.current;
@@ -77,9 +90,15 @@ export default function Admins() {
 
   return (
     <div>
+      <input
+        className="bg-white mb-2 outline-none w-full border border-gray-200 py-2.5 px-3 rounded-md"
+        type="search"
+        placeholder="Search By username"
+        onChange={(e) => handleSearch(e.target.value)}
+      />
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
         {users.map((user) => (
-          <UserCard key={user.id} user={user} view="OWNER" onStateChange={handleStateChange} onRoleChange={handleRoleChange} />
+          <UserCard key={user.id} user={user} view="OWNER" onStateChange={handleStateChange} onChange={handleChange} />
         ))}
       </div>
       <div ref={loaderRef} className="text-center p-4 text-gray-400">

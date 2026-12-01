@@ -1,7 +1,7 @@
-import { SearchDto } from "@/lib/types";
+import { UserInfoSearch } from "@/lib/types";
 
 
-export function sorMap(map: Map<string, SearchDto>)
+export function sorMap(map: Map<string, UserInfoSearch>)
 {
     const Array = [...map.values()];
 

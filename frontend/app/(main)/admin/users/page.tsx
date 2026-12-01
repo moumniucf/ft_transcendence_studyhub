@@ -7,6 +7,7 @@ import { API } from "@/lib/getAPI";
 import { ErrorCode, UserItem, UsersList } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useDebouncedCallback } from "use-debounce";
 
 export default function Users() {
 
@@ -16,6 +17,7 @@ export default function Users() {
   const [users, setUsers] = useState<UserItem[]>([])
   const [hasMore, setHasMore] = useState(true);
   const [pagesLoaded, setPagesLoaded] = useState(0);
+  const [searchParam, setSearchParam] = useState<string>("");
 
   const cursorRef = useRef<string | null>(null);
   const loadingRef = useRef(false);
@@ -25,7 +27,7 @@ export default function Users() {
     setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, isBlocked } : u)));
   }, []);
 
-  const handleRoleChange = useCallback((id: string) => {
+  const handleChange = useCallback((id: string) => {
     setUsers((prev) => prev.filter((u) => (u.id !== id)));
   }, []);
 
@@ -37,6 +39,7 @@ export default function Users() {
     let res;
     const params = new URLSearchParams({ limit: String(10) });
     if (cursorRef.current) params.set('cursor', String(cursorRef.current));
+    if (searchParam) params.set('username', searchParam);
 
     try {
       res = await API<UsersList>(`users/all/users?${params}`);
@@ -50,7 +53,7 @@ export default function Users() {
       loadingRef.current = false;
       if (res.error.code === ErrorCode.FORBIDDEN)
         router.refresh()
-      
+
       ErrorToaster(res.error.message)
       return;
     }
@@ -62,7 +65,18 @@ export default function Users() {
 
     loadingRef.current = false;
 
-  }, [hasMore])
+  }, [hasMore, searchParam])
+
+  const handleSearch = useDebouncedCallback((username: string) => {
+    setSearchParam(username)
+  }, 300)
+
+  useEffect(() => {
+    cursorRef.current = null;
+    loadingRef.current = false;
+    setUsers([]);
+    setHasMore(true);
+  }, [searchParam]);
 
   useEffect(() => {
     const loader = loaderRef.current;
@@ -78,9 +92,15 @@ export default function Users() {
 
   return (
     <div>
+      <input
+        className="bg-white mb-2 outline-none w-full border border-gray-200 py-2.5 px-3 rounded-md"
+        type="search"
+        placeholder="Search By username"
+        onChange={(e) => handleSearch(e.target.value)}
+      />
       <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
         {users.map((user) => (
-          <UserCard key={user.id} user={user} view={viwer?.role === "OWNER" ? "OWNER" : "ADMIN"} onStateChange={handleStateChange} onRoleChange={handleRoleChange} />
+          <UserCard key={user.id} user={user} view={viwer?.role === "OWNER" ? "OWNER" : "ADMIN"} onStateChange={handleStateChange} onChange={handleChange} />
         ))}
       </div>
       <div ref={loaderRef} className="text-center p-4 text-gray-400">

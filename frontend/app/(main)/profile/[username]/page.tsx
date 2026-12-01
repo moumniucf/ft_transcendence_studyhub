@@ -1,3 +1,4 @@
+import { Activities } from "@/components/Activities";
 import { ChatButton } from "@/components/ChatButton";
 import ErrorPage from "@/components/error-page";
 import { Picture } from "@/components/Picture";
@@ -13,7 +14,7 @@ import { CiCalendar } from "react-icons/ci";
 import { HiOutlineMail } from "react-icons/hi";
 import { PiChatBold } from "react-icons/pi";
 
-export default async function PublicProfile({ params }: { params: Promise<{ username: String }> }) {
+export default async function PublicProfile({ params }: { params: Promise<{ username: string }> }) {
 
   const { username } = await params;
   let res;
@@ -77,6 +78,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
           </div>
         </div>
       </div>
+      <Activities path={`activity-logs/${username}`}/>
     </div>
   );
 }
