@@ -381,6 +381,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/all-friends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FriendsController_getAllMyFriends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/friends": {
         parameters: {
             query?: never;
@@ -458,6 +474,55 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        /** Update note */
+        patch: operations["NotesController_update"];
+        trace?: never;
+    };
+    "/api/notes/get-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotesController_getEditNote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/send-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotesController_sendEditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/delete-edits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["NotesController_deleteEditNote"];
         options?: never;
         head?: never;
         patch?: never;
@@ -729,12 +794,22 @@ export interface components {
             /** @example false */
             isBlocked: boolean;
         };
-        GetUsersResDto: {
+        RowId: {
+            id: string;
+        };
+        UserInfo: {
             id: string;
             username: string;
             fullname: string;
             avatar: string;
             isBlocked: boolean;
+            sentRequests: components["schemas"]["RowId"][];
+            receivedRequests: components["schemas"]["RowId"][];
+            user1: components["schemas"]["RowId"][];
+            user2: components["schemas"]["RowId"][];
+        };
+        GetUsersResDto: {
+            data: components["schemas"]["UserInfo"][];
         };
         TotalUsersResDto: {
             total: number;
@@ -773,8 +848,8 @@ export interface components {
         };
         FriendReqDto: {
             id: string;
-            sender: components["schemas"]["GetUsersResDto"];
-            receiver: components["schemas"]["GetUsersResDto"];
+            sender: components["schemas"]["UserInfo"];
+            receiver: components["schemas"]["UserInfo"];
         };
         ActivityLogsDto: {
             id: string;
@@ -785,8 +860,8 @@ export interface components {
         };
         FriendsDto: {
             id: string;
-            user1: components["schemas"]["GetUsersResDto"];
-            user2: components["schemas"]["GetUsersResDto"];
+            user1: components["schemas"]["UserInfo"];
+            user2: components["schemas"]["UserInfo"];
         };
         CreateNoteDto: {
             /** @example [] */
@@ -804,6 +879,10 @@ export interface components {
              * @example 2026-11-01T20:00:00.000Z
              */
             updatedAt: string;
+        };
+        UpdateNoteDto: {
+            /** @example [] */
+            content: Record<string, never>;
         };
         CreateCategoryDto: Record<string, never>;
         UpdateCategoryDto: Record<string, never>;
@@ -1365,6 +1444,25 @@ export interface operations {
             };
         };
     };
+    FriendsController_getAllMyFriends: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUsersResDto"];
+                };
+            };
+        };
+    };
     FriendsController_getMyFriends: {
         parameters: {
             query: {
@@ -1465,6 +1563,92 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NoteResDto"];
                 };
+            };
+        };
+    };
+    NotesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
+    NotesController_getEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotesController_sendEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotesController_deleteEditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

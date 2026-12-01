@@ -13,7 +13,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 
 	let res;
 	try {
-		res = await API<{ data: SearchDto[] }>(`users?q=${query}&page=${page}`, "GET");
+		res = await API<SearchDto>(`users?q=${query}&page=${page}`, "GET");
 	}
 	catch (error) {
 		if (isRedirectError(error)) throw error;
@@ -50,7 +50,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 async function Suggestions() {
 	let res;
 	try {
-		res = await API<{ data: SearchDto[] }>("users/suggestions", "GET");
+		res = await API<SearchDto>("users/suggestions", "GET");
 	}
 	catch (error) {
 		if (isRedirectError(error)) throw error;

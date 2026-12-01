@@ -1,17 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class GetUsersResDto {
-	//@ApiProperty()
-	//data: {
-	//	id: string,
-	//	username: string,
-	//	fullname: string,
-	//	avatar: string,
-	//}[];
+export class RowId {
+	@ApiProperty()
+	id: string;
+}
 
-	//@ApiProperty()
-	//total: number;
-
+export class UserInfo {
 	@ApiProperty()
 	id: string
 
@@ -26,6 +20,25 @@ export class GetUsersResDto {
 
 	@ApiProperty()
 	isBlocked: boolean
+
+	@ApiProperty({ type: [RowId] })
+	sentRequests: RowId[]
+
+	@ApiProperty({ type: [RowId] })
+	receivedRequests: RowId[]
+
+	@ApiProperty({ type: [RowId] })
+	user1: RowId[]
+
+	@ApiProperty({ type: [RowId] })
+	user2: RowId[]
+
+
+}
+
+export class GetUsersResDto {
+	@ApiProperty({ type: [UserInfo] })
+	data: UserInfo[];
 }
 
 export class TotalUsersResDto {
