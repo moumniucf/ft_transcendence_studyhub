@@ -10,7 +10,7 @@ import { HiOutlineMail } from "react-icons/hi";
 import { LuPen } from "react-icons/lu";
 
 export function ProfileCard() {
-  const user = useContext(CurrentUserContext);
+	const user = useContext(CurrentUserContext);
 
 	return (
 		<div

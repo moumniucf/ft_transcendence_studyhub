@@ -2,14 +2,14 @@
 
 import { useFriends } from "@/hooks/use-friends";
 import { FriendItem } from "./friends-item";
-import { SearchDto } from "@/lib/types";
+import { UserInfoSearch } from "@/lib/types";
 import { useEffect } from "react";
 import { CHAT_EVENTS, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { useSocket } from "@/hooks/use-socket";
 import { sorMap } from "./HelperFunction";
 
 interface FriendsListProps {
-    onSelect: (friend: SearchDto) => void;
+    onSelect: (friend: UserInfoSearch) => void;
 }
 
 export function FriendsList({ onSelect }: FriendsListProps) {

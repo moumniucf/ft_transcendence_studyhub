@@ -21,10 +21,10 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 
 	if (!file || !form) return false;
 
-	//if (file.size > limit) {
-	//	ErrorToaster("Upload failed: avatar exceeds 2 MB");
-	//	return false;
-	//}
+	if (file.size > limit) {
+		ErrorToaster("Upload failed: avatar exceeds 2 MB");
+		return false;
+	}
 	const formData = new FormData(input.form);
 	let res;
 	try {
