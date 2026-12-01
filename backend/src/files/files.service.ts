@@ -158,6 +158,18 @@ export class FilesService {
         return files;
     }
 
+    async getFilesStats(uploaderId: string){
+        const filesStats = await this.prisma.file.aggregate({
+            where: { uploaderId },
+            _count: { id: true },
+            _sum: { size: true }
+        });
+        return {
+            fileCount: filesStats._count.id,
+            totalSize: filesStats._sum.size ?? 0,
+        };
+    }
+
     async validateUploadedFile(file: Express.Multer.File) {
         const ext = extname(file.originalname).toLowerCase();
         const expectedMime = allowedMimeTypes[ext];

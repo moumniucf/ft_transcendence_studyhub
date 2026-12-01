@@ -37,6 +37,13 @@ export class FilesController {
         return this.filesService.getFiles(uploaderId);
     }
 
+    @Get('stats')
+    getFilesStats(
+        @User('id') uploaderId: string
+    ){
+        return this.filesService.getFilesStats(uploaderId)
+    }
+
     @Post('upload')
     @UseInterceptors(FileInterceptor('file', {
         storage: diskStorage({
