@@ -14,6 +14,7 @@ export interface Member
 
 export const CHAT_EVENTS = {
     ROOM_JOIN: 'room:join',
+    ROOM_LEAVE: 'room:leave',
     CHAT_SEND: 'chat:send',
     CHAT_MESSAGE: 'chat:message',
     CHAT_HISTORY: 'chat:history',

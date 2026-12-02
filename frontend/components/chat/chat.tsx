@@ -12,30 +12,27 @@ import { ErrorToaster } from "../Toasts";
 import { useSocket } from "@/hooks/use-socket";
 import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
-import { SearchDto } from "@/lib/types";
+import { UserInfoSearch } from "@/lib/types";
 
 
 const LIMIT_MESSAGE = 50;
 
 
-export function Chat({chatId, handleBack, friend}: {chatId: (string | null), handleBack: () => void, friend?: SearchDto})
-{
+export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), friend?: UserInfoSearch, handleBack?: () => void }) {
 	const [messages, setMessages] = useState<MessageDto[]>([]);
 	const hasMore = useRef(true);
 	const isLoadingRef = useRef(false);
 	const prevScrollHeightRef = useRef<number | null>(null);
 	const user = useContext(CurrentUserContext);
-	const  socket  = useSocket();
+	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
-	const {friends, setFriends} = useFriends();
+	const { friends, setFriends } = useFriends();
 
 
-	function updateLastMessage(message: MessageDto)
-	{
+	function updateLastMessage(message: MessageDto) {
 		if (!friend)
-			return ;
-		if (friend.id !== undefined)
-		{
+			return;
+		if (friend.id !== undefined) {
 			setFriends(prev => {
 				const update = new Map(prev);
 				const friendData = update.get(friend.id);
@@ -54,7 +51,7 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 					...friendData,
 					lastMessage: massege,
 				});
-				
+
 				return update;
 			});
 		}
@@ -72,6 +69,7 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 			)
 				return;
 
+
 			isLoadingRef.current = true;
 
 			try {
@@ -82,7 +80,9 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 				);
 
 				if (!older.ok) {
-					toast.error("Unable to reach the server");
+					toast.error(older.error.message, {
+						toasterId: "chatError"
+					});
 					return;
 				}
 
@@ -134,7 +134,8 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 			CHAT_EVENTS.CHAT_SEND,
 			data,
 			(ack: MessageResponse) => {
-				console.log("ACK:", ack);
+				if (ack.status === 'error')
+					console.log("ACK:", ack.message);
 
 				if (ack.status === "sent") {
 					setMessages(prev => [...prev, ack.savedMessage]);
@@ -152,16 +153,16 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 			}
 		);
 	}
-	
+
 	useEffect(() => {
 
 		const handleReceiveMessage = (res: MessageResponse) => {
 
 			if (res.status !== 'sent')
-				return ;
+				return;
 
 			if (res.savedMessage.chatId !== chatId)
-				return ;
+				return;
 
 			setMessages(prev => [...prev, res.savedMessage]);
 
@@ -178,15 +179,15 @@ export function Chat({chatId, handleBack, friend}: {chatId: (string | null), han
 
 
 	}, [socket.socket, chatId]);
-	
 
-	if (chatId)
-	{
-		return (<div className="flex flex-col h-full min-h-0">
+
+	if (chatId) {
+		return (
+			<div className="flex flex-col min-h-0 h-full ">
 				<HeaderChatWindow friend={friend} handleBack={handleBack}/>
-				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData}/>
+				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData} />
+				<InputChat onSend={handleSend} />
 				
-				<InputChat onSend={handleSend}/>
 			</div>
 		);
 	}

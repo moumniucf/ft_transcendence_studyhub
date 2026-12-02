@@ -94,7 +94,6 @@ export default function CreateRoom() {
             }
         }
         else {
-            response.status
             resetStat();
             setOpen(false);
             router.refresh();

@@ -23,7 +23,7 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 h-full min-h-0">
       <div className="flex items-center gap-3">
         <Link href="/rooms" className="text-gray-400 hover:text-gray-700">
           <FaArrowLeft />

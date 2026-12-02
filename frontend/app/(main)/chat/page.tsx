@@ -19,7 +19,7 @@ import { Chat } from "@/components/chat/chat";
 
 
 type Id = {
-		id: string,
+	id: string,
 };
 
 
@@ -100,8 +100,8 @@ export default function ChatPage() {
 				<Chat
 					key={chatId ?? "empty"}
 					chatId={chatId}
-					handleBack={handleBack}
 					friend={selectedFriend ?? undefined}
+					handleBack={handleBack}
 				/>
 			</div>
 		</div>
