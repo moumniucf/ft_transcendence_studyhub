@@ -87,6 +87,8 @@ export default function Page() {
             <Link href="#" className="hover:text-gray-900">Privacy Policy</Link>
             ·
             <Link href="#" className="hover:text-gray-900">Terms of Service</Link>
+            ·
+            <Link href="#" className="hover:text-gray-900">Contact</Link>
           </nav>
           <p className="text-gray-400">
             © 2026 StudyHub. All rights reserved.

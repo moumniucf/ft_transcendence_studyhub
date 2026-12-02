@@ -18,7 +18,7 @@ export class CreatRoomService {
                 name: dto.name,
                 description: dto.description,
                 category: dto.category,
-                owner: { connect: { id: userId} },
+                owner: { connect: { id: userId } },
                 note: {
                     create: {
                         content: [
