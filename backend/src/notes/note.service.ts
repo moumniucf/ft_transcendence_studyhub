@@ -79,7 +79,7 @@ export class NotesService {
 
     const data = await this.prisma.editNote.findMany({
       where: { note: { roomId } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: 'asc' },
     });
 
     return { data };

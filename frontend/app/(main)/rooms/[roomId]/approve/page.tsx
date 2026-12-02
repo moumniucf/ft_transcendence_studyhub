@@ -36,7 +36,7 @@ export default async function Approve({ params }: { params: Promise<{ roomId: st
   }
 
   return (
-    <div className="w-full flex gap-4">
+    <div className="w-full flex flex-col lg:flex-row gap-4">
       <div className="flex-1">
         <NoteEditor noteId={note.data.id} head="Room Note" initialContent={note.data.content} editable />
       </div>
