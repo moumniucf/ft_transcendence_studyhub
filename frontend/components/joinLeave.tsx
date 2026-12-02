@@ -4,32 +4,54 @@ import { API } from '@/lib/getAPI';
 import { ErrorToaster, SuccessToaster } from './Toasts';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
+import { useSocket } from '@/hooks/use-socket';
+import { SocketContext } from '@/app/(main)/chat/contexts/socket-context';
+import { CHAT_EVENTS } from './chat/types.chat';
+
+
+export interface JoinRoomResponse {
+    userId: string;
+    isJoined: boolean;
+    joinedAt: Date | null;
+    room: {
+        chatId: string;
+    };
+}
 
 export default function JoinLeave({ room }: any) {
     const isJoined = room.members.length > 0;
     const route = useRouter();
+    const socket = useSocket();
 
     async function JoinRoom(e: React.MouseEvent<HTMLButtonElement>) {
         const action = isJoined ? "leave" : "join";
         const message = isJoined ? "Room Left Successfully" : "Room Joined Successfully";
         e.stopPropagation();
+        let response
         try {
-            let response = await API<any>(`rooms/${room.id}/${action}`, "POST");
-            if (!response.ok) {
-                ErrorToaster("Oops! Something went wrong");
-                return;
-            }
-            else {
-                SuccessToaster(message);
-                route.refresh();
-                return;
+            response = await API<any>(`rooms/${room.id}/${action}`, "POST");
 
-            }
         }
         catch (error) {
             if (isRedirectError(error)) throw error;
             ErrorToaster("Oops! Something went wrong");
             return;
+        }
+        if (!response.ok) {
+            ErrorToaster("Oops! Something went wrong");
+            return;
+        }
+        else {
+
+            if (action === 'join')
+                socket.socket.emit(CHAT_EVENTS.ROOM_JOIN, response.data.room.chatId);
+            else
+                socket.socket.emit(CHAT_EVENTS.ROOM_LEAVE, response.data.room.chatId);
+            
+            SuccessToaster(message);
+            route.refresh();
+            return;
+
         }
     }
     return (

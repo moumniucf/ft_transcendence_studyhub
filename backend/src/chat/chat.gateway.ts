@@ -21,6 +21,7 @@ import { CreateChatDto } from './chat.dto.js';
 import { Role } from '../generated/prisma/enums.js'
 import { FriendReqService } from '../friendReq/friendReq.service.js'
 import { StatusService } from '../statusUser/status.service.js';
+import { CreatRoomService } from '../rooms/rooms.service.js';
 
 interface ISocket extends Socket {
 	data: {
@@ -50,6 +51,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		private readonly configService: ConfigService,
 		private readonly friendReqService: FriendReqService,
 		private readonly statusService: StatusService,
+		private readonly creatRoomService: CreatRoomService,
 	) { }
 
 	@WebSocketServer()
@@ -57,13 +59,72 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	private readonly logger = new Logger(ChatGateway.name);
 
+	private async authenticateSocket(client: ISocket): Promise<void> {
+		const cookieString = client.handshake.headers.cookie ?? "";
+
+		const cookies = parseCookie(cookieString);
+		const token = cookies['token'];
+
+		if (!token)
+		{
+			throw new Error('Missing token');
+		}
+
+		const payload = await this.jwtService.verifyAsync<JwtPayload>(
+			token,
+			{
+				secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+			}
+		);
+
+		const user = await this.usersService.findByIdToAuth(payload.id);
+
+		if (!user || user.isBlocked)
+			throw new Error('Unauthorized');
+
+		client.data.userId = payload.id;
+		client.data.role = user.role;
+		client.data.connectedAt = new Date();
+	}
+
 	afterInit(server: Server)
 	{
 
+
+		server.use(async (client, next) => {
+			try {
+
+				await this.authenticateSocket(client as ISocket);
+
+				next();
+			}
+			catch (error) {
+				this.logger.warn(
+					`Socket ${client.id}: Authentication failed`
+				);
+				next(new Error('Unauthorized'));
+			}
+		});
 	}
 
 	handleDisconnect(client: ISocket, reason?: string) {
-		console.log(reason);
+		const customRooms = [...client.rooms].filter((room) => room !== client.id);
+
+		if (this.statusService.activeUsers.has(client.data.userId))
+		{
+			if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+			{
+				this.statusService.activeUsers.delete(client.data.userId);
+				this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+					userId: client.data.userId,
+					status: false,
+				});
+			}
+			else
+			{
+				this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
+			}
+		}
 	}
 
 	handleStatusUsers(client: ISocket)
@@ -83,63 +144,23 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 
 		console.log(`Connected: ${client.id}`);
-
-		client.on('disconnecting', () => {
-			const customRooms = [...client.rooms].filter((room) => room !== client.id);
-
-			if (this.statusService.activeUsers.has(client.data.userId))
-			{
-				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
-				{
-					this.statusService.activeUsers.delete(client.data.userId);
-					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-						userId: client.data.userId,
-						status: false,
-					});
-				}
-				else
-				{
-					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
-				}
-			}
-
-		});
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
 	
 		try {
 
-			const cookieString = client.handshake.headers.cookie ?? "";
+			const chatIds = await this.creatRoomService.getUserJoinedChatIds(client.data.userId);
 
-			const cookies = parseCookie (cookieString);
-			const token = cookies['token'];
+			if (!client.connected)
+				return ;
 
-			if (!token)
-			{
-				this.logger.warn(`Socket ${client.id} rejected: Missing token`);
-				client.disconnect(true);
-				return;
-			}
-
-			const payload = await this.jwtService.verifyAsync<JwtPayload>(token, {
-				secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+			chatIds.forEach((chatId) => {
+				client.join(chatId);
 			});
 
-			const user = await this.usersService.findByIdToAuth(payload.id);
-			if (!user || user.isBlocked)
-			{
-				this.logger.warn(`Socket ${client.id} rejected: User invalid or blocked`);
-				client.disconnect(true);
-				return;
-			}
-
-			client.data.userId = payload.id;
-			client.data.role = user.role;
-	
-			console.log("this id of client", client.data.userId);
-
-			// const userRoomIds = await this.messagesService.getUserRoomIds(payload.id);
+			if (!client.connected)
+				return ;
 
 			this.handleStatusUsers(client);
 		}
@@ -163,6 +184,8 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		// return not have permition
 		// team meat not complite this function check
 
+		if (!this.messagesService.validateParticipant(client.data.userId, chatId))
+			return {error: "error", message: 'Not have access to this room'};
 
 		if (!client.rooms.has(chatId))
 		{
@@ -170,20 +193,31 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 	}
 
+
+	@SubscribeMessage(CHAT_EVENTS.ROOM_LEAVE)
+	async leaveRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
+	{
+		// Check If this User Member in roomId in not if yes continue if no 
+		// return not have permition
+		// team meat not complite this function check
+
+
+		if (client.rooms.has(chatId))
+		{
+			client.leave(chatId);
+		}
+	}
+
 	async saveMessage(client: ISocket, createChat :CreateChatDto)
 	{
 
-		
-		// if (!access)
-		// {
-		// 	// return 'Error';
-		// 	return {status: 'error', message: 'Not Have a Access to This Chat'};
-		// 	// ack({status: "error", data: "", error: "Not Have a Access to This Chat"});
-		// }
-
-
 		try {
 
+
+			if (createChat.text.length > 250)
+			{
+				return {status: 'error', message: 'message to long'};
+			}
 
 			const access = await this.messagesService.validateParticipant(client.data.userId, createChat.chatId);
 
@@ -280,7 +314,11 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		const type = await this.messagesService.typeOfChat(data.chatId);
 
 		if (!type)
+		{
     		return { status: 'error', message: 'Chat not found' };
+		}
+
+
 
 		if (type?.type === 'DIRECT')
 		{
