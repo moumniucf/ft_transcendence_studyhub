@@ -1,5 +1,6 @@
 import ErrorPage from "@/components/error-page";
 import NoteEditor from "@/components/note-editor";
+import EditsList from "@/components/note-edits";
 import { API } from "@/lib/getAPI";
 import { ErrorCode, Note } from "@/lib/types";
 import { PartialBlock } from "@blocknote/core";
@@ -40,11 +41,7 @@ export default async function Approve({ params }: { params: Promise<{ roomId: st
       <div className="flex-1">
         <NoteEditor noteId={note.data.id} head="Room Note" initialContent={note.data.content} editable />
       </div>
-      <div className="flex-1 flex flex-col gap-4">
-        {edits.data.data.map((edit) => (
-          <NoteEditor key={edit.id} noteId={edit.id} head="Edit Requests" state="solve" initialContent={edit.content} />
-        ))}
-      </div>
+      <EditsList roomId={roomId}/>
     </div>
 
   )

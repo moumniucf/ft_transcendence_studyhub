@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { UpdateNoteDto } from './dtos/notes.dto.js';
+import { EditsPaginationDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
@@ -68,7 +68,9 @@ export class NotesService {
     }
   }
 
-  async getEditNote(roomId: string, userId: string) {
+  async getEditNote(query: EditsPaginationDto, roomId: string, userId: string) {
+    const { cursor, limit } = query
+
     const room = await this.prisma.room.findUnique({
       where: { id: roomId },
       select: { ownerId: true },
@@ -77,12 +79,21 @@ export class NotesService {
     if (!room) throw new NotFoundException('Room not found');
     if (room.ownerId !== userId) throw new ForbiddenException('Only the owner can view edit requests');
 
-    const data = await this.prisma.editNote.findMany({
+    const edits = await this.prisma.editNote.findMany({
       where: { note: { roomId } },
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
       orderBy: { createdAt: 'asc' },
     });
 
-    return { data };
+    const hasMore = edits.length > limit;
+    if (hasMore) edits.pop();
+
+    return {
+      data: edits,
+      nextCursor: hasMore ? edits[edits.length - 1].id : null,
+      hasMore,
+    };
   }
 
 
