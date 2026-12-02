@@ -102,9 +102,9 @@ export class CreatRoomService {
         return await this.prisma.room.findUnique({
             where: {
                 id: roomId,
-                // members: {
-                //     some: { userId }
-                // }
+                members: {
+                    some: { userId }
+                }
             },
             select: {
                 id: true,
