@@ -12,32 +12,32 @@ export class CreatRoomService {
 		private readonly filesService: FilesService,
 	) { }
 
-	async creatroom(userId: string, dto: CreatRoomDto) {
-		const room = await this.prisma.room.create({
-			data: {
-				name: dto.name,
-				description: dto.description,
-				category: dto.category,
-				owner: { connect: { id: userId} },
-				note: {
-					create: {
-						content: [
-							{ type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
-							{ type: "paragraph", "content": [] }
-						]
-					}
-				},
-				chat: {
-					create: {
-						type: ChatType.ROOM,
-					}
-				}
-			},
-			include: {
-				chat: true,
-				note: true,
-			},
-		});
+    async creatroom(userId: string, dto: CreatRoomDto) {
+        const room = await this.prisma.room.create({
+            data: {
+                name: dto.name,
+                description: dto.description,
+                category: dto.category,
+                owner: { connect: { id: userId } },
+                note: {
+                    create: {
+                        content: [
+                            { type: "paragraph", "content": "No notes added yet, try click on edit notes to add some" },
+                            { type: "paragraph", "content": [] }
+                        ]
+                    }
+                },
+                chat: {
+                    create: {
+                        type: ChatType.ROOM,
+                    }
+                }
+            },
+            include: {
+                chat: true,
+                note: true,
+            },
+        });
 
 		const chatParticipant = await this.prisma.chatParticipant.create({
 			data: {

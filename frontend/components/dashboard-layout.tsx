@@ -5,6 +5,7 @@ import Aside from "./aside";
 import Header from "./header";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { InfoToaster } from "./Toasts";
+import Link from "next/link";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = useContext(CurrentUserContext);
