@@ -246,3 +246,4 @@ model ChatParticipant {
 
 	@@unique([userId, chatId])
 }
+

@@ -24,7 +24,7 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
   ];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 h-full min-h-0">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex items-center gap-3 ">
           <Link href="/rooms" className="text-gray-400 hover:text-gray-700">
@@ -42,7 +42,7 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
           href={`/rooms/${room.id}/members`}
           className={`
             flex justify-center items-center gap-2 rounded-md p-2.5 text-gray-900 border
-            ${ `/rooms/${room.id}/members` !== pathname ? "bg-white border-gray-200" : "border-indigo-500 text-indigo-600"}
+            ${`/rooms/${room.id}/members` !== pathname ? "bg-white border-gray-200" : "border-indigo-500 text-indigo-600"}
             hover:border-indigo-500 hover:text-indigo-600
           `}
         >

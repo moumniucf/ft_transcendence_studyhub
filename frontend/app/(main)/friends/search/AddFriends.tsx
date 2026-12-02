@@ -13,7 +13,7 @@ import { SendFriendButton } from "@/components/SendFriendButton";
 export function AddFriendCard({ item }: { item: UserInfoSearch }) {
 	return (
 		<li className={`bg-white max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4`}>
-			<UserInfo user={item} />
+			<UserInfo user={item} showStatus={false}/>
 			{
 				item.sentRequests.length ? <AcceptRejectButton id={item.sentRequests[0].id} /> :
 				item.receivedRequests.length ? <PendingButton /> :

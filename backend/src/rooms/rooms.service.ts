@@ -49,8 +49,11 @@ export class CreatRoomService {
         return room;
     };
     async joinRoom(roomId: string, userId: string) {
-        const memberSelect = { userId: true, isJoined: true, joinedAt: true };
+        const memberSelect = { userId: true, isJoined: true, joinedAt: true, room: { select: { chatId: true } } };
         const existing = await this.prisma.members.findFirst({ where: { roomId, userId } });
+
+        let data = null;
+
         if (existing) {
             if (existing.isJoined) {
                 return {
@@ -59,7 +62,7 @@ export class CreatRoomService {
                     joinedAt: existing.joinedAt,
                 }
             }
-            return this.prisma.members.update({
+            data = await this.prisma.members.update({
                 where: { id: existing.id },
                 data: {
                     isJoined: true,
@@ -69,15 +72,25 @@ export class CreatRoomService {
                 select: memberSelect,
             })
         }
-        return this.prisma.members.create({
+        else {
+            data = await this.prisma.members.create({
+                data: {
+                    roomId,
+                    userId,
+                    isJoined: true,
+                    joinedAt: new Date(),
+                },
+                select: memberSelect,
+            })
+        }
+
+        const chatParticipant = await this.prisma.chatParticipant.create({
             data: {
-                roomId,
-                userId,
-                isJoined: true,
-                joinedAt: new Date()
+                chatId: data.room.chatId,
+                userId: userId,
             },
-            select: memberSelect,
-        })
+        });
+        return data;
     }
     async getAllRooms(userId: string) {
         return this.prisma.room.findMany({
@@ -132,7 +145,7 @@ export class CreatRoomService {
         const existing = await this.prisma.members.findFirst({ where: { roomId, userId, isJoined: true } });
         if (!existing)
             throw new BadRequestException("User is not a member of this room");
-        return this.prisma.members.update({
+        const roomUpdate = await this.prisma.members.update({
             where: { id: existing.id },
             data: {
                 isJoined: false,
@@ -142,8 +155,39 @@ export class CreatRoomService {
                 userId: true,
                 isJoined: true,
                 leftedAt: true,
+                room: {
+                    select: {
+                        chatId: true,
+                    }
+                }
             }
-        })
+        });
+
+        await this.prisma.chatParticipant.deleteMany({
+            where: {
+                userId: userId,
+                chatId: roomUpdate.room.chatId,
+            },
+        });
+
+        return roomUpdate;
+    }
+
+    async getUserJoinedChatIds(userId: string) {
+        const data = await this.prisma.room.findMany({
+            where: {
+                members: {
+                    some: {
+                        userId: userId,
+                        isJoined: true,
+                    },
+                },
+            },
+            select: {
+                chatId: true,
+            },
+        });
+        return data.map((data) => data.chatId);
     }
     async getRoomMembers(roomId: string, userId: string) {
         const room = await this.prisma.room.findUnique({
