@@ -9,11 +9,12 @@ import { ChatController } from './chat.controller.js';
 import { UsersModule } from '../users/users.module.js';
 import { StatusModule } from '../statusUser/status.model.js';
 import { RoomsModule } from '../rooms/rooms.module.js';
+import { DashboardModule } from '../dashboard/dashboard.module.js';
 
 
 
 @Module({
-  imports: [PrismaModule, FriendReqtModule, UsersModule, StatusModule, RoomsModule],
+  imports: [PrismaModule, FriendReqtModule, UsersModule, StatusModule, DashboardModule, RoomsModule],
   controllers: [ChatController],
   providers: [ChatGateway, MessagesService, JwtService],
   exports: [MessagesService],

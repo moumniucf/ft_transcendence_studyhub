@@ -89,8 +89,8 @@ export function Password({ hasPassword, router }: { hasPassword: boolean, router
 				onSubmit={handlePsswd}
 				className="w-full flex flex-col items-end gap-6"
 			>
-				{hasPassword ? <Field lable="Current Password" name="password" type="password" /> : ''}
-				<Field lable="New Password" name={name} type="password" />
+				{hasPassword ? <Field lable="Current Password" name="password" type="password" maxLength={64} /> : ''}
+				<Field lable="New Password" name={name} type="password" maxLength={64} />
 				<Button
 					disable={isLoading}
 					textColor="text-white"

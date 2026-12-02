@@ -16,6 +16,7 @@ export default function LoginForm() {
         placeholder="Email"
         defaultValue={state?.values?.email}
         error={state?.errors?.email}
+        maxLength={254}
       />
       <Field
         lable="Password"
@@ -23,6 +24,7 @@ export default function LoginForm() {
         type="password"
         placeholder="••••••••"
         error={state?.errors?.password}
+        maxLength={64}
       />
       {state?.message && (
         <p className="text-sm text-red-500">{state?.message}</p>

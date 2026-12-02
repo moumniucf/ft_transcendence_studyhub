@@ -15,19 +15,19 @@ import { TfiLock } from "react-icons/tfi";
 function getActionIcon(action: string) {
 	switch (action) {
 		case "ACCEPT_FRIEND":
-			return <LuUsersRound className="mx-5" size={20} color="#2563EB" />;
+			return <LuUsersRound size={20} color="#2563EB" />;
 
 		case "CREATE_ROOM":
-			return <IoAddCircleOutline className="mx-5" size={20} color="#8B5CF6" />;
+			return <IoAddCircleOutline size={20} color="#8B5CF6" />;
 
 		case "JOIN_ROOM":
-			return <RxEnter className="mx-5" size={20} color="#0891B2" />;
+			return <RxEnter size={20} color="#0891B2" />;
 
 		case "SHARE_NOTE":
-			return <TbNotes className="mx-5" size={20} color="#D97706" />;
+			return <TbNotes size={20} color="#D97706" />;
 
 		case "UPLOAD_FILE":
-			return <FiUpload className="mx-5" size={20} color="#059669" />;
+			return <FiUpload size={20} color="#059669" />;
 	}
 }
 
@@ -59,7 +59,7 @@ export async function Activities({ path }: { path: string }) {
 		if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
 		else if (res.status === 403) {
 			return (
-				<div className="flex flex-col bg-white rounded-xl border border-gray-200">
+				<div className="w-full flex flex-col bg-white rounded-xl border border-gray-200">
 					<p className=" px-5 py-3.5 border-b text-[16px] font-semibold border-gray-200">Recent Activity</p>
 					<NoResult
 						Icon={TfiLock}
@@ -74,20 +74,20 @@ export async function Activities({ path }: { path: string }) {
 	const { data } = res.data;
 
 	return (
-		<div className="flex flex-col bg-white rounded-xl border border-gray-200 h-100 overflow-y-scroll">
+		<div className="flex flex-col bg-white rounded-xl w-full border border-gray-200">
 			<p className="px-5 py-3.5 border-b text-[16px] font-semibold border-gray-100">Recent Activity</p>
 			{
 
-				<div className="flex flex-col">
+				<div className="flex flex-col h-100 overflow-y-scroll w-full">
 					{
 						data.length ?
 							data.map(activity => (
-								<div key={activity.id} className="flex items-center py-3 border-t border-t-gray-100">
+								<div key={activity.id} className="w-full px-3 flex items-center gap-3 py-3 border-t border-t-gray-100">
 									{getActionIcon(activity.action)}
-									<div className="w-full">
+									<div className="w-8/10">
 										<p
 											title={activity.message}
-											className="w-9/10 truncate text-[14px] text-gray-800"
+											className="w-full truncate max-md:text-xs text-[14px] text-gray-800"
 										>
 											{activity.message}
 										</p>
@@ -102,16 +102,6 @@ export async function Activities({ path }: { path: string }) {
 								title="No recent activity"
 								desc="Your recent activities will appear here as you use StudyHub"
 							/>
-						//<div className="flex flex-col items-center justify-center w-full p-10 gap-2">
-						//	<LuActivity size={30} className="text-gray-400 mb-5" />
-						//	<p className="font-medium text-gray-700">
-						//		No recent activity
-						//	</p>
-
-						//	<p className="text-xs text-gray-500 text-center">
-						//		Your recent activities will appear here as you use StudyHub
-						//	</p>
-						//</div>
 					}
 				</div>
 			}

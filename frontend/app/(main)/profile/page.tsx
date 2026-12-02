@@ -7,6 +7,7 @@ import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { redirect } from "next/navigation";
+import { RecentFiles } from "@/components/RecentFiles";
 
 export default async function MyProfile() {
   let res;
@@ -31,6 +32,7 @@ export default async function MyProfile() {
         <StateBox icon={FiFileText} title="Files" total={res.data.friends.toString()} />
       </div>
       <Activities path="activity-logs"/>
+      <RecentFiles />
     </div>
   );
 }
