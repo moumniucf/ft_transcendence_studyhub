@@ -3,7 +3,7 @@ import RoomLayout from "@/components/room-layout";
 import { API } from "@/lib/getAPI";
 import { CurrentRoomProvider, type Room } from "@/lib/room-provider";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { connection } from "next/server";
+import { redirect } from "next/navigation";
 
 export default async function Room({
   children,
@@ -12,8 +12,6 @@ export default async function Room({
   children: React.ReactNode,
   params: Promise<{ roomId: string }>
 }) {
-  await connection();
-
   const { roomId } = await params;
   let res;
 
@@ -27,6 +25,9 @@ export default async function Room({
 
   if (!res.ok)
     return <ErrorPage />
+
+  if (!res.data)
+    redirect("/rooms")
 
   return (
     <CurrentRoomProvider room={res.data}>
