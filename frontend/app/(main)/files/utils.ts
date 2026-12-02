@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, format, isToday, isYesterday } from "date-fns";
 
+
 export interface FilesResources {
   id: string;
   name: string;
@@ -11,10 +12,27 @@ export interface FilesResources {
   extension: string;
 }
 
+export type SearchFilesResponse = {
+    files: FilesResources[];
+    totalPages: number;
+}
+
+export type FilesStats = {
+    fileCount: number;
+    totalSize: number;
+}
+
 export interface Category {
   id: number;
   name: string;
 }
+
+export const FileExtentions = [
+    ".pdf", ".png", ".jpg", ".jpeg",
+    ".webp", ".mp4", ".webm", ".txt",
+    ".md", ".cpp", ".hpp", ".ts",
+    ".js", ".py"
+];
 
 export function formatFileSize(size: number | null) {
   if (size === null)

@@ -78,7 +78,7 @@ export default function CreateCategorty() {
   return (
     <>
       <button onClick={() => dialogRef.current?.showModal()}
-        className="bg-white border border-[#d4d4d8] text-[#3f3f46] px-3 py-2 rounded-md cursor-pointer hover:bg-[#f4f4f5]">
+        className="whitespace-nowrap bg-white border border-[#d4d4d8] text-[#3f3f46] px-3 py-2 rounded-md cursor-pointer hover:bg-[#f4f4f5]">
         + New Category
       </button>
       <dialog
