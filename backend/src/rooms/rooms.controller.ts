@@ -20,8 +20,8 @@ export class RoomsController {
         return this.roomsService.deleteroom(id, userId);
     }
     @Get(":id")
-    getRoomInfo(@Param("id") roomId: string) {
-        return this.roomsService.getRoomInfo(roomId);
+    getRoomInfo(@Param("id") roomId: string, @User("id") userId: string) {
+        return this.roomsService.getRoomInfo(roomId, userId);
     }
     @Post(":id/join")
     joinRoom(@Param("id") roomId: string, @User("id") userId: string) {
@@ -30,5 +30,9 @@ export class RoomsController {
     @Post(":id/leave")
     leaveRoom(@Param("id") roomId: string, @User("id") userId: string) {
         return this.roomsService.leaveRoom(roomId, userId);
+    }
+    @Get(":id/members")
+    getAllMembers(@Param("id") roomId: string, @User("id") userId: string) {
+        return this.roomsService.getRoomMembers(roomId, userId);
     }
 }

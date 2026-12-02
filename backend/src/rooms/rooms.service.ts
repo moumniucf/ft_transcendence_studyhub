@@ -96,11 +96,16 @@ export class CreatRoomService {
             }
         });
     }
-    async getRoomInfo(roomId: string) {
+    async getRoomInfo(roomId: string, userId: string) {
         if (!roomId)
             return Error;
         return await this.prisma.room.findUnique({
-            where: { id: roomId },
+            where: {
+                id: roomId,
+                // members: {
+                //     some: { userId }
+                // }
+            },
             select: {
                 id: true,
                 name: true,
@@ -139,5 +144,36 @@ export class CreatRoomService {
                 leftedAt: true,
             }
         })
+    }
+    async getRoomMembers(roomId: string, userId: string) {
+        const room = await this.prisma.room.findUnique({
+            where: {
+                id: roomId,
+                members: {
+                    some: { userId },
+                }
+            },
+            select: {
+                ownerId: true,
+                members: {
+                    select: {
+                        user: {
+                            select: {
+                                id: true,
+                                fullname: true,
+                                username: true,
+                                email: true,
+                                avatar: true
+                            }
+                        }
+                    }
+                }
+            },
+        });
+
+        return {
+            ownerId: room?.ownerId,
+            members: room?.members.map((m) => m.user),
+        };
     }
 }
