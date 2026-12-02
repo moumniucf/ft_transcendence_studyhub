@@ -8,6 +8,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
 import { ChatType } from "../generated/prisma/enums.js";
 import { FilesService } from "../files/files.service.js";
+import { UpdateRoomDto } from "./dto/rooms.dto.js";
 
 @Injectable()
 export class CreatRoomService {
@@ -109,8 +110,38 @@ export class CreatRoomService {
       select: memberSelect,
     });
   }
+  // async getAllRooms(userId: string) {
+  //   return this.prisma.room.findMany({
+  //     orderBy: { createdAt: "desc" },
+  //     include: {
+  //       members: {
+  //         where: {
+  //           isJoined: true,
+  //           userId: userId,
+  //         },
+  //         select: {
+  //           isJoined: true,
+  //           userId: true,
+  //         },
+  //       },
+  //       _count: {
+  //         select: {
+  //           members: {
+  //             where: {
+  //               isJoined: true,
+  //             },
+  //           },
+  //         },
+  //       },
+  //     },
+  //   });
+  //   return rooms.map((room) => ({
+  //   ...room,
+  //   isOwner: room.ownerId === userId,
+  // }));
+  // }
   async getAllRooms(userId: string) {
-    return this.prisma.room.findMany({
+    const rooms = await this.prisma.room.findMany({ // 👈 const rooms = await
       orderBy: { createdAt: "desc" },
       include: {
         members: {
@@ -134,6 +165,11 @@ export class CreatRoomService {
         },
       },
     });
+
+    return rooms.map((room) => ({
+      ...room,
+      isOwner: room.ownerId === userId,
+    }));
   }
   async getRoomInfo(roomId: string) {
     if (!roomId) return Error;
@@ -151,7 +187,7 @@ export class CreatRoomService {
   }
   async deleteroom(id: string, userId: string) {
     const room = await this.prisma.room.findUnique({ where: { id } });
-    if (!room) throw new NotFoundException("Id Not Found");
+    if (!room) throw new NotFoundException("Room not found");
     if (room.ownerId != userId)
       throw new ForbiddenException({
         message: "Only the room owner can delete this room",
@@ -198,7 +234,17 @@ export class CreatRoomService {
     });
     return data.map((data) => data.chatId);
   }
-  async updateRoomData(roomId:string){
-    // const room = await this.prisma.room.findUnique({where:{}})
+  async updateRoomData(roomId: string, userId: string, dto: UpdateRoomDto) {
+    const room = await this.prisma.room.findUnique({ where: { id: roomId } });
+    if (!room) throw new BadRequestException("Room not found");
+    if (room.ownerId != userId)
+      throw new ForbiddenException({
+        message: "Only the room owner can update this room",
+        code: "OWNER_CAN_UPDTAE",
+      });
+    return this.prisma.room.update({
+      where: { id: room.id },
+      data: dto,
+    });
   }
 }

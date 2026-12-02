@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Delete, Param } from "@nestjs/common";
-import { CreatRoomDto } from "./dto/rooms.dto.js"
+import { Controller, Post, Get, Body, Delete, Param, Patch} from "@nestjs/common";
+import { CreatRoomDto, UpdateRoomDto } from "./dto/rooms.dto.js"
 import { CreatRoomService } from "./rooms.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 
@@ -34,5 +34,9 @@ export class RoomsController {
     @Get(":id/chats")
     getUserJoinedChatIds(@Param("id") userId:string){
         return this.roomsService.getUserJoinedChatIds(userId);
+    }
+    @Patch(":id")
+    updateRoomData(@Param("id") roomId:string, @User("id") userId:string , @Body() dto: UpdateRoomDto){
+        return this.roomsService.updateRoomData(roomId, userId ,dto);
     }
 }
