@@ -73,9 +73,9 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 				onSubmit={handleInfo}
 				className="flex flex-col items-end gap-6 w-full"
 			>
-				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" />
-				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" />
-				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" />
+				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" maxLength={100} />
+				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" maxLength={50} />
+				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" maxLength={254} />
 				<div className="w-full">
 					<p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
 					<textarea

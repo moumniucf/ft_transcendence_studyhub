@@ -28,5 +28,5 @@ export class DashboardDto {
 	friends: number
 	
 	@ApiProperty()
-	room: number
+	rooms: number
 }

@@ -8,11 +8,12 @@ import { FriendReqtModule } from '../friendReq/friendReq.module.js';
 import { ChatController } from './chat.controller.js';
 import { UsersModule } from '../users/users.module.js';
 import { StatusModule } from '../statusUser/status.model.js';
+import { DashboardModule } from '../dashboard/dashboard.module.js';
 
 
 
 @Module({
-  imports: [PrismaModule, FriendReqtModule, UsersModule, StatusModule],
+  imports: [PrismaModule, FriendReqtModule, UsersModule, StatusModule, DashboardModule],
   controllers: [ChatController],
   providers: [ChatGateway, MessagesService, JwtService],
   exports: [MessagesService],
