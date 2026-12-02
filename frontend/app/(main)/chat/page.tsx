@@ -2,7 +2,6 @@
 
 
 import { useEffect, useState } from "react";
-import './chatFiend.css'
 import { FriendItem } from "@/components/chat/friends-item";
 import { UserInfoSearch } from "@/lib/types";
 import { HeaderChatWindow } from "@/components/chat/chat-header";
