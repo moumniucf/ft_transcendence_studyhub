@@ -9,13 +9,14 @@ import { CreatRoomDto } from "./dto/rooms.dto.js";
 import { ChatType } from "../generated/prisma/enums.js";
 import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
+import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 
 @Injectable()
 export class CreatRoomService {
   constructor(
     private prisma: PrismaService,
     private readonly filesService: FilesService,
-  ) {}
+  ) { }
 
   async creatroom(userId: string, dto: CreatRoomDto) {
     const roomcount = await this.prisma.room.count({
@@ -190,9 +191,9 @@ export class CreatRoomService {
       where: { id: existing.id },
       select: {
         room: {
-            select: {
-                chatId: true
-            }
+          select: {
+            chatId: true
+          }
         },
         userId: true
       }
@@ -240,7 +241,9 @@ export class CreatRoomService {
     });
   }
 
-  async getRoomMembers(roomId: string, userId: string) {
+  async getRoomMembers(query: EditsPaginationDto, roomId: string, userId: string) {
+    const { cursor, limit } = query
+
     const room = await this.prisma.room.findUnique({
       where: {
         id: roomId,
@@ -251,7 +254,10 @@ export class CreatRoomService {
       select: {
         ownerId: true,
         members: {
+          take: limit + 1,
+          ...(cursor && { cursor: { id: cursor }, skip: 1 }),
           select: {
+            id: true,
             user: {
               select: {
                 id: true,
@@ -266,9 +272,17 @@ export class CreatRoomService {
       },
     });
 
+    if (!room)
+      throw new ForbiddenException('Room not found or you are not a member');
+
+    const hasMore = room.members.length > limit;
+    if (hasMore) room.members.pop();
+
     return {
-      ownerId: room?.ownerId,
-      members: room?.members.map((m) => m.user),
+      ownerId: room.ownerId,
+      data: room.members.map((m) => m.user),
+      nextCursor: hasMore ? room.members[room.members.length - 1].id : null,
+      hasMore,
     };
   }
 }

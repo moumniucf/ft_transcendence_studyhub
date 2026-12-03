@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Body, Delete, Param, Patch} from "@nestjs/common";
+import { Controller, Post, Get, Body, Delete, Param, Patch, Query} from "@nestjs/common";
 import { CreatRoomDto, UpdateRoomDto } from "./dto/rooms.dto.js"
 import { CreatRoomService } from "./rooms.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
+import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 
 
 @Controller("rooms")
@@ -40,7 +41,7 @@ export class RoomsController {
         return this.roomsService.updateRoomData(roomId, userId ,dto);
     }
     @Get(":id/members")
-    getAllMembers(@Param("id") roomId: string, @User("id") userId: string) {
-        return this.roomsService.getRoomMembers(roomId, userId);
+    getAllMembers(@Query() query: EditsPaginationDto, @Param("id") roomId: string, @User("id") userId: string) {
+        return this.roomsService.getRoomMembers(query, roomId, userId);
     }
 }
