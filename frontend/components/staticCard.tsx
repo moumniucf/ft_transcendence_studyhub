@@ -4,7 +4,7 @@ import { FiBookOpen, FiClock, FiFileText, FiUsers } from "react-icons/fi";
 
 export default function StaticCard({dashboard}:{dashboard: DashboardDto}) {
   const stats = [
-  { icon: FiBookOpen, title: "Rooms", total: "7" },
+  { icon: FiBookOpen, title: "Rooms", total: `${dashboard.rooms}` },
   { icon: FiUsers, title: "Friends", total: `${dashboard.friends}` },
   { icon: FiClock, title: "Hours", total: `${dashboard.totalHours}` },
   { icon: FiFileText, title: "Files", total: `${dashboard.files}` }];

@@ -1218,7 +1218,7 @@ export interface components {
             totalHours: number;
             files: number;
             friends: number;
-            room: number;
+            rooms: number;
         };
         CreatRoomDto: Record<string, never>;
     };

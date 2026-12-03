@@ -38,6 +38,10 @@ export default function JoinLeave({ room }: any) {
             return;
         }
         if (!response.ok) {
+            if (response.error.code == "ROOM_IS_FULL") {
+                ErrorToaster("Oops! Room is Full");
+                return;
+            }
             ErrorToaster("Oops! Something went wrong");
             return;
         }
@@ -47,7 +51,7 @@ export default function JoinLeave({ room }: any) {
                 socket.socket.emit(CHAT_EVENTS.ROOM_JOIN, response.data.room.chatId);
             else
                 socket.socket.emit(CHAT_EVENTS.ROOM_LEAVE, response.data.room.chatId);
-            
+
             SuccessToaster(message);
             route.refresh();
             return;
@@ -56,7 +60,8 @@ export default function JoinLeave({ room }: any) {
     }
     return (
         <div className="flex justify-center w-full">
-            {isJoined ? (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer border-gray-500 hover:border-red-500 text-gray-500 hover:text-red-600"> Leave room </Button>)
+            {isJoined ?
+                (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer border-indigo-500 hover:border-red-500 text-gray-500 hover:text-red-600"> Leave room </Button>)
                 :
                 (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer bg-indigo-500 hover:bg-indigo-600 text-white"> Join room </Button>)}
         </div>

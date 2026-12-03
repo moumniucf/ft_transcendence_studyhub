@@ -86,6 +86,7 @@ export class DashboardService {
 		const data = isCurrent ? dashboard : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
 		const today = dayNames[new Date().getUTCDay()];
 		const week = displayOrder.map(day => ({ day, hours: this.toHours(data[day]) }));
+		const rooms = await this.prisma.room.count({where:{ownerId: userID}})
 
 		return {
 			week,
@@ -93,7 +94,7 @@ export class DashboardService {
 			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
 			files,
 			friends,
-			rooms: await this.prisma.room.count({ where: { ownerId: userID } })
+			rooms,
 		}
 	}
 }
