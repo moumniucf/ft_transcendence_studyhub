@@ -86,6 +86,14 @@ export default function CreateRoom() {
                     }
                 }
             }
+            else if (response.error.code == "MAX_ROOM")
+            {
+                ErrorToaster("You can only create up to 7 rooms");
+                router.refresh();
+                setOpen(false);
+                resetStat();
+                return ;
+            }
             else
             {
                 ErrorToaster("Oops! Something went wrong");
