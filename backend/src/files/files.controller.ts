@@ -21,6 +21,7 @@ import { FileInterceptor } from "@nestjs/platform-express";
 import { randomUUID } from "node:crypto";
 import { UploadFileDto } from "./dto/upload-file.dto.js";
 import { SearchFileDto } from "./dto/search-file.dto.js";
+import { MAX_VIDEO_SIZE } from "./files.constants.js";
 
 @Controller('files')
 export class FilesController {
@@ -53,7 +54,7 @@ export class FilesController {
             }
         }),
         limits: {
-            fileSize: 100 * 1024 * 1024,
+            fileSize: MAX_VIDEO_SIZE,
         },
     }))
     uploadFile(

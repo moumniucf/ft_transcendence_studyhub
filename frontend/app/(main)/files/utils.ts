@@ -42,9 +42,9 @@ export function formatFileSize(size: number | null) {
   else if (size < 1024)
     return `${size} B`;
   else if (size < 1024 * 1024)
-    return `${(size / 1024).toFixed(0)} KB`;
+    return `${(size / 1024).toFixed(0)} KiB`;
   else
-    return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(size / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
 export function formatUploadDate(uploadedAt: string) {

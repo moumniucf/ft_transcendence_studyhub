@@ -20,10 +20,10 @@ const allowedMimeTypes: Record<string, string> = {
 
 const allowedExtensions = new Set([
   ".pdf", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm",
-  ".txt", ".md", ".c", ".h", ".cpp", ".hpp", ".ts", ".js", ".py",
+  ".txt", ".md", ".cpp", ".hpp", ".ts", ".js", ".py",
 ]);
 
-export function UploadFile({ categories = [], isRoom = false }: { categories?: Category[]; isRoom?: boolean }) {
+export function UploadFile({ categories = [], roomId }: { categories?: Category[]; roomId?: string }) {
 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isValidating, setIsValidating] = useState(false);
@@ -31,6 +31,7 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
   const [progress, setProgress] = useState(0);
   const router = useRouter();
 
+  const isRoom = roomId !== undefined
 
   async function isValidTextFile(file: File) {
     const textDecoder = new TextDecoder('utf-8', { fatal: true });
@@ -47,14 +48,25 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
   }
 
   async function validateFile(file: File) {
-    if (file.size > (100 * 1024 * 1024)) {
-      toast.warning("File exceeds 100 MiB", {
-        id: "upload-file-feedback",
-        toasterId: "uploadFile",
-      });
+    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+
+    let isVideo = false;
+    if (extension === ".mp4" || extension === ".webm")
+      isVideo = true;
+    const maxSize = isVideo ? 100 * 1024 * 1024 : 25 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      toast.warning(
+          isVideo
+              ? "Videos must not exceed 100 MiB."
+              : "Non-video files must not exceed 25 MiB.",
+          {
+              id: "upload-file-feedback",
+              toasterId: "uploadFile",
+          }
+      );
       return false;
     }
-    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
     if (!allowedExtensions.has(extension)) {
       toast.warning("Unsupported file type", {
         id: "upload-file-feedback",
@@ -140,7 +152,12 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
       data.set("description", descriptionStr);
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/upload-file");
+
+    //* reusing component
+    const uploadUrl = isRoom ? `/upload-file?roomId=${roomId}` : '/upload-file'
+    //*
+
+    xhr.open("POST", uploadUrl);
 
     setProgress(0);
     setIsUploading(true);
@@ -266,7 +283,7 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
               required
               type="file"
               name="file"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,.txt,.md,.c,.h,.cpp,.hpp,.ts,.js,.py"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,.txt,.md,.cpp,.hpp,.ts,.js,.py"
               onChange={async (event) => {
                 const input = event.currentTarget;
                 const file = input.files?.[0];
@@ -281,7 +298,7 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
                 }
               }}
             />
-            <p className="text-xs text-[#6a7282]">Maximum file size: 100 MiB</p>
+            <p className="text-xs text-[#6a7282]">Maximum file size: 25 Mib (100 MiB for videos)</p>
           </div>
           {!isRoom && (
             <>
@@ -305,13 +322,13 @@ export function UploadFile({ categories = [], isRoom = false }: { categories?: C
               </div>
               <div className="space-y-2">
                 <label htmlFor="description" className="block text-base">Description</label>
-                <input
+                <textarea
                   maxLength={500}
+                  rows={5}
                   id="description"
                   name="description"
                   placeholder="Optional description..."
                   className="focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
-                  type="text"
                 />
                 <p className="text-xs text-[#6a7282]">
                   Optional · 2 - 500 characters
