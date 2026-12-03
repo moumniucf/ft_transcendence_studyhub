@@ -31,11 +31,9 @@ export default function JoinLeave({ room }: any) {
         }
         if (!response.ok) {
             if (response.error.code == "ROOM_IS_FULL") {
-                console.log(response.error);
                 ErrorToaster("Oops! Room is Full");
                 return;
             }
-            console.log(response.error);
             ErrorToaster("Oops! Something went wrong");
             return;
         }

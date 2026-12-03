@@ -25,7 +25,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const backendUrl = process.env.API_INTERNAL_URL + "files/upload";
+  const roomId = new URL(request.url).searchParams.get("roomId")
+
+  const uploadPath =
+    roomId !== null
+    ? `rooms/${encodeURIComponent(roomId)}/files/upload`
+    : "files/upload";
+  const backendUrl = process.env.API_INTERNAL_URL + uploadPath;
   const response = await fetch(backendUrl, {
     method: "POST",
     headers: {

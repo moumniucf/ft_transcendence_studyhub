@@ -18,8 +18,8 @@ export function getFileAppearance(extension: string) {
       icon: <LuVideo size={20} color="#2563eb"/>,
       background: "bg-[#eff6ff]"
   }
-  if (extension === '.c' || extension === '.h' || extension === '.cpp' || extension === '.hpp'
-    || extension === '.ts' || extension === '.js' || extension === '.py')
+  if (extension === '.cpp' || extension === '.hpp' || extension === '.ts' || extension === '.js'
+      || extension === '.py')
     return {
       icon: <LuCodeXml size={20} color="#10b981"/>,
       background: "bg-[#ecfdf5]"

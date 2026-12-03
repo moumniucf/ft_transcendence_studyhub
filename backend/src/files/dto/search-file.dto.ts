@@ -37,8 +37,7 @@ export class SearchFileDto {
     @IsIn([
         '.pdf', '.png', '.jpg', '.jpeg', '.webp',
         '.mp4', '.webm',
-        '.txt', '.md', '.c', '.h', '.cpp',
-        '.hpp', '.ts', '.js', '.py'
+        '.txt', '.md', '.cpp', '.hpp', '.ts', '.js', '.py'
     ])
     extension?: string
 

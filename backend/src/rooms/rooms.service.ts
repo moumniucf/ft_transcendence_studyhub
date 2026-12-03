@@ -9,6 +9,7 @@ import { CreatRoomDto } from "./dto/rooms.dto.js";
 import { ChatType } from "../generated/prisma/enums.js";
 import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
+import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 
 @Injectable()
 export class CreatRoomService {
@@ -140,7 +141,7 @@ export class CreatRoomService {
   }
   async getRoomInfo(roomId: string, userId: string) {
     if (!roomId) return Error;
-    return await this.prisma.room.findUnique({
+    const data = await this.prisma.room.findUnique({
       where: {
         id: roomId,
         members: {
@@ -156,6 +157,10 @@ export class CreatRoomService {
         ownerId: true,
       },
     });
+
+    if (!data) throw new ForbiddenException("you are not member in this room");
+
+    return data;
   }
   async deleteroom(id: string, userId: string) {
     const room = await this.prisma.room.findUnique({ where: { id } });
@@ -229,7 +234,13 @@ export class CreatRoomService {
     });
   }
 
-  async getRoomMembers(roomId: string, userId: string) {
+  async getRoomMembers(
+    query: EditsPaginationDto,
+    roomId: string,
+    userId: string,
+  ) {
+    const { cursor, limit } = query;
+
     const room = await this.prisma.room.findUnique({
       where: {
         id: roomId,
@@ -240,7 +251,10 @@ export class CreatRoomService {
       select: {
         ownerId: true,
         members: {
+          take: limit + 1,
+          ...(cursor && { cursor: { id: cursor }, skip: 1 }),
           select: {
+            id: true,
             user: {
               select: {
                 id: true,
@@ -255,9 +269,17 @@ export class CreatRoomService {
       },
     });
 
+    if (!room)
+      throw new ForbiddenException("Room not found or you are not a member");
+
+    const hasMore = room.members.length > limit;
+    if (hasMore) room.members.pop();
+
     return {
-      ownerId: room?.ownerId,
-      members: room?.members.map((m) => m.user),
+      ownerId: room.ownerId,
+      data: room.members.map((m) => m.user),
+      nextCursor: hasMore ? room.members[room.members.length - 1].id : null,
+      hasMore,
     };
   }
 }

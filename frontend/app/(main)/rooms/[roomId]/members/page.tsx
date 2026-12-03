@@ -1,8 +1,10 @@
-import ErrorPage from "@/components/error-page";
+'use client'
+
 import { Picture } from "@/components/Picture";
+import { ErrorToaster } from "@/components/Toasts";
 import { API } from "@/lib/getAPI";
-import { isRedirectError } from "next/dist/client/components/redirect-error";
 import Link from "next/link";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 
 type Member = {
   id: string;
@@ -14,38 +16,79 @@ type Member = {
 
 export type Members = {
   ownerId: string,
-  members: Member[]
+  data: Member[],
+  nextCursor: string | null;
+  hasMore: boolean;
 }
 
-export default async function Members({ params }: { params: Promise<{ roomId: string }> }) {
+export default function Members({ params }: { params: Promise<{ roomId: string }> }) {
 
-  const { roomId } = await params;
-  let res;
+  const [members, setMembers] = useState<Member[]>([])
+  const [ownerId, setOwnerId] = useState<string>()
+  const [hasMore, setHasMore] = useState(true);
+  const [pagesLoaded, setPagesLoaded] = useState(0);
 
-  try {
-    res = await API<Members>(`rooms/${roomId}/members`, "GET");
-  }
-  catch (error) {
-    if (isRedirectError(error)) throw error;
-    return <ErrorPage />
-  }
+  const cursorRef = useRef<string | null>(null);
+  const loadingRef = useRef(false);
+  const loaderRef = useRef<HTMLDivElement>(null);
 
-  if (!res.ok)
-    return <ErrorPage />
+  const { roomId } = use(params) ;
+
+  const loadMore = useCallback (async () => {
+    if (loadingRef.current || !hasMore) return;
+
+    loadingRef.current = true;
+
+    let res;
+    const params = new URLSearchParams({ limit: String(2) });
+    if (cursorRef.current) params.set('cursor', String(cursorRef.current));
+
+    try {
+      res = await API<Members>(`rooms/${roomId}/members?${params}`, "GET");
+    } catch (error) {
+      ErrorToaster("Oops! Something went wrong")
+      loadingRef.current = false;
+      return;
+    }
+
+    if (!res.ok) {
+      loadingRef.current = false;
+
+      ErrorToaster(res.error.message)
+      return;
+    }
+
+    setOwnerId(res.data.ownerId);
+    setMembers((prev) => [...prev, ...res.data.data]);
+    cursorRef.current = res.data.nextCursor;
+    setHasMore(res.data.hasMore);
+    setPagesLoaded((n) => n + 1)
+
+    loadingRef.current = false;
+
+  }, [hasMore])
+
+ useEffect(() => {
+    const loader = loaderRef.current;
+    if (!loader) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) loadMore();
+    }, { rootMargin: "200px" })
+
+    observer.observe(loader);
+    return () => observer.disconnect();
+  }, [loadMore, hasMore, pagesLoaded])
 
   return (
     <>
-      <div className="">
-
-      </div>
-      <div className="w-full max-w-5xl m-auto flex flex-col gap-4">
+      <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
         <h2 className="text-sm font-semibold text-gray-900">
-          Members <span className="text-gray-400 font-normal">({res.data.members.length})</span>
+          Members
         </h2>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {res.data.members.map((user) => {
-            const isOwner = user.id === res.data.ownerId;
-
+          {members.map((user) => {
+            const isOwner = user.id === ownerId;
             return (
               <Link href={`/profile/${user.username}`}
                 key={user.id}
@@ -64,6 +107,9 @@ export default async function Members({ params }: { params: Promise<{ roomId: st
               </Link>
             );
           })}
+        </div>
+        <div ref={loaderRef} className="text-center p-4 text-gray-400">
+          {!hasMore ? 'No more Members' : "Loading ..."}
         </div>
       </div>
     </>
