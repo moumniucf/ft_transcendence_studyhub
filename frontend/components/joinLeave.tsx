@@ -9,15 +9,6 @@ import { SocketContext } from '@/app/(main)/chat/contexts/socket-context';
 import { CHAT_EVENTS } from './chat/types.chat';
 
 
-export interface JoinRoomResponse {
-    userId: string;
-    isJoined: boolean;
-    joinedAt: Date | null;
-    room: {
-        chatId: string;
-    };
-}
-
 export default function JoinLeave({ room }: any) {
     const isJoined = room.members.length > 0;
     const route = useRouter();
@@ -34,6 +25,7 @@ export default function JoinLeave({ room }: any) {
         }
         catch (error) {
             if (isRedirectError(error)) throw error;
+            console.log(error);
             ErrorToaster("Oops! Something went wrong");
             return;
         }

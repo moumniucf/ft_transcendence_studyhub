@@ -16,7 +16,7 @@ export class CreatRoomService {
   constructor(
     private prisma: PrismaService,
     private readonly filesService: FilesService,
-  ) { }
+  ) {}
 
   async creatroom(userId: string, dto: CreatRoomDto) {
     const roomcount = await this.prisma.room.count({
@@ -71,7 +71,6 @@ export class CreatRoomService {
   }
 
   async joinRoom(roomId: string, userId: string) {
-    let data = null;
     const memberSelect = {
       userId: true,
       isJoined: true,
@@ -92,12 +91,8 @@ export class CreatRoomService {
         message: "Room Is Full",
         code: "ROOM_IS_FULL",
       });
-    if (max._count.members >= max.maxMembers)
-      throw new ForbiddenException({
-        message: "Room Is Full",
-        code: "ROOM_IS_FULL",
-      });
-    data = await this.prisma.members.create({
+
+    const data = await this.prisma.members.create({
       data: {
         roomId,
         userId,
@@ -111,6 +106,7 @@ export class CreatRoomService {
         userId: userId,
       },
     });
+    return data;
   }
 
   async getAllRooms(userId: string) {
@@ -162,8 +158,7 @@ export class CreatRoomService {
       },
     });
 
-    if (!data)
-      throw new ForbiddenException("you are not member in this room")
+    if (!data) throw new ForbiddenException("you are not member in this room");
 
     return data;
   }
@@ -192,22 +187,20 @@ export class CreatRoomService {
       select: {
         room: {
           select: {
-            chatId: true
-          }
+            chatId: true,
+          },
         },
-        userId: true
-      }
+        userId: true,
+      },
     });
-
     await this.prisma.chatParticipant.deleteMany({
       where: {
         userId: userId,
         chatId: dataDelete.room.chatId,
       },
     });
-    return {
-      isJoined: false,
-    };
+
+    return { ...dataDelete, isJoined: false };
   }
 
   async getUserJoinedChatIds(userId: string) {
@@ -241,8 +234,12 @@ export class CreatRoomService {
     });
   }
 
-  async getRoomMembers(query: EditsPaginationDto, roomId: string, userId: string) {
-    const { cursor, limit } = query
+  async getRoomMembers(
+    query: EditsPaginationDto,
+    roomId: string,
+    userId: string,
+  ) {
+    const { cursor, limit } = query;
 
     const room = await this.prisma.room.findUnique({
       where: {
@@ -273,7 +270,7 @@ export class CreatRoomService {
     });
 
     if (!room)
-      throw new ForbiddenException('Room not found or you are not a member');
+      throw new ForbiddenException("Room not found or you are not a member");
 
     const hasMore = room.members.length > limit;
     if (hasMore) room.members.pop();
