@@ -229,7 +229,7 @@ model Message {
   chat              Chat      @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
 
   senderId          String
-  sender            User      @relation(fields: [senderId], references: [id])
+  sender            User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   chatAsLastMessage Chat?     @relation("LastMessageRelation")
 }
@@ -239,7 +239,7 @@ model ChatParticipant {
 	userId      String
 	chatId      String
 	joinedAt    DateTime  @default(now())
-	lastReadAt  DateTime?
+	lastReadAt  DateTime  @default(now())
 
 	user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 	chat        Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)

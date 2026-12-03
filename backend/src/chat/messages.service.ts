@@ -1,9 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Chat, Message } from '../generated/prisma/client.js';
-import { Injectable } from '@nestjs/common';
+import { Chat, ChatParticipant, Message } from '../generated/prisma/client.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateChatDto } from './chat.dto.js';
 import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
 import { ForbiddenException } from '@nestjs/common';
+import { not } from 'rxjs/internal/util/not';
 
 @Injectable()
 export class MessagesService
@@ -63,7 +64,10 @@ export class MessagesService
 		});
 	}
 
-	async getLastMessagesUsers(currentUserId: string, friendsIds: string[]) {
+	async getLastMessagesUsers(
+		currentUserId: string,
+		friendsIds: string[]
+	) {
 		const chats = await this.prisma.chat.findMany({
 			where: {
 				type: 'DIRECT',
@@ -79,32 +83,63 @@ export class MessagesService
 						participants: {
 							some: {
 								userId: {
-									in: friendsIds,
+									in: friendsIds
 								}
 							}
 						}
 					}
 				]
 			},
-
 			select: {
 				id: true,
 				lastMessage: true,
 				participants: {
-					where: {
-						userId: {
-							in: friendsIds
-						}
-					},
 					select: {
-						userId: true
+						userId: true,
+						lastReadAt: true,
+						joinedAt: true,
 					}
 				}
 			}
-
 		});
 
-		return chats;
+		const conversations = [];
+
+		for (const chat of chats) {
+			const currentParticipant = chat.participants.find(
+				participant => participant.userId === currentUserId
+			);
+
+			const friendParticipant = chat.participants.find(
+				participant =>
+					participant.userId !== currentUserId &&
+					friendsIds.includes(participant.userId)
+			);
+
+			if (!currentParticipant || !friendParticipant)
+				continue;
+
+			const readFrom =
+				currentParticipant.lastReadAt ??
+				currentParticipant.joinedAt;
+
+			const unreadCount = await this.prisma.message.count({
+				where: {
+					chatId: chat.id,
+					senderId: { not: currentUserId },
+					createdAt: { gt: readFrom },
+				}
+			});
+
+			conversations.push({
+				chatId: chat.id,
+				friendId: friendParticipant.userId,
+				lastMessage: chat.lastMessage,
+				unreadCount,
+			});
+		}
+
+		return conversations;
 	}
 
 	async getUserChats(userId: string)
@@ -242,6 +277,114 @@ export class MessagesService
 				}
 		});
 		return chat;
+	}
+
+
+	async getUnreadCount(userId: string, chatId: string): Promise<number>
+	{
+		const dataMessages = await this.prisma.chatParticipant.findUnique({
+			where: { userId_chatId: {
+				chatId: chatId,
+				userId: userId,
+			} },
+			select: {
+				lastReadAt: true,
+				joinedAt: true,
+				chat: {
+					select: {
+						type: true,
+					}
+				}
+			},
+		});
+
+		if (!dataMessages)
+    		throw new ForbiddenException("Not a chat participant");
+
+		const readFrom = dataMessages.lastReadAt ?? dataMessages.joinedAt;
+
+		const UnreadCount = await this.prisma.message.count({
+			where: { chatId: chatId,
+				senderId:  { not: userId },
+				createdAt: { gt: readFrom },
+			}
+		});
+
+		return UnreadCount;
+	}
+
+
+	async markAsRead(
+		userId: string,
+		chatId: string,
+		messageId: string
+	): Promise<void> {
+		const participant = await this.prisma.chatParticipant.findUnique({
+			where: {
+				userId_chatId: {
+					userId,
+					chatId,
+				},
+			},
+			select: {
+				chat: {
+					select: {
+						type: true,
+					},
+				},
+			},
+		});
+
+		if (!participant)
+			throw new ForbiddenException("Not a chat participant");
+
+		const message = await this.prisma.message.findUnique({
+			where: {
+				id: messageId,
+				chatId,
+			},
+			select: {
+				createdAt: true,
+			},
+		});
+
+		if (!message)
+			throw new NotFoundException("Message not found");
+
+		await this.prisma.chatParticipant.updateMany({
+			where: {
+				userId,
+				chatId,
+				OR: [
+					{ lastReadAt: null },
+					{
+						lastReadAt: {
+							lt: message.createdAt,
+						},
+					},
+				],
+			},
+			data: {
+				lastReadAt: message.createdAt,
+			},
+		});
+	}
+
+	async getOtherParticipants(
+		chatId: string,
+		senderId: string
+	) {
+		return this.prisma.chatParticipant.findMany({
+			where: {
+				chatId,
+				userId: {
+					not: senderId,
+				},
+			},
+			select: {
+				userId: true,
+			},
+		});
 	}
 
 	// async geChatFriend(userOneId: string, userTwoId: string)

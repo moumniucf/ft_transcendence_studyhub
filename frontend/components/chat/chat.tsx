@@ -13,6 +13,8 @@ import { useSocket } from "@/hooks/use-socket";
 import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
+import { ChatEmptyState } from "./chat-empty";
+import { LoaderCircle, MessageCirclePlus, MessagesSquare } from "lucide-react";
 
 
 const LIMIT_MESSAGE = 50;
@@ -183,21 +185,52 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 	if (chatId) {
 		return (
-			<div className="flex flex-col min-h-0 h-full ">
-				<HeaderChatWindow friend={friend} handleBack={handleBack}/>
-				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData} />
-				<InputChat onSend={handleSend} />
+			<>
 				
-			</div>
+				<div className="flex flex-col min-h-0 h-full ">
+					<HeaderChatWindow friend={friend} handleBack={handleBack} />
+					{getData && messages.length === 0 ? (
+
+						<div className="flex flex-1 items-center justify-center">
+							<LoaderCircle
+								size={28}
+								className="animate-spin text-indigo-500"
+							/>
+						</div>
+
+					) : messages.length === 0 ? (
+
+						<ChatEmptyState
+							icon={MessageCirclePlus}
+							title="Start a conversation"
+							description={
+								friend
+									? `Say hello to ${friend.username}!`
+									: "Be the first to send a message in this room."
+							}
+						/>
+
+					) : (
+
+						<ChatWindow
+							chatMessage={messages}
+							getData={getData}
+							setGetData={setGetData}
+						/>
+
+					)}
+					<InputChat onSend={handleSend} />
+				</div>
+			</>
 		);
 	}
 	else {
 		return (
-			<div className="flex items-center justify-center w-full h-full">
-				<p className="text-gray-400 text-lg font-medium">
-					Select a friend to start chatting
-				</p>
-			</div>
+			<ChatEmptyState
+				icon={MessagesSquare}
+				title="Select a conversation"
+				description="Choose a friend from the sidebar to start chatting."
+			/>
 		);
 	}
 }

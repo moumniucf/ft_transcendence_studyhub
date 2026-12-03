@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Put, Param, Query, Req, BadRequestException, UnauthorizedException, ForbiddenException } from "@nestjs/common";
+import { Controller, Get, Post, Delete, Put, Param, Query, Req, BadRequestException, UnauthorizedException, ForbiddenException, Patch, Body } from "@nestjs/common";
 import { MessagesService } from "./messages.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { Ack } from "@nestjs/websockets";
@@ -53,6 +53,30 @@ export class ChatController {
 			userId,
 			targetUserId
 		);
+	}
+
+	@Patch('/:chatId/read')
+	async markReadMessage(
+		@User('id') userId: string,
+		@Param('chatId') chatId: string,
+		@Body('messageId') messageId: string
+	) {
+		await this.messagesService.markAsRead(
+			userId,
+			chatId,
+			messageId
+		);
+
+		const unreadCount =
+			await this.messagesService.getUnreadCount(
+				userId,
+				chatId
+			);
+
+		return {
+			status: 'ok',
+			unreadCount,
+		};
 	}
 
 }

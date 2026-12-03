@@ -39,7 +39,7 @@ export class CreatRoomService {
             },
         });
 
-		const chatParticipant = await this.prisma.chatParticipant.create({
+		await this.prisma.chatParticipant.create({
 			data: {
 				chatId: room.chatId,
 				userId: userId,
@@ -85,7 +85,7 @@ export class CreatRoomService {
 				})
 		}
 
-		const chatParticipant = await this.prisma.chatParticipant.create({
+		await this.prisma.chatParticipant.create({
 			data: {
 				chatId: data.room.chatId,
 				userId: userId,

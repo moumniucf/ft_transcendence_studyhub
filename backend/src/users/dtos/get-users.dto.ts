@@ -41,6 +41,9 @@ export class UserInfo {
 
 	@ApiPropertyOptional({type: SimpleMessageDto})
 	lastMessage?: SimpleMessageDto
+
+	@ApiProperty()
+	unreadCount: number
 }
 
 export class GetUsersResDto {

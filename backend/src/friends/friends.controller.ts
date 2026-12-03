@@ -16,30 +16,31 @@ export class FriendsController {
 
 	@Get('all-friends')
 	@ApiResponse({ type: GetUsersResDto })
-	async getAllMyFriends(@User("id") id: string) {
-		
-		let friends = await this.friends.getAllMyFriends(id);
+	async getAllMyFriends(@User('id') id: string) {
+		const friends = await this.friends.getAllMyFriends(id);
 
 		const friendsIds = friends.data.map(friend => friend.id);
 
-		let lastMessages = await this.messagesService.getLastMessagesUsers(id, friendsIds);
+		const conversations =
+			await this.messagesService.getLastMessagesUsers(
+				id,
+				friendsIds
+			);
 
-		const messageMap = new Map();
-
-		for (const lastMsg of lastMessages)
-		{
-			const friendId = lastMsg.participants[0].userId;
-
-			if (friendId)
-				messageMap.set(friendId, lastMsg.lastMessage);
-		}
+		const conversationMap = new Map(
+			conversations.map(conversation => [
+				conversation.friendId,
+				conversation
+			])
+		);
 
 		friends.data = friends.data.map(friend => ({
 			...friend,
 			status: this.statusService.getStatus(friend.id),
-			lastMessage: messageMap.get(friend.id),
+			chatId: conversationMap.get(friend.id)?.chatId ?? null,
+			lastMessage: conversationMap.get(friend.id)?.lastMessage ?? null,
+			unreadCount: conversationMap.get(friend.id)?.unreadCount ?? 0,
 		}));
-
 
 		return friends;
 	}

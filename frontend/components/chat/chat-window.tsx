@@ -129,7 +129,7 @@ export function ChatWindow({
 
 
     return (
-            <div className="flex flex-col flex-1 p-4 gap-3 overflow-y-auto min-w-0  min-h-0 " ref={ScrollRef} onScroll={handleScroll}>
+            <div className="bg-white flex flex-col flex-1 p-4 gap-3 overflow-y-auto min-w-0  min-h-0 " ref={ScrollRef} onScroll={handleScroll}>
 
                 {chatMessage.map(message =>
                     message.sender.id === user.id

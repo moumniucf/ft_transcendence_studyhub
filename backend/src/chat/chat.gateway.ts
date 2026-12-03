@@ -10,7 +10,7 @@ import { ConnectedSocket,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { MessagesService } from './messages.service.js'
-import { CHAT_EVENTS } from './events.js';
+import { CHAT_EVENTS, UnreadUpdatePayload } from './events.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt'
 import { UsersService } from '../users/users.service.js'
@@ -266,12 +266,22 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 		if (this.statusService.activeUsers.has(createChat.friendId))
 		{
-			console.log("CLient Connected");
+			
 			const socketIds = this.statusService.activeUsers.get(createChat.friendId);
 
 			socketIds?.forEach((socketId) => {
 				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
 			})
+
+			try {
+				await this.notifyUnreadUpdate(
+					createChat.friendId,
+					createChat.chatId,
+					'DIRECT'
+				);
+			} catch (error) {
+				this.logger.error("Failed to update unread count", error);
+			}
 		}
 		else
 			console.log("User Is Offline Your Message Not Send To"); // delete
@@ -295,6 +305,28 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		
 		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
 
+		try {
+			const participants =
+				await this.messagesService.getOtherParticipants(
+					createChat.chatId,
+					client.data.userId
+				);
+
+			await Promise.all(
+				participants.map(participant =>
+					this.notifyUnreadUpdate(
+						participant.userId,
+						createChat.chatId,
+						'ROOM'
+					)
+				)
+			);
+		} catch (error) {
+			this.logger.error(
+				"Failed to update room notifications",
+				error
+			);
+		}
 
 		return Message;
 	}
@@ -331,5 +363,36 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	}
 
+	async notifyUnreadUpdate(
+		userId: string,
+		chatId: string,
+		chatType: 'DIRECT' | 'ROOM'
+	): Promise<void> {
+
+		const socketIds =
+			this.statusService.activeUsers.get(userId);
+
+		if (!socketIds?.size)
+			return;
+
+		const unreadCount =
+			await this.messagesService.getUnreadCount(
+				userId,
+				chatId
+			);
+
+		const payload: UnreadUpdatePayload = {
+			chatId,
+			chatType,
+			unreadCount,
+		};
+
+		for (const socketId of socketIds) {
+			this.server.to(socketId).emit(
+				CHAT_EVENTS.UNREAD_UPDATE,
+				payload
+			);
+		}
+	}
 
 }

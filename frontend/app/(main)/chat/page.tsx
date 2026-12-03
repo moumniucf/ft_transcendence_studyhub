@@ -15,13 +15,9 @@ import { ChatWindow } from "@/components/chat/chat-window";
 import { Chat } from "@/components/chat/chat";
 
 
-
-
 type Id = {
 	id: string,
 };
-
-
 
 
 export default function ChatPage() {
@@ -91,11 +87,11 @@ export default function ChatPage() {
 	}
 
 	return (
-		<div className="flex w-full h-full min-h-0">
-			<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r  ${chatId ? "hidden" : "block"}`}>
+		<div className="flex w-full h-full min-h-0 gap-4">
+			<div className={`w-full overflow-y-auto md:block md:w-[300px] md:rounded-3xl md:border-gray-300 bg-white ${chatId ? "hidden" : "block"}`}>
 				<FriendsList onSelect={handleSelectFriend} />
 			</div>
-			<div className={`flex-1 md:flex-1 min-w-0 min-h-0 ${chatId ? "block" : "hidden"}`}>
+			<div className={` md:rounded-3xl md:border-gray-100 flex-1 min-w-0 min-h-0 md:block ${chatId ? "block" : "hidden"}`}>
 				<Chat
 					key={chatId ?? "empty"}
 					chatId={chatId}
