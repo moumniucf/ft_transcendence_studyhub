@@ -32,7 +32,7 @@ export default async function Rooms() {
         <CreatRoom />
       </div>
       <hr className="border-zinc-200" />
-      <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+      <section className="grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
         {rooms.map((room:any) => (
           <RoomCard key={room.id} room={room} />
         ))}

@@ -47,6 +47,6 @@ export class CreatRoomDto{
 
     @IsString()
     @IsOptional()
-    @Length(6, 700)
+    @Length(6, 100)
     description ?: string;
 }
