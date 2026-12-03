@@ -176,12 +176,15 @@ export class CreatRoomService {
     await this.filesService.removePhysicalFiles(storageKeys);
     return deletedRoom;
   }
+
   async leaveRoom(roomId: string, userId: string) {
     const existing = await this.prisma.members.findFirst({
       where: { roomId, userId, isJoined: true },
     });
     if (!existing)
       throw new BadRequestException("User is not a member of this room");
+    // const test = await this.prisma.room.findFirst({where:{id:roomId}, select:{members:{}}});
+    // console.log("---->", test);
     const dataDelete = await this.prisma.members.delete({
       where: { id: existing.id },
       select: {
