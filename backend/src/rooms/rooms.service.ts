@@ -92,6 +92,40 @@ export class CreatRoomService {
         });
         return data;
     }
+
+    async getAllRoomsByQuery(userId: string, q: string | undefined, page: number) {
+        if (!q) return [];
+        if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
+        if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+        const n = 12;
+        q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
+
+        const skip = (page - 1) * n;
+        const joined = { members: { some: { userId } } };
+        const notJoined = { members: { none: { userId } } };
+        const count = await this.prisma.room.count({ where: joined });
+        const first = await this.prisma.room.findMany({
+            where: joined,
+            orderBy: { id: 'asc' },
+            skip,
+            take: n
+        });
+        const rest = await this.prisma.room.findMany({
+            where: notJoined,
+            orderBy: { id: 'asc' },
+            skip: Math.max(0, skip - count),
+            take: n - first.length
+        })
+
+
+        console.log("data:");
+
+        return [
+            ...first.map((r) => ({ ...r })),
+            ...rest.map((r) => ({ ...r })),
+        ]
+    }
+
     async getAllRooms(userId: string) {
         return this.prisma.room.findMany({
             orderBy: { createdAt: 'desc' },

@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Delete, Param } from "@nestjs/common";
+import { Controller, Post, Get, Body, Delete, Param, DefaultValuePipe, ParseIntPipe, Query } from "@nestjs/common";
 import { CreatRoomDto } from "./dto/rooms.dto.js"
 import { CreatRoomService } from "./rooms.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
@@ -14,6 +14,14 @@ export class RoomsController {
     @Get()
     getAllRooms(@User("id") userId: string) {
         return this.roomsService.getAllRooms(userId);
+    }
+    @Get()
+    getAllRoomsByQuery(
+        @User("id") userId: string,
+        @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query("q") q?: string
+    ) {
+        return this.roomsService.getAllRoomsByQuery(userId, q, page);
     }
     @Delete(":id")
     deleteroom(@Param("id") id: string, @User("id") userId: string) {

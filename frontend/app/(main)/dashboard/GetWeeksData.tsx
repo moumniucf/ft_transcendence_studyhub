@@ -50,7 +50,7 @@ export default function  Dashboard({dashboard}:{dashboard: DashboardDto}) {
               </div>
             </div>
 
-            <div className="h-[240px] w-full sm:h-[320px] lg:h-[380px]">
+            <div className="h-60 w-full sm:h-80 lg:h-95">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={dashboard.week} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
                   <defs>
