@@ -8,6 +8,14 @@ import {
     UnsupportedMediaTypeException,
 } from "@nestjs/common";
 
+import {
+    FILES_PER_PAGE,
+    MAX_PERSONAL_FILES,
+    MAX_PERSONAL_STORAGE,
+    MAX_FILE_SIZE,
+    MAX_VIDEO_SIZE
+} from "./files.constants.js";
+
 import { UpdateFileDto } from "./dto/update-file.dto.js"
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Actions, Prisma } from "../generated/prisma/client.js";
@@ -21,7 +29,6 @@ import { stat } from "node:fs/promises";
 import { create } from 'content-disposition';
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
 import { SearchFileDto } from "./dto/search-file.dto.js";
-import { FILES_PER_PAGE } from "./files.constants.js";
 
 const allowedMimeTypes: Readonly<Record<string, string>> = {
     '.pdf':  'application/pdf',
@@ -35,7 +42,7 @@ const allowedMimeTypes: Readonly<Record<string, string>> = {
 
 const allowedTextExtensions = new Set([
     '.txt', '.md',
-    '.c', '.h', '.cpp', '.hpp',
+    '.cpp', '.hpp',
     '.ts', '.js', '.py'
 ])
 
@@ -193,6 +200,16 @@ export class FilesService {
             throw new UnsupportedMediaTypeException('Unsupported file type');
         }
 
+        let isVideo = false;
+        if (ext === '.mp4' || ext === '.webm')
+            isVideo = true
+        const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_FILE_SIZE
+
+        if (file.size > maxSize)
+            throw new BadRequestException(
+                isVideo
+                    ? "Videos must not exceed 100 MiB."
+                    : "Non-video files must not exceed 25 MiB.");
         return {
             extension: ext,
             mimeType: expectedMime ?? 'text/plain'
@@ -206,8 +223,8 @@ export class FilesService {
                 where: { uploaderId: uploaderId },
             });
 
-            if (count >= 100)
-              throw new BadRequestException("File limit reached. You can upload up to 100 files.");
+            if (count >= MAX_PERSONAL_FILES)
+              throw new BadRequestException(`File limit reached. You can upload up to ${MAX_PERSONAL_FILES} files.`);
 
             const result = await this.prisma.file.aggregate({
                 where: { uploaderId: uploaderId },
@@ -216,8 +233,9 @@ export class FilesService {
 
             const usedStorage = result._sum.size ?? 0;
             const maxStorage = 1024 * 1024 * 1024;
-            if (usedStorage + file.size > maxStorage)
-                throw new BadRequestException("Storage limit exceeded. You can store up to 1 GB of files");
+            if (usedStorage + file.size > MAX_PERSONAL_STORAGE)
+                throw new BadRequestException(
+                    `You can store up to ${MAX_PERSONAL_STORAGE / (1024 * 1024 * 1024)} GiB of files.`);
 
             const { extension, mimeType } = await this.validateUploadedFile(file);
 

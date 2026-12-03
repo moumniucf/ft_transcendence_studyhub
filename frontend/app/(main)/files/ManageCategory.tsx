@@ -8,15 +8,18 @@ import { useRouter } from "next/navigation";
 import { MdClear } from "react-icons/md";
 
 type ManageCategoryProps = {
-  setSelected: React.Dispatch<React.SetStateAction<number | null>>;
+  selected: number | null;
+  changeCategory: (categoryId: number | null) => void;
   selectedCategory: Category | null;
   categoryDialogRef: React.RefObject<HTMLDialogElement | null>;
 };
 
 export default function ManageCategory(
-  {setSelected,
-  selectedCategory,
-  categoryDialogRef,}: ManageCategoryProps
+  { selected,
+    changeCategory,
+    selectedCategory,
+    categoryDialogRef,
+  }: ManageCategoryProps
 )
   {
   const router = useRouter();
@@ -40,7 +43,8 @@ export default function ManageCategory(
       })
       return ;
     }
-    setSelected(null);
+    if (selected === selectedCategory.id)
+      changeCategory(null);
     categoryDialogRef.current?.querySelector("form")?.reset();
     categoryDialogRef.current?.close();
     router.refresh();
