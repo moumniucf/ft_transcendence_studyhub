@@ -8,11 +8,6 @@ import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';
 import UpdateRoomData from './UpdateRoomData';
 import { formatDistanceToNow } from 'date-fns';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 export default function RoomCard({ room }: any) {
     const isJoined = room.members.length > 0;

@@ -70,7 +70,6 @@ export class CreatRoomService {
   }
 
   async joinRoom(roomId: string, userId: string) {
-    let data = null;
     const memberSelect = {
       userId: true,
       isJoined: true,
@@ -91,12 +90,8 @@ export class CreatRoomService {
         message: "Room Is Full",
         code: "ROOM_IS_FULL",
       });
-    if (max._count.members >= max.maxMembers)
-      throw new ForbiddenException({
-        message: "Room Is Full",
-        code: "ROOM_IS_FULL",
-      });
-    data = await this.prisma.members.create({
+
+    const data = await this.prisma.members.create({
       data: {
         roomId,
         userId,
@@ -110,6 +105,7 @@ export class CreatRoomService {
         userId: userId,
       },
     });
+    return data;
   }
 
   async getAllRooms(userId: string) {
@@ -185,23 +181,21 @@ export class CreatRoomService {
       where: { id: existing.id },
       select: {
         room: {
-            select: {
-                chatId: true
-            }
+          select: {
+            chatId: true,
+          },
         },
-        userId: true
-      }
+        userId: true,
+      },
     });
-
     await this.prisma.chatParticipant.deleteMany({
       where: {
         userId: userId,
         chatId: dataDelete.room.chatId,
       },
     });
-    return {
-      isJoined: false,
-    };
+
+    return { ...dataDelete, isJoined: false };
   }
 
   async getUserJoinedChatIds(userId: string) {
