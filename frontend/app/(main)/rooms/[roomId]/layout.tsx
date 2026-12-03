@@ -1,5 +1,6 @@
 import ErrorPage from "@/components/error-page";
 import RoomLayout from "@/components/room-layout";
+import { ErrorToaster } from "@/components/Toasts";
 import { API } from "@/lib/getAPI";
 import { CurrentRoomProvider, type Room } from "@/lib/room-provider";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
@@ -23,11 +24,11 @@ export default async function Room({
     return <ErrorPage />
   }
 
-  if (!res.ok)
+  if (!res.ok) {
+    if (res.status === 403)
+      redirect("/rooms")
     return <ErrorPage />
-
-  if (!res.data)
-    redirect("/rooms")
+  }
 
   return (
     <CurrentRoomProvider room={res.data}>

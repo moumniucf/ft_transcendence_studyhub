@@ -144,7 +144,7 @@ export class CreatRoomService {
   }
   async getRoomInfo(roomId: string, userId: string) {
     if (!roomId) return Error;
-    return await this.prisma.room.findUnique({
+    const data = await this.prisma.room.findUnique({
       where: {
         id: roomId,
         members: {
@@ -160,6 +160,11 @@ export class CreatRoomService {
         ownerId: true,
       },
     });
+
+    if (!data)
+      throw new ForbiddenException("you are not member in this room")
+
+    return data;
   }
   async deleteroom(id: string, userId: string) {
     const room = await this.prisma.room.findUnique({ where: { id } });
