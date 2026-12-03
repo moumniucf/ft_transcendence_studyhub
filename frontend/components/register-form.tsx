@@ -16,6 +16,7 @@ export default function RegisterForm() {
         placeholder="full name"
         defaultValue={state?.values?.fullname}
         error={state?.errors?.fullname}
+        maxLength={100}
       />
       <Field
         lable="Username"
@@ -24,6 +25,7 @@ export default function RegisterForm() {
         placeholder="username"
         defaultValue={state?.values?.username}
         error={state?.errors?.username}
+        maxLength={50}
       />
       <Field
         lable="Email adress"
@@ -32,6 +34,7 @@ export default function RegisterForm() {
         placeholder="Email adress"
         defaultValue={state?.values?.email}
         error={state?.errors?.email}
+        maxLength={254}
       />
       <Field
         lable="Password"
@@ -39,6 +42,7 @@ export default function RegisterForm() {
         type="password"
         placeholder="••••••••"
         error={state?.errors?.password}
+        maxLength={64}
       />
       {state?.message && <p className="text-sm text-red-500">{state?.message}</p>}
       <Button>Sign up</Button>

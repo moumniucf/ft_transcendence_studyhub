@@ -2,7 +2,6 @@
 
 
 import { useEffect, useState } from "react";
-import './chatFiend.css'
 import { FriendItem } from "@/components/chat/friends-item";
 import { UserInfoSearch } from "@/lib/types";
 import { HeaderChatWindow } from "@/components/chat/chat-header";
@@ -19,7 +18,7 @@ import { Chat } from "@/components/chat/chat";
 
 
 type Id = {
-		id: string,
+	id: string,
 };
 
 
@@ -86,20 +85,24 @@ export default function ChatPage() {
 
 	}
 	
+	const handleBack = () => {
+		setSelectedFriend(null);
+		setChatId(null);
+	}
 
 	return (
 		<div className="flex w-full h-full min-h-0">
-					<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r border-r ${chatId ? "hidden" : "block"}`}>
-						<FriendsList onSelect={handleSelectFriend} />
-					</div>
-						<div className="flex-1 min-w-0 min-h-0">
-							<Chat
-								key={chatId ?? "empty"}
-								chatId={chatId}
-								friendName={selectedFriend?.username}
-								friendId={selectedFriend?.id}
-							/>
-					</div>
+			<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r  ${chatId ? "hidden" : "block"}`}>
+				<FriendsList onSelect={handleSelectFriend} />
+			</div>
+			<div className={`flex-1 md:flex-1 min-w-0 min-h-0 ${chatId ? "block" : "hidden"}`}>
+				<Chat
+					key={chatId ?? "empty"}
+					chatId={chatId}
+					friend={selectedFriend ?? undefined}
+					handleBack={handleBack}
+				/>
+			</div>
 		</div>
 	);
 }

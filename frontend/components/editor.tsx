@@ -68,23 +68,25 @@ export default function Editor({
   const editor = useCreateBlockNote({ initialContent });
 
   return (
-    <BlockNoteView
-      editor={editor}
-      editable={editable}
-      theme="light"
-      slashMenu={false}
-      sideMenu={false}
-      formattingToolbar={false}
-      onChange={() => onChange?.(editor.document)}
-    >
-      <SuggestionMenuController
-        triggerCharacter="/"
-        getItems={async (query) => filterSuggestionItems(getSlashMenuItems(editor), query)}
-      />
-      <SideMenuController
-        sideMenu={CustomSideMenu}
-      />
-      <FormattingToolbarController formattingToolbar={CustomFormattingToolbar} />
-    </BlockNoteView>
+    <div className="min-h-40">
+      <BlockNoteView
+        editor={editor}
+        editable={editable}
+        theme="light"
+        slashMenu={false}
+        sideMenu={false}
+        formattingToolbar={false}
+        onChange={() => onChange?.(editor.document)}
+      >
+        <SuggestionMenuController
+          triggerCharacter="/"
+          getItems={async (query) => filterSuggestionItems(getSlashMenuItems(editor), query)}
+        />
+        <SideMenuController
+          sideMenu={CustomSideMenu}
+        />
+        <FormattingToolbarController formattingToolbar={CustomFormattingToolbar} />
+      </BlockNoteView>
+    </div>
   );
 }

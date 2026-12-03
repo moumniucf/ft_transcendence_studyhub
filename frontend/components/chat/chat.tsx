@@ -1,3 +1,5 @@
+'use client'
+
 import { useContext, useEffect, useRef, useState } from "react";
 import { CHAT_EVENTS, MessageDto, SendMessagePayload, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { HeaderChatWindow } from "./chat-header";
@@ -10,30 +12,30 @@ import { ErrorToaster } from "../Toasts";
 import { useSocket } from "@/hooks/use-socket";
 import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
+import { UserInfoSearch } from "@/lib/types";
 
 
 const LIMIT_MESSAGE = 50;
 
 
-export function Chat({chatId, friendName, friendId}: {chatId: (string | null), friendName?: string, friendId?: string})
-{
+export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), friend?: UserInfoSearch, handleBack?: () => void }) {
 	const [messages, setMessages] = useState<MessageDto[]>([]);
 	const hasMore = useRef(true);
 	const isLoadingRef = useRef(false);
 	const prevScrollHeightRef = useRef<number | null>(null);
 	const user = useContext(CurrentUserContext);
-	const  socket  = useSocket();
+	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
-	const {friends, setFriends} = useFriends();
+	const { friends, setFriends } = useFriends();
 
 
-	function updateLastMessage(message: MessageDto)
-	{
-		if (friendId !== undefined)
-		{
+	function updateLastMessage(message: MessageDto) {
+		if (!friend)
+			return;
+		if (friend.id !== undefined) {
 			setFriends(prev => {
 				const update = new Map(prev);
-				const friend = update.get(friendId);
+				const friendData = update.get(friend.id);
 
 				const massege: SimpleMessageDto = {
 					id: message.id,
@@ -43,13 +45,13 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 					senderId: message.sender.id,
 				};
 
-				if (!friend)
+				if (!friendData)
 					return prev;
-				update.set(friendId, {
-					...friend,
+				update.set(friendData.id, {
+					...friendData,
 					lastMessage: massege,
 				});
-				
+
 				return update;
 			});
 		}
@@ -67,6 +69,7 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 			)
 				return;
 
+
 			isLoadingRef.current = true;
 
 			try {
@@ -77,7 +80,9 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 				);
 
 				if (!older.ok) {
-					toast.error("Unable to reach the server");
+					toast.error(older.error.message, {
+						toasterId: "chatError"
+					});
 					return;
 				}
 
@@ -122,14 +127,15 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 		const data: SendMessagePayload = {
 			msg: content,
 			chatId: chatId,
-			friendId: friendId,
+			friendId: friend?.id,
 		};
 
 		socket.socket.emit(
 			CHAT_EVENTS.CHAT_SEND,
 			data,
 			(ack: MessageResponse) => {
-				console.log("ACK:", ack);
+				if (ack.status === 'error')
+					console.log("ACK:", ack.message);
 
 				if (ack.status === "sent") {
 					setMessages(prev => [...prev, ack.savedMessage]);
@@ -147,16 +153,16 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 			}
 		);
 	}
-	
+
 	useEffect(() => {
 
 		const handleReceiveMessage = (res: MessageResponse) => {
 
 			if (res.status !== 'sent')
-				return ;
+				return;
 
 			if (res.savedMessage.chatId !== chatId)
-				return ;
+				return;
 
 			setMessages(prev => [...prev, res.savedMessage]);
 
@@ -173,15 +179,15 @@ export function Chat({chatId, friendName, friendId}: {chatId: (string | null), f
 
 
 	}, [socket.socket, chatId]);
-	
 
-	if (chatId)
-	{
-		return (<div className="flex flex-col h-full min-h-0">
-				<HeaderChatWindow friendName={friendName}/>
-				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData}/>
+
+	if (chatId) {
+		return (
+			<div className="flex flex-col min-h-0 h-full ">
+				<HeaderChatWindow friend={friend} handleBack={handleBack}/>
+				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData} />
+				<InputChat onSend={handleSend} />
 				
-				<InputChat onSend={handleSend}/>
 			</div>
 		);
 	}

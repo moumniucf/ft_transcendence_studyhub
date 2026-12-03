@@ -7,5 +7,6 @@ import { PrismaModule } from "../prisma/prisma.module.js";
 	providers: [DashboardService],
 	controllers: [DashboardController],
 	imports: [PrismaModule],
+	exports: [DashboardService]
 })
 export class DashboardModule { }
