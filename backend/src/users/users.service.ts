@@ -22,6 +22,7 @@ import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
 import { FriendReqService } from "../friendReq/friendReq.service.js";
 import { FilesService } from "../files/files.service.js";
+import { CreatRoomService } from "../rooms/rooms.service.js";
 
 @Injectable()
 export class UsersService {
@@ -44,10 +45,14 @@ export class UsersService {
   }
 
   async findAll(query: PaginationDto, role: Role = Role.USER): Promise<UsersListResDto> {
-    const { cursor, limit } = query
+    const { cursor, limit, username } = query
+
+    let searchParam = "";
+    if (username)
+      searchParam = username.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
 
     const users = await this.prisma.user.findMany({
-      where: { role },
+      where: { role, ...(searchParam && { username: { contains: searchParam, mode: 'insensitive' } }) },
       take: limit + 1,
       ...(cursor && { cursor: { id: cursor }, skip: 1 })
     })
@@ -321,6 +326,13 @@ export class UsersService {
   async remove(id: string): Promise<MessageResDto> {
     let avatar;
 
+    const rooms = await this.prisma.room.findMany({
+      where: { ownerId: id }
+    });
+
+    const roomKeys = (
+      await Promise.all(rooms.map((room) => this.filesService.getRoomFileStorageKeys(room.id)))
+    ).flat()
     const storageKeys = await this.filesService.getUserFileStorageKeys(id);
 
     try {
@@ -336,8 +348,8 @@ export class UsersService {
       throw error;
     }
 
-    await this.filesService.removePhysicalFiles(storageKeys);
-  
+    await this.filesService.removePhysicalFiles([...new Set([...roomKeys, ...storageKeys])]);
+
     if (avatar !== "/avatars/default-avatar.png") {
       const avatarPath = join(process.cwd(), "uploads", "avatars", basename(avatar));
       try {

@@ -19,19 +19,16 @@ export default function SocketProvider({children}: {children: React.ReactNode})
         const handleConnection =  () => {
 
             setStatus('connected');
-            console.log("🟢 Client Connected");
         };
 
         const handleDisconnection = async (reason: string) => {
             
-            console.log("🔴 Client Disconnected, reason:", reason);
             setStatus('disconnected');
 
         }
 
         const handleConnectError = (err: Error) => {
             setStatus('error');
-            console.error("❌ Socket Error: ", err.message);
             router.push('/logout');
         };
 

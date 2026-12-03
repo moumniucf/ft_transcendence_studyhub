@@ -8,5 +8,6 @@ import { FilesModule } from "../files/files.module.js";
     imports: [PrismaModule, FilesModule],
     controllers: [RoomsController],
     providers:[CreatRoomService],
+    exports: [CreatRoomService],
 })
 export class RoomsModule {}

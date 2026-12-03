@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmToaster } from "@/components/confirm-toster";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -34,7 +35,10 @@ export default function Admin({ children }: { children: React.ReactNode }) {
           </Link>
         )}
       </div>
-      <div>{children}</div>
+      <div>
+        {children}
+        <ConfirmToaster />
+      </div>
     </div>
   );
 }

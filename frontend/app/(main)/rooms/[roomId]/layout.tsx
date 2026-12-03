@@ -1,67 +1,40 @@
-'use client'
+import ErrorPage from "@/components/error-page";
+import RoomLayout from "@/components/room-layout";
+import { ErrorToaster } from "@/components/Toasts";
+import { API } from "@/lib/getAPI";
+import { CurrentRoomProvider, type Room } from "@/lib/room-provider";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { redirect } from "next/navigation";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { use } from "react";
+export default async function Room({
+  children,
+  params
+}: {
+  children: React.ReactNode,
+  params: Promise<{ roomId: string }>
+}) {
+  const { roomId } = await params;
+  let res;
 
-import { AiOutlineGlobal } from "react-icons/ai";
-import { FaArrowLeft } from "react-icons/fa";
+  try {
+    res = await API<Room>(`rooms/${roomId}`, "GET");
+  }
+  catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />
+  }
 
-
-export default function Room({ children, params }: { children: React.ReactNode, params: Promise<{ roomId: String }> }) {
-  const { roomId } = use(params);
-  const pathname = usePathname()
+  if (!res.ok) {
+    if (res.status === 403)
+      redirect("/rooms")
+    return <ErrorPage />
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <Link href={"/rooms"} className="text-gray-400 hover:text-gray-700 cursor-pointer">
-          <FaArrowLeft />
-        </Link>
-        <div className="flex gap-2 items-center">
-          <AiOutlineGlobal className="p-2 size-8 bg-indigo-50 text-indigo-500 rounded-lg" />
-          <div className="flex-1">
-            <h1 className="text-sm font-semibold text-gray-900">Algorithms Study Group</h1>
-            <p className="text-xs text-gray-400">12 members · Computer Science</p>
-          </div>
-        </div>
-      </div>
-      <div className="flex max-md:justify-between md:gap-4 border-b border-gray-200">
-        <Link
-          className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/notes` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
-          href={`/rooms/${roomId}/notes`}
-        >
-          Notes
-        </Link>
-        <Link
-          className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/chat` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
-          href={`/rooms/${roomId}/chat`}
-        >
-          Chat
-        </Link>
-        <Link
-          className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/files` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
-          href={`/rooms/${roomId}/files`}
-        >
-          Files
-        </Link>
-        { false ? 
-        <Link
-          className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/approve` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
-          href={`/rooms/${roomId}/approve`}
-        >
-          Approve
-        </Link>
-        :
-                <Link
-          className={`px-3 py-2.5 text-sm font-medium border-b-2 cursor-pointer ${pathname === `/rooms/${roomId}/edit` ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"}`}
-          href={`/rooms/${roomId}/edit`}
-        >
-          Edit Note
-        </Link>
-        }
-      </div>
-      {children}
-    </div>
-  )
+    <CurrentRoomProvider room={res.data}>
+      <RoomLayout>
+        {children}
+      </RoomLayout>
+    </CurrentRoomProvider>
+  );
 }

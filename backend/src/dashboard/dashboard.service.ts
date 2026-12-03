@@ -15,8 +15,7 @@ export class DashboardService {
 		return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), start));
 	}
 
-	//! will put this func to private later
-	async calculeHours(data: { joinedAt: Date, leftedAt: Date | null }[], userID: string) {
+	async calculeHours(joinedAt: Date, leftedAt: Date, userID: string) {
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 		const days = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 }
 		let totalSeconds = 0;
@@ -24,20 +23,18 @@ export class DashboardService {
 		const weekEnd = new Date(weekStart);
 		weekEnd.setUTCDate(weekStart.getDate() + 7);
 
-		for (const room of data) {
-			const current = new Date(room.joinedAt);
-			const endTime = room.leftedAt ? new Date(room.leftedAt) : new Date();
+		const current = new Date(joinedAt);
+		const endTime = new Date(leftedAt);
 
-			while (current < endTime) {
-				const midNight = new Date(current);
-				midNight.setUTCHours(24, 0, 0, 0);
-				const segmentEnd = endTime < midNight ? endTime : midNight;
-				const sec = Math.max(0, Math.floor((segmentEnd.getTime() - current.getTime()) / 1000));
-				totalSeconds += sec;
-				if (current >= weekStart && current < weekEnd)
-					days[week[current.getUTCDay()]] += sec;
-				current.setTime(segmentEnd.getTime());
-			}
+		while (current < endTime) {
+			const midNight = new Date(current);
+			midNight.setUTCHours(24, 0, 0, 0);
+			const segmentEnd = endTime < midNight ? endTime : midNight;
+			const sec = Math.max(0, Math.floor((segmentEnd.getTime() - current.getTime()) / 1000));
+			totalSeconds += sec;
+			if (current >= weekStart && current < weekEnd)
+				days[week[current.getUTCDay()]] += sec;
+			current.setTime(segmentEnd.getTime());
 		}
 		const res = await this.prisma.dashboard.findUnique({ where: { userID } });
 		const newWeek = !res || res.weekStart < weekStart;
@@ -89,15 +86,15 @@ export class DashboardService {
 		const data = isCurrent ? dashboard : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
 		const today = dayNames[new Date().getUTCDay()];
 		const week = displayOrder.map(day => ({ day, hours: this.toHours(data[day]) }));
+		const rooms = await this.prisma.room.count({where:{ownerId: userID}})
 
 		return {
 			week,
 			studying: this.toHours(data[today]),
-			// remaining: Math.max(0, 24 - this.toHours(data[today])),
 			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
 			files,
 			friends,
-			//room
+			rooms,
 		}
 	}
 }

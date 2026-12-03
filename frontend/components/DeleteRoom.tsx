@@ -10,7 +10,6 @@ import { API } from '@/lib/getAPI';
 import { ErrorToaster, SuccessToaster } from './Toasts';
 import { useRouter } from 'next/navigation';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
-import {  } from '@base-ui/react';
 
 
 export default function DeleteRoomDialog({ room }: any) {
@@ -20,6 +19,12 @@ export default function DeleteRoomDialog({ room }: any) {
         try {
             let response = await API<any>(`rooms/${room.id}`, "DELETE");
             if (!response.ok) {
+                if (response.error.code == "NOT_ROOM_OWNER")
+                {
+                    ErrorToaster("Oops! You are not room owner");
+                    router.refresh();
+                    return ;
+                }
                 ErrorToaster("Oops! Something went wrong");
                 router.refresh();
                 return;
