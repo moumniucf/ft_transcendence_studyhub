@@ -103,7 +103,7 @@ export default function UpdateRoomData({ room }: any) {
     return (
         <>
             <Dialog open={open} onOpenChange={setOpen} >
-                <DialogTrigger render={<Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full bg-green-600 text-white font-medium"> Update Room</Button>} />
+                <DialogTrigger render={<Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full border border-gray-500 text-gray-500 hover:border-green-600  font-medium"> Edit </Button>} />
                 <DialogContent className="w-md bg-white">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <DialogHeader>

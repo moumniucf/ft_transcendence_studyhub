@@ -7,7 +7,7 @@ import { Users, Clock } from 'lucide-react'
 import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';
 import UpdateRoomData from './UpdateRoomData';
-import { formatDistanceToNow } from 'date-fns'; 
+import { formatDistanceToNow } from 'date-fns';
 
 export default function RoomCard({ room }: any) {
     const isJoined = room.members.length > 0;
@@ -37,19 +37,13 @@ export default function RoomCard({ room }: any) {
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Clock className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
-                        <span>{formatDistanceToNow(new Date(room.createdAt))}</span>
+                        <span>{formatDistanceToNow(new Date(room.createdAt), { addSuffix: true })}</span>
                     </div>
                 </div>
                 <div className="flex justify-center">
                     <hr className="border-gray-200 w-full " />
                 </div>
-                <div className="w-full min-h-[96px] flex flex-col items-center gap-3">
-                    {isOwner ? (<> <JoinLeave room={room} /><UpdateRoomData room={room} /><DeleteRoomDialog room={room} /></>) : (<JoinLeave room={room} />)}
-                </div>
-                {/* <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-full min-h-[96px] flex flex-col justify-center"
-                >
+                <div onClick={(e) => e.stopPropagation()} className="h-24 flex flex-col justify-center">
                     {isOwner ? (
                         <div className="flex flex-col gap-2.5 w-full">
                             <JoinLeave room={room} />
@@ -58,12 +52,14 @@ export default function RoomCard({ room }: any) {
                                 <DeleteRoomDialog room={room} />
                             </div>
                         </div>
-                    ) : (
+                        ) 
+                        : 
+                        (
                         <div className="w-full">
                             <JoinLeave room={room} />
                         </div>
                     )}
-                </div> */}
+                </div>
             </Card>
         </>
     );

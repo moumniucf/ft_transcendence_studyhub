@@ -61,10 +61,7 @@ export class CreatRoomService {
         return room;
     }
     async joinRoom(roomId: string, userId: string) {
-        const memberSelect = { userId: true, isJoined: true, joinedAt: true };
-        const existing = await this.prisma.members.findFirst({
-            where: { roomId, userId },
-        });
+        const memberSelect = { userId: true, isJoined: true};
         const max = await this.prisma.room.findUnique({
             where: { id: roomId },
             select: {
@@ -80,24 +77,6 @@ export class CreatRoomService {
                 message: "Room Is Full",
                 code: "ROOM_IS_FULL",
             });
-        if (existing) {
-            if (existing.isJoined) {
-                return {
-                    userId: existing.userId,
-                    isJoined: existing.isJoined,
-                    joinedAt: existing.joinedAt,
-                };
-            }
-            return this.prisma.members.update({
-                where: { id: existing.id },
-                data: {
-                    isJoined: true,
-                    joinedAt: new Date(),
-                    leftedAt: null,
-                },
-                select: memberSelect,
-            });
-        }
         if (max._count.members >= max.maxMembers)
             throw new ForbiddenException({
                 message: "Room Is Full",
@@ -108,7 +87,6 @@ export class CreatRoomService {
                 roomId,
                 userId,
                 isJoined: true,
-                joinedAt: new Date(),
             },
             select: memberSelect,
         });
@@ -177,18 +155,12 @@ export class CreatRoomService {
         });
         if (!existing)
             throw new BadRequestException("User is not a member of this room");
-        return this.prisma.members.update({
-            where: { id: existing.id },
-            data: {
-                isJoined: false,
-                leftedAt: new Date(),
-            },
-            select: {
-                userId: true,
-                isJoined: true,
-                leftedAt: true,
-            },
+        await this.prisma.members.delete({
+            where: { id: existing.id }
         });
+        return{
+            isJoined: false,
+        }
     }
     async getUserJoinedChatIds(userId: string) {
         const data = await this.prisma.room.findMany({
