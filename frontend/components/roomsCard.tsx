@@ -2,7 +2,7 @@
 import { Card, CardHeader, CardContent } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import JoinLeave from '@/components/joinLeave'
-import { Globe } from 'lucide-react';
+import { BookOpen, Globe } from 'lucide-react';
 import { Users, Clock } from 'lucide-react'
 import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';
@@ -18,12 +18,14 @@ export default function RoomCard({ room }: any) {
         <>
             <Card className={`flex flex-col justify-between gap-4 border border-gray-200! ring-0 shadow-sm w-full h-full max-w-sm rounded-2xl justify-self-center p-6 bg-white hover:text-indigo-600 ${isJoined ? "cursor-pointer" : "cursor-not-allowed"}`} onClick={() => isJoined && route.push(`/rooms/${room.id}`)}>
                 <CardHeader className="justify-between flex flex-row items-center gap-2 p-0 font-bold">
-                    <div className="flex items-center gap-2">
-                        <Globe className="h-5 w-5 text-gray-500 shrink-0" />
-                        {room.name}
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F39F6]">
+                            <BookOpen className="h-5 w-5" />
+                        </div>
+                        <span className="truncate font-bold">{room.name}</span>
                     </div>
                     <div className="flex justify-center ">
-                        {isJoined ? (<Badge className="rounded-full h-5.25 w-25 border-[#C6D2FF] bg-[#EEF2FF] text-[#4F39F6]">Joined</Badge>) : ""}
+                        {isJoined ? (<Badge className="rounded-full h-4 w-20 border-[#C6D2FF] bg-[#EEF2FF] text-[#4F39F6]">Joined</Badge>) : ""}
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -31,8 +33,8 @@ export default function RoomCard({ room }: any) {
                         {room.category}
                     </span>
                 </CardContent>
-                <CardContent title={room.description} className="p-0 text-gray-600 line-clamp-2 h-10 leading-5"> 
-                    {room.description} 
+                <CardContent title={room.description} className="p-0 text-gray-600 line-clamp-2 h-10 leading-5">
+                    {room.description}
                 </CardContent>
                 <div className="flex items-center gap-3 text-xs font-extrabold text-gray-600">
                     <div className="flex items-center gap-2">
@@ -44,9 +46,6 @@ export default function RoomCard({ room }: any) {
                         <span>{formatDistanceToNow(new Date(room.createdAt), { addSuffix: true })}</span>
                     </div>
                 </div>
-                {/* <div className="flex justify-center"> 
-                    <hr className="border-gray-200 w-full " />
-                </div> */}
                 <div onClick={(e) => e.stopPropagation()} className="h-24 flex flex-col justify-center">
                     {isOwner ? (
                         <div className="flex flex-col gap-2.5 w-full">
@@ -55,8 +54,7 @@ export default function RoomCard({ room }: any) {
                                 <UpdateRoomData room={room} />
                                 <DeleteRoomDialog room={room} />
                             </div>
-                        </div>
-                    )
+                        </div>)
                         :
                         (
                             <div className="w-full">
