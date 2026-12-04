@@ -7,16 +7,16 @@ import { useNotifications } from "@/hooks/use-notifications";
 import { NotificationBubble } from "../notificationBubble";
 
 
-function Chat({ onBack }: {onBack: () => void}) {
+// function Chat({ onBack }: {onBack: () => void}) {
 	
-	return (
+// 	return (
 		
-		<div className="w-full h-full">
-			<button className="bg-amber-100 rounded-md p-2 hover:bg-amber-300" onClick={ onBack }>{"<-"}</button>
-			<div className="flex font-extrabold items-center justify-center">Page Chat</div>
-		</div>
-	);
-}
+// 		<div className="w-full h-full">
+// 			<button className="bg-amber-100 rounded-md p-2 hover:bg-amber-300" onClick={ onBack }>{"<-"}</button>
+// 			<div className="flex font-extrabold items-center justify-center">Page Chat</div>
+// 		</div>
+// 	);
+// }
 
 export function FriendItem({ friend, lastMessage, onSelect}:
 			{ friend :UserInfoSearch, lastMessage: string, onSelect: (searchDto: UserInfoSearch) => void})

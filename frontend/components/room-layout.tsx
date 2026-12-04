@@ -69,8 +69,8 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
                 }`}
             >
               {chatUnread > 0 && (
-                <span className="absolute bottom-0 right-0 min-w-4 h-4 px-1 flex items-center justify-center rounded-full bg-indigo-700 text-white text-[10px]">
-                  {chatUnread > 99 ? "99+" : chatUnread}
+                <span className="absolute top-2 animate-ping right-0 size-1 flex rounded-full bg-indigo-700 text-white text-[10px]">
+                  {/* {chatUnread > 99 ? "99+" : chatUnread} */}
                 </span>
               )}
 

@@ -45,6 +45,7 @@ export class FriendsController {
 		return friends;
 	}
 
+
 	@Get('friends')
 	@ApiResponse({ type: FriendsDto })
 	getMyFriends(

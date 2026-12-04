@@ -182,33 +182,59 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
-	async joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
-	{
-		// Check If this User Member in roomId in not if yes continue if no 
-		// return not have permition
-		// team meat not complite this function check
+	async joinRoom(
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() chatId: string
+	) {
+		try {
+			const access = await this.messagesService.validateParticipant(
+				client.data.userId,
+				chatId
+			);
 
-		if (!this.messagesService.validateParticipant(client.data.userId, chatId))
-			return {error: "error", message: 'Not have access to this room'};
+			if (!access) {
+				return {
+					status: 'error',
+					message: 'Not have access to this room'
+				};
+			}
 
-		if (!client.rooms.has(chatId))
-		{
-			client.join(chatId);
+			if (!client.rooms.has(chatId)) {
+				await client.join(chatId);
+			}
+
+			return { status: 'ok' };
+
+		} catch (error) {
+			this.logger.error('Failed to join room', error);
+
+			return {
+				status: 'error',
+				message: 'Failed to join room'
+			};
 		}
 	}
 
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_LEAVE)
-	async leaveRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
-	{
-		// Check If this User Member in roomId in not if yes continue if no 
-		// return not have permition
-		// team meat not complite this function check
+	async leaveRoom(
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() chatId: string
+	) {
+		try {
+			if (client.rooms.has(chatId)) {
+				await client.leave(chatId);
+			}
 
+			return { status: 'ok' };
 
-		if (client.rooms.has(chatId))
-		{
-			client.leave(chatId);
+		} catch (error) {
+			this.logger.error('Failed to leave room', error);
+
+			return {
+				status: 'error',
+				message: 'Failed to leave room'
+			};
 		}
 	}
 
@@ -254,117 +280,215 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 	}
 
-	async handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
-	{
-		if (!createChat.friendId)
-			return { status: 'error', data: "error in friend id" };
-		if (!await this.friendReqService.countFriends(client.data.userId, createChat.friendId))
-		{
-			// error not a Friend Can't Chat With You
-			return {status: 'error', message: 'not a Friend Can\'t Chat With You'};
-		}
-		const Message = await this.saveMessage(client, createChat);
-		
-		if (Message.status !== 'sent')
-			return { status: 'error', message: 'Message Not Saved In database'};
+	async handleSendMessageToFriend(
+		client: ISocket,
+		createChat: CreateChatDto
+	) {
+		try {
+			if (!createChat.friendId) {
+				return {
+					status: 'error',
+					message: 'Invalid friend id'
+				};
+			}
 
-		if (this.statusService.activeUsers.has(createChat.friendId))
-		{
-			
-			const socketIds = this.statusService.activeUsers.get(createChat.friendId);
+			const isFriend = await this.friendReqService.countFriends(
+				client.data.userId,
+				createChat.friendId
+			);
 
-			socketIds?.forEach((socketId) => {
-				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
-			})
+			if (!isFriend) {
+				return {
+					status: 'error',
+					message: "Not a friend, can't chat with you"
+				};
+			}
+
+			const message = await this.saveMessage(client, createChat);
+
+			if (message.status !== 'sent')
+				return message;
 
 			try {
+				const socketIds = this.statusService.activeUsers.get(
+					createChat.friendId
+				);
+
+				socketIds?.forEach(socketId => {
+					this.server.to(socketId).emit(
+						CHAT_EVENTS.CHAT_MESSAGE,
+						message
+					);
+				});
+
 				await this.notifyUnreadUpdate(
 					createChat.friendId,
 					createChat.chatId,
 					'DIRECT'
 				);
+
 			} catch (error) {
-				this.logger.error("Failed to update unread count", error);
-			}
-		}
-		else
-			console.log("User Is Offline Your Message Not Send To"); // delete
-
-		return Message;
-	}
-
-	async handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
-	{
-		if (!createChat.chatId)
-			return ;
-		if (!client.rooms.has(createChat.chatId))
-		{
-			return ({status: 'error', message: 'Unauthorized: client is not in room'});
-		}
-
-		const Message = await this.saveMessage(client, createChat);
-
-		if (Message.status !== 'sent')
-    		return {status: 'error', message: 'Message Not Saved In database'};
-		
-		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
-
-		try {
-			const participants =
-				await this.messagesService.getOtherParticipants(
-					createChat.chatId,
-					client.data.userId
+				this.logger.error(
+					'Failed to deliver direct message or notification',
+					error
 				);
+			}
 
-			await Promise.all(
-				participants.map(participant =>
-					this.notifyUnreadUpdate(
-						participant.userId,
-						createChat.chatId,
-						'ROOM'
-					)
-				)
-			);
+			return message;
+
 		} catch (error) {
 			this.logger.error(
-				"Failed to update room notifications",
+				'Failed to send direct message',
 				error
 			);
-		}
 
-		return Message;
+			return {
+				status: 'error',
+				message: 'Failed to send message'
+			};
+		}
+	}
+
+	async handleSendMessageToRoom(
+	client: ISocket,
+	createChat: CreateChatDto
+	) {
+		try {
+			if (!createChat.chatId) {
+				return {
+					status: 'error',
+					message: 'Invalid chat id'
+				};
+			}
+
+			if (!client.rooms.has(createChat.chatId)) {
+				return {
+					status: 'error',
+					message: 'Unauthorized: client is not in room'
+				};
+			}
+
+			const message = await this.saveMessage(client, createChat);
+
+			if (message.status !== 'sent')
+				return message;
+
+			try {
+				client.to(createChat.chatId).emit(
+					CHAT_EVENTS.CHAT_MESSAGE,
+					message
+				);
+
+				const participants =
+					await this.messagesService.getOtherParticipants(
+						createChat.chatId,
+						client.data.userId
+					);
+
+				await Promise.all(
+					participants.map(participant =>
+						this.notifyUnreadUpdate(
+							participant.userId,
+							createChat.chatId,
+							'ROOM'
+						)
+					)
+				);
+
+			} catch (error) {
+				this.logger.error(
+					'Failed to deliver room message or notifications',
+					error
+				);
+			}
+
+			return message;
+
+		} catch (error) {
+			this.logger.error(
+				'Failed to send room message',
+				error
+			);
+
+			return {
+				status: 'error',
+				message: 'Failed to send room message'
+			};
+		}
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.CHAT_SEND)
 	async sendMessage(
-	@ConnectedSocket() client: ISocket,
-	@MessageBody() data: { msg: string; chatId: string; friendId?: string },
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() data: {
+			msg: string;
+			chatId: string;
+			friendId?: string;
+		}
 	) {
+		try {
+			if (
+				!data ||
+				typeof data.msg !== 'string' ||
+				typeof data.chatId !== 'string' ||
+				!data.chatId ||
+				!data.msg.trim() ||
+				data.msg.length > 250
+			) {
+				return {
+					status: 'error',
+					message: 'Invalid message data'
+				};
+			}
 
-		const messageData: CreateChatDto = {
-			friendId: data.friendId,
-			text: data.msg,
-			roomId: "",
-			chatId: data.chatId,
+			const messageData: CreateChatDto = {
+				friendId: data.friendId,
+				text: data.msg.trim(),
+				roomId: '',
+				chatId: data.chatId,
+			};
+
+			const type = await this.messagesService.typeOfChat(
+				data.chatId
+			);
+
+			if (!type) {
+				return {
+					status: 'error',
+					message: 'Chat not found'
+				};
+			}
+
+			if (type.type === 'DIRECT') {
+				return await this.handleSendMessageToFriend(
+					client,
+					messageData
+				);
+			}
+
+			if (type.type === 'ROOM') {
+				return await this.handleSendMessageToRoom(
+					client,
+					messageData
+				);
+			}
+
+			return {
+				status: 'error',
+				message: 'Invalid chat type'
+			};
+
+		} catch (error) {
+			this.logger.error(
+				'Failed to handle CHAT_SEND event',
+				error
+			);
+
+			return {
+				status: 'error',
+				message: 'Failed to send message'
+			};
 		}
-		const type = await this.messagesService.typeOfChat(data.chatId);
-
-		if (!type)
-		{
-    		return { status: 'error', message: 'Chat not found' };
-		}
-
-
-
-		if (type?.type === 'DIRECT')
-		{
-			return this.handleSendMessageToFriend(client, messageData);
-		}
-		else
-		{
-			return this.handleSendMessageToRoom(client, messageData);
-		}
-
 	}
 
 	async notifyUnreadUpdate(

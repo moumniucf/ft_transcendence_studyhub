@@ -10,11 +10,13 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { useFriends } from "@/hooks/use-friends";
 import { FriendsList } from "@/components/chat/friends-list";
-import { UserExclamationPoint } from "lucide-react";
-import { ChatWindow } from "@/components/chat/chat-window";
 import { Chat } from "@/components/chat/chat";
-import { useSearchParams } from "next/navigation";
-
+import { ErrorToaster } from "@/components/Toasts";
+import {
+    useRouter,
+    usePathname,
+    useSearchParams
+} from "next/navigation";
 
 type Id = {
 	id: string,
@@ -22,13 +24,53 @@ type Id = {
 
 
 export default function ChatPage() {
-	//const searchParam = useSearchParams();
-	//const ID = searchParam.get("friendId");
-	//console.log("==============> id: ", ID);
+
+	const router = useRouter();
+	const pathname = usePathname();
+
+	const searchParam = useSearchParams();
+	const ID = searchParam.get("friendId");
+
 	const [selectedFriend, setSelectedFriend] = useState<UserInfoSearch | null>(null);
 	const [chatId, setChatId] = useState<string | null>(null);
 	const {friends, setFriends} = useFriends();
-	
+
+
+	useEffect(() => {
+		if (!ID)
+			return;
+
+		const friend = friends.get(ID);
+
+		if (!friend)
+			return;
+
+
+		const openChat = async () => {
+			try {
+				const res = await API<Id>(
+					`chats/direct/${ID}`,
+					"POST"
+				);
+
+				if (!res.ok) {
+					ErrorToaster(res.error.message);
+					return;
+				}
+
+				setSelectedFriend(friend);
+				setChatId(res.data.id);
+				router.replace(pathname, { scroll: false });
+				
+			} catch (error) {
+				console.error(error);
+			}
+		};
+
+		openChat();
+
+	}, []);
+
 
 	useEffect( () => {
 		const SetDataFriends = async () => {

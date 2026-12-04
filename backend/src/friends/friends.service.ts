@@ -76,4 +76,6 @@ export class FriendsService {
 
 		return { message: "friend deleted" }
 	}
+
+	
 }
