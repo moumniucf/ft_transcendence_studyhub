@@ -39,10 +39,10 @@ export async function RecentFiles() {
 	const files = res.data;
 	return (
 		<div className="flex flex-col bg-white rounded-xl w-full border border-gray-200">
-			<div className="w-full flex justify-between items-center px-5 py-3.5 border-b border-gray-100">
-				<p className="text-[16px] font-semibold">Recent Files</p>
+			<div className="w-full flex justify-between items-center p-3.5 border-b border-gray-100">
+				<p className="max-md:text-[14px] text-[16px] font-semibold">Recent Files</p>
 				<Link
-					className="text-(--specific-color) hover:underline"
+					className="text-(--specific-color) hover:underline max-md:text-[12px]"
 					href="/files"
 				>
 					View all
@@ -50,13 +50,13 @@ export async function RecentFiles() {
 			</div>
 			{
 
-				<div className="flex flex-col h-100 overflow-y-scroll w-full">
+				<div className="flex flex-col max-h-100 overflow-y-scroll w-full">
 					{
 						files.length ?
 							files.map(file => {
 								const obj = getFileAppearance(file.extension);
 								return (
-									<div key={file.id} className="w-full px-3 flex items-center gap-3 py-3 border-t border-t-gray-100">
+									<div key={file.id} className="w-full p-3 flex items-center gap-3 border-t border-t-gray-100">
 										<span className={`${obj.background} p-2 rounded-md`}>{obj.icon}</span>
 										<div className="w-8/10">
 											<p

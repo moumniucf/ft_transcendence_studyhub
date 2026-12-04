@@ -101,6 +101,7 @@ model Room  {
 model Members{
   id          String @id @default(uuid())
   isJoined    Boolean   @default(false)
+  joinedAt    DateTime   @default(now())
 
   userId      String
   user        User     @relation( fields: [userId], references: [id], onDelete: Cascade)
@@ -228,7 +229,7 @@ model Message {
   chat              Chat      @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
 
   senderId          String
-  sender            User      @relation(fields: [senderId], references: [id])
+  sender            User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   chatAsLastMessage Chat?     @relation("LastMessageRelation")
 }

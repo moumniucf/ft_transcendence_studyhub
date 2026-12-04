@@ -21,6 +21,7 @@ export const CHAT_EVENTS = {
     USER_LEFT: 'user:left',
     PRESENCE_UPDATE: 'presence:update',
     PRESENCE_LIST: 'presence:list',
+    UNREAD_UPDATE: 'unread:update',
 } as const;
 
 

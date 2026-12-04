@@ -15,8 +15,16 @@ export const ErrorCode = {
   INVALID_TOKEN: "invalid_token",
   REQUEST_EXIST: "request_exist",
   LOGIN_BLOCKED: "login_blocked",
-  OAUTH_LOGIN: "oauth_login"
+  OAUTH_LOGIN: "oauth_login",
+  GOOGLE_LOGIN_FAILED: "google_login_failed",
+  GOOGLE_EMAIL_EXISTS: "google_email_exists"
 } as const;
+
+export const errorMessages: Record<string, string> = {
+  login_blocked: "Your account has been blocked.",
+  google_email_exists: "An account with this email already exists. Sign in with your email and password.",
+  google_login_failed: "Google sign-in failed. Please try again.",
+};
 
 export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: { code: string; message: string; details?: string[] } };
 
@@ -35,6 +43,7 @@ export type UserProfile = components["schemas"]["UserProfileResDto"];
 export type UsersList = components["schemas"]["UsersListResDto"]
 export type Message = components["schemas"]["MessageResDto"];
 export type CreatRoomDto = components["schemas"]["CreatRoomDto"]
+export type SearchRoomDto = components["schemas"]["SearchRoomDto"]
 
 export type RawNoteType = components["schemas"]["NoteResDto"];
 export type Note = Omit<RawNoteType, "content"> & {

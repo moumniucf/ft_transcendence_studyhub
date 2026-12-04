@@ -101,7 +101,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 				</div>
 			)}
 			<UserInfo user={friend} showStatus={true} />
-			<ChatButton full={true} />
+			<ChatButton full={true} friendId={friend.id}/>
 		</li>
 	);
 }

@@ -10,26 +10,67 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { useFriends } from "@/hooks/use-friends";
 import { FriendsList } from "@/components/chat/friends-list";
-import { UserExclamationPoint } from "lucide-react";
-import { ChatWindow } from "@/components/chat/chat-window";
 import { Chat } from "@/components/chat/chat";
-
-
-
+import { ErrorToaster } from "@/components/Toasts";
+import {
+    useRouter,
+    usePathname,
+    useSearchParams
+} from "next/navigation";
 
 type Id = {
 	id: string,
 };
 
 
-
-
 export default function ChatPage() {
-	
+
+	const router = useRouter();
+	const pathname = usePathname();
+
+	const searchParam = useSearchParams();
+	const ID = searchParam.get("friendId");
+
 	const [selectedFriend, setSelectedFriend] = useState<UserInfoSearch | null>(null);
 	const [chatId, setChatId] = useState<string | null>(null);
 	const {friends, setFriends} = useFriends();
-	
+
+
+	useEffect(() => {
+		if (!ID)
+			return;
+
+		const friend = friends.get(ID);
+
+		if (!friend)
+			return;
+
+
+		const openChat = async () => {
+			try {
+				const res = await API<Id>(
+					`chats/direct/${ID}`,
+					"POST"
+				);
+
+				if (!res.ok) {
+					ErrorToaster(res.error.message);
+					return;
+				}
+
+				setSelectedFriend(friend);
+				setChatId(res.data.id);
+				router.replace(pathname, { scroll: false });
+				
+			} catch (error) {
+				console.error(error);
+			}
+		};
+
+		openChat();
+
+	}, []);
+
 
 	useEffect( () => {
 		const SetDataFriends = async () => {
@@ -91,11 +132,11 @@ export default function ChatPage() {
 	}
 
 	return (
-		<div className="flex w-full h-full min-h-0">
-			<div className={`w-full overflow-y-auto md:block md:w-[30%] md:border-r  ${chatId ? "hidden" : "block"}`}>
+		<div className="flex w-full h-full min-h-0 gap-4">
+			<div className={`w-full overflow-y-auto md:block md:w-[300px] md:rounded-3xl md:border-gray-300 bg-white ${chatId ? "hidden" : "block"}`}>
 				<FriendsList onSelect={handleSelectFriend} />
 			</div>
-			<div className={`flex-1 md:flex-1 min-w-0 min-h-0 ${chatId ? "block" : "hidden"}`}>
+			<div className={` md:rounded-3xl md:border-gray-100 flex-1 min-w-0 min-h-0 md:block ${chatId ? "block" : "hidden"}`}>
 				<Chat
 					key={chatId ?? "empty"}
 					chatId={chatId}

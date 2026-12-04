@@ -10,7 +10,7 @@ import { ConnectedSocket,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { MessagesService } from './messages.service.js'
-import { CHAT_EVENTS } from './events.js';
+import { CHAT_EVENTS, UnreadUpdatePayload } from './events.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt'
 import { UsersService } from '../users/users.service.js'
@@ -112,21 +112,23 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	handleDisconnect(client: ISocket, reason?: string) {
 		const customRooms = [...client.rooms].filter((room) => room !== client.id);
 
-		if (this.statusService.activeUsers.has(client.data.userId))
-		{
-			if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+			if (this.statusService.activeUsers.has(client.data.userId))
 			{
-				this.statusService.activeUsers.delete(client.data.userId);
-				this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-					userId: client.data.userId,
-					status: false,
-				});
+				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+				{
+					const leftedAt = new Date();
+					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+					this.statusService.activeUsers.delete(client.data.userId);
+					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+						userId: client.data.userId,
+						status: false,
+					});
+				}
+				else
+				{
+					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
+				}
 			}
-			else
-			{
-				this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
-			}
-		}
 	}
 
 	handleStatusUsers(client: ISocket)
@@ -146,30 +148,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			client.data.connectedAt = new Date();
 		}
 
-		console.log(`Connected: ${client.id}`);
-
-		client.on('disconnecting', () => {
-			const customRooms = [...client.rooms].filter((room) => room !== client.id);
-
-			if (this.statusService.activeUsers.has(client.data.userId))
-			{
-				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
-				{
-					const leftedAt = new Date();
-					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
-					this.statusService.activeUsers.delete(client.data.userId);
-					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-						userId: client.data.userId,
-						status: false,
-					});
-				}
-				else
-				{
-					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
-				}
-			}
-
-		});
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
@@ -204,33 +182,59 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
-	async joinRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
-	{
-		// Check If this User Member in roomId in not if yes continue if no 
-		// return not have permition
-		// team meat not complite this function check
+	async joinRoom(
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() chatId: string
+	) {
+		try {
+			const access = await this.messagesService.validateParticipant(
+				client.data.userId,
+				chatId
+			);
 
-		if (!this.messagesService.validateParticipant(client.data.userId, chatId))
-			return {error: "error", message: 'Not have access to this room'};
+			if (!access) {
+				return {
+					status: 'error',
+					message: 'Not have access to this room'
+				};
+			}
 
-		if (!client.rooms.has(chatId))
-		{
-			client.join(chatId);
+			if (!client.rooms.has(chatId)) {
+				await client.join(chatId);
+			}
+
+			return { status: 'ok' };
+
+		} catch (error) {
+			this.logger.error('Failed to join room', error);
+
+			return {
+				status: 'error',
+				message: 'Failed to join room'
+			};
 		}
 	}
 
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_LEAVE)
-	async leaveRoom(@ConnectedSocket() client: ISocket, @MessageBody() chatId: string)
-	{
-		// Check If this User Member in roomId in not if yes continue if no 
-		// return not have permition
-		// team meat not complite this function check
+	async leaveRoom(
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() chatId: string
+	) {
+		try {
+			if (client.rooms.has(chatId)) {
+				await client.leave(chatId);
+			}
 
+			return { status: 'ok' };
 
-		if (client.rooms.has(chatId))
-		{
-			client.leave(chatId);
+		} catch (error) {
+			this.logger.error('Failed to leave room', error);
+
+			return {
+				status: 'error',
+				message: 'Failed to leave room'
+			};
 		}
 	}
 
@@ -276,86 +280,248 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 	}
 
-	async handleSendMessageToFriend(client: ISocket, createChat :CreateChatDto)
-	{
-		if (!createChat.friendId)
-			return { status: 'error', data: "error in friend id" };
-		if (!await this.friendReqService.countFriends(client.data.userId, createChat.friendId))
-		{
-			// error not a Friend Can't Chat With You
-			return {status: 'error', message: 'not a Friend Can\'t Chat With You'};
+	async handleSendMessageToFriend(
+		client: ISocket,
+		createChat: CreateChatDto
+	) {
+		try {
+			if (!createChat.friendId) {
+				return {
+					status: 'error',
+					message: 'Invalid friend id'
+				};
+			}
+
+			const isFriend = await this.friendReqService.countFriends(
+				client.data.userId,
+				createChat.friendId
+			);
+
+			if (!isFriend) {
+				return {
+					status: 'error',
+					message: "Not a friend, can't chat with you"
+				};
+			}
+
+			const message = await this.saveMessage(client, createChat);
+
+			if (message.status !== 'sent')
+				return message;
+
+			try {
+				const socketIds = this.statusService.activeUsers.get(
+					createChat.friendId
+				);
+
+				socketIds?.forEach(socketId => {
+					this.server.to(socketId).emit(
+						CHAT_EVENTS.CHAT_MESSAGE,
+						message
+					);
+				});
+
+				await this.notifyUnreadUpdate(
+					createChat.friendId,
+					createChat.chatId,
+					'DIRECT'
+				);
+
+			} catch (error) {
+				this.logger.error(
+					'Failed to deliver direct message or notification',
+					error
+				);
+			}
+
+			return message;
+
+		} catch (error) {
+			this.logger.error(
+				'Failed to send direct message',
+				error
+			);
+
+			return {
+				status: 'error',
+				message: 'Failed to send message'
+			};
 		}
-		const Message = await this.saveMessage(client, createChat);
-		
-		if (Message.status !== 'sent')
-			return { status: 'error', message: 'Message Not Saved In database'};
-
-		if (this.statusService.activeUsers.has(createChat.friendId))
-		{
-			console.log("CLient Connected");
-			const socketIds = this.statusService.activeUsers.get(createChat.friendId);
-
-			socketIds?.forEach((socketId) => {
-				this.server.to(socketId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
-			})
-		}
-		else
-			console.log("User Is Offline Your Message Not Send To"); // delete
-
-		return Message;
 	}
 
-	async handleSendMessageToRoom(client: ISocket, createChat :CreateChatDto)
-	{
-		if (!createChat.chatId)
-			return ;
-		if (!client.rooms.has(createChat.chatId))
-		{
-			return ({status: 'error', message: 'Unauthorized: client is not in room'});
+	async handleSendMessageToRoom(
+	client: ISocket,
+	createChat: CreateChatDto
+	) {
+		try {
+			if (!createChat.chatId) {
+				return {
+					status: 'error',
+					message: 'Invalid chat id'
+				};
+			}
+
+			if (!client.rooms.has(createChat.chatId)) {
+				return {
+					status: 'error',
+					message: 'Unauthorized: client is not in room'
+				};
+			}
+
+			const message = await this.saveMessage(client, createChat);
+
+			if (message.status !== 'sent')
+				return message;
+
+			try {
+				client.to(createChat.chatId).emit(
+					CHAT_EVENTS.CHAT_MESSAGE,
+					message
+				);
+
+				const participants =
+					await this.messagesService.getOtherParticipants(
+						createChat.chatId,
+						client.data.userId
+					);
+
+				await Promise.all(
+					participants.map(participant =>
+						this.notifyUnreadUpdate(
+							participant.userId,
+							createChat.chatId,
+							'ROOM'
+						)
+					)
+				);
+
+			} catch (error) {
+				this.logger.error(
+					'Failed to deliver room message or notifications',
+					error
+				);
+			}
+
+			return message;
+
+		} catch (error) {
+			this.logger.error(
+				'Failed to send room message',
+				error
+			);
+
+			return {
+				status: 'error',
+				message: 'Failed to send room message'
+			};
 		}
-
-		const Message = await this.saveMessage(client, createChat);
-
-		if (Message.status !== 'sent')
-    		return {status: 'error', message: 'Message Not Saved In database'};
-		
-		client.to(createChat.chatId).emit(CHAT_EVENTS.CHAT_MESSAGE, Message);
-
-
-		return Message;
 	}
 
 	@SubscribeMessage(CHAT_EVENTS.CHAT_SEND)
 	async sendMessage(
-	@ConnectedSocket() client: ISocket,
-	@MessageBody() data: { msg: string; chatId: string; friendId?: string },
+		@ConnectedSocket() client: ISocket,
+		@MessageBody() data: {
+			msg: string;
+			chatId: string;
+			friendId?: string;
+		}
 	) {
+		try {
+			if (
+				!data ||
+				typeof data.msg !== 'string' ||
+				typeof data.chatId !== 'string' ||
+				!data.chatId ||
+				!data.msg.trim() ||
+				data.msg.length > 250
+			) {
+				return {
+					status: 'error',
+					message: 'Invalid message data'
+				};
+			}
 
-		const messageData: CreateChatDto = {
-			friendId: data.friendId,
-			text: data.msg,
-			roomId: "",
-			chatId: data.chatId,
+			const messageData: CreateChatDto = {
+				friendId: data.friendId,
+				text: data.msg.trim(),
+				roomId: '',
+				chatId: data.chatId,
+			};
+
+			const type = await this.messagesService.typeOfChat(
+				data.chatId
+			);
+
+			if (!type) {
+				return {
+					status: 'error',
+					message: 'Chat not found'
+				};
+			}
+
+			if (type.type === 'DIRECT') {
+				return await this.handleSendMessageToFriend(
+					client,
+					messageData
+				);
+			}
+
+			if (type.type === 'ROOM') {
+				return await this.handleSendMessageToRoom(
+					client,
+					messageData
+				);
+			}
+
+			return {
+				status: 'error',
+				message: 'Invalid chat type'
+			};
+
+		} catch (error) {
+			this.logger.error(
+				'Failed to handle CHAT_SEND event',
+				error
+			);
+
+			return {
+				status: 'error',
+				message: 'Failed to send message'
+			};
 		}
-		const type = await this.messagesService.typeOfChat(data.chatId);
-
-		if (!type)
-		{
-    		return { status: 'error', message: 'Chat not found' };
-		}
-
-
-
-		if (type?.type === 'DIRECT')
-		{
-			return this.handleSendMessageToFriend(client, messageData);
-		}
-		else
-		{
-			return this.handleSendMessageToRoom(client, messageData);
-		}
-
 	}
 
+	async notifyUnreadUpdate(
+		userId: string,
+		chatId: string,
+		chatType: 'DIRECT' | 'ROOM'
+	): Promise<void> {
+
+		const socketIds =
+			this.statusService.activeUsers.get(userId);
+
+		if (!socketIds?.size)
+			return;
+
+		const unreadCount =
+			await this.messagesService.getUnreadCount(
+				userId,
+				chatId
+			);
+
+
+		const payload: UnreadUpdatePayload = {
+			chatId,
+			chatType,
+			unreadCount,
+		};
+
+		for (const socketId of socketIds) {
+			this.server.to(socketId).emit(
+				CHAT_EVENTS.UNREAD_UPDATE,
+				payload
+			);
+		}
+	}
 
 }
