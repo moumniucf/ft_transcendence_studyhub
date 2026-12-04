@@ -302,9 +302,7 @@ export class UsersService {
       };
 
     if (user.role === Role.OWNER || (currentRole !== Role.OWNER && user.role === Role.ADMIN))
-      return {
-        message: "You don't have permission to block this user's",
-      };
+      throw new ForbiddenException("You don't have permission to block this user");
 
     try {
       await this.prisma.user.update({
