@@ -250,7 +250,7 @@ export class CreatRoomService {
     });
     if (!existing)
       throw new BadRequestException("User is not a member of this room");
-    //////////////////////////////////////////////////////////////
+
     const isMember = await this.prisma.members.findFirst({
       where: { roomId, userId, isJoined: true },
       include: { room: { select: { ownerId: true } } },
@@ -269,7 +269,7 @@ export class CreatRoomService {
         });
       }
     }
-    //////////////////////////////////////////////////////////////
+    
     const dataDelete = await this.prisma.members.delete({
       where: { id: existing.id },
       select: {
