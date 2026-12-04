@@ -1,4 +1,4 @@
-import { Body, Controller, Cookies, Get, Post, Query, Redirect, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, Cookies, Get, HttpException, Post, Query, Redirect, Req, Res, UnauthorizedException } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { Public } from "./decorator/public.decorator.js";
 import { RegisterDto, LoginDto } from "./dtos/auth.dto.js";
@@ -7,6 +7,7 @@ import type { Request, Response } from "express";
 import { ApiResponse } from "@nestjs/swagger";
 import { AuthResDto } from "./dtos/response.dto.js";
 import { HttpAdapterHost } from "@nestjs/core";
+import { ErrorCode } from "../common/types.js";
 
 @Public()
 @Controller("auth")
@@ -54,13 +55,25 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
 
-    if (cookieState !== queryState) throw new UnauthorizedException("Invalid OAuth state");
-
     this.adapterHost.httpAdapter.clearCookie(res, "state");
 
-    const { token } = await this.authService.googleLogin(code);
+    if (!cookieState || !queryState || cookieState !== queryState) throw new UnauthorizedException("Invalid OAuth state");
 
-    this.adapterHost.httpAdapter.setCookie(res, "token", token, {
+    let data;
+
+    try {
+      data = await this.authService.googleLogin(code);
+    } catch (error) {
+      const body = error instanceof HttpException ? (error.getResponse() as { code?: string }) : undefined;
+      const errorCode = body?.code ?? ErrorCode.GOOGLE_LOGIN_FAILED;
+
+      const url = new URL(this.configService.getOrThrow<string>("FALSE_REDIRECT_URL"));
+      url.searchParams.set("error", errorCode);
+
+      return { url: url.toString() }
+    }
+
+    this.adapterHost.httpAdapter.setCookie(res, "token", data.token, {
       httpOnly: true,
       secure: this.configService.get("NODE_ENV") === "production",
       sameSite: "lax",
@@ -68,8 +81,6 @@ export class AuthController {
       path: "/"
     })
 
-    const url = this.configService.getOrThrow("REDIRECT_URL");
-
-    return { url };
+    return { url: this.configService.getOrThrow("TRUE_REDIRECT_URL")};
   }
 }

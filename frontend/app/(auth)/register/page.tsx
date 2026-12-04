@@ -1,9 +1,15 @@
 import Logo from "@/components/logo";
 import RegisterForm from "@/components/register-form";
+import { errorMessages } from "@/lib/types";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 
-export default function Register() {
+export default async function Register({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+
+  const { error } = await searchParams;
+
+  const errorMessage = error ? (errorMessages[error] ?? errorMessages.GOOGLE_LOGIN_FAILED) : null;
+
   return (
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
@@ -24,6 +30,11 @@ export default function Register() {
           <FcGoogle className="w-5 h-auto" />
           Google
         </a>
+        {errorMessage && (
+          <p role="alert" className="text-sm text-red-500 text-center">
+            {errorMessage}
+          </p>
+        )}
         <div
           className="
           flex items-center gap-3 text-xs text-slate-400
@@ -35,7 +46,7 @@ export default function Register() {
         </div>
         <RegisterForm />
         <p className=" text-center text-gray-400 text-xs">
-          By signing up you agree to our Terms of Service and Privacy Policy.
+          By signing up you agree to our <Link href="/terms" className="text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="text-gray-600">Privacy Policy</Link>.
         </p>
         <p className="text-center text-gray-500 text-sm">
           Already have an account?{" "}
