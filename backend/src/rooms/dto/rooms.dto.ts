@@ -49,18 +49,8 @@ export class CreatRoomDto{
 
   @IsString()
   @IsOptional()
-  @Length(6, 700)
   description?: string;
 }
-
-
-
-
-
-
-
-
-
 
 export class Member {
   @ApiProperty()

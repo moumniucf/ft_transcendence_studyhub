@@ -29,7 +29,7 @@ export default async function MyProfile() {
         <StateBox icon={FiBookOpen} title="Rooms" total={res.data.rooms.toString()} />
         <StateBox icon={FiUsers} title="Friends" total={res.data.friends.toString()} />
         <StateBox icon={FiClock} title="Hours" total={res.data.studying.toString()} />
-        <StateBox icon={FiFileText} title="Files" total={res.data.friends.toString()} />
+        <StateBox icon={FiFileText} title="Files" total={res.data.files.toString()} />
       </div>
       <Activities path="activity-logs"/>
     </div>
