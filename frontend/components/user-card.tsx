@@ -43,6 +43,7 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
         router.refresh()
 
       ErrorToaster(res.error.message)
+      setLock(false); 
       return;
     }
 
@@ -73,6 +74,7 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
         router.refresh()
 
       ErrorToaster(res.error.message)
+      setLock(false); 
       return;
     }
 
@@ -102,6 +104,7 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
         router.refresh()
 
       ErrorToaster(res.error.message)
+      setLock(false); 
       return;
     }
 
@@ -122,17 +125,19 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
   }, [open])
 
   return (
-    <div key={user.id} className="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-xl">
-      <div className="flex-1 flex justify-between">
-        <div className="flex-1 flex gap-3 items-center">
-          <Picture size="size-12" path={GetAvatarPath(user.avatar)} shadow={false} />
-          <div>
-            <h1 className="text-base font-semibold text-gray-900">{user.fullname}</h1>
-            <p className="text-xs text-gray-500">@{user.username}</p>
-            <p className="text-xs text-gray-500">{user.email}</p>
+    <div key={user.id} className="flex flex-col gap-4 p-4 bg-white border border-gray-200 rounded-xl min-w-0">
+      <div className="flex justify-between gap-2 min-w-0">
+        <div className="flex-1 min-w-0 flex gap-3 items-center">
+          <div className="shrink-0">
+            <Picture size="size-12" path={GetAvatarPath(user.avatar)} shadow={false} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-semibold text-gray-900 truncate" title={user.fullname}>{user.fullname}</h1>
+            <p className="text-xs text-gray-500 truncate" title={user.username}>@{user.username}</p>
+            <p className="text-xs text-gray-500 truncate" title={user.email}>{user.email}</p>
           </div>
         </div>
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative shrink-0">
           <HiDotsHorizontal className="size-4 mt-2 mr-1 rounded-md text-gray-500 hover:text-gray-900 cursor-pointer" onClick={() => setOpen((prev) => !prev)} />
           {open &&
             <div className="absolute right-0 top-8 z-20 w-44 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
@@ -145,12 +150,12 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
               <button
                 className="w-full rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-gray-100 cursor-pointer"
                 onClick={() => confirmToast({
-                    title: user.isBlocked ? "Unblock this User" : "Block this User",
-                    description: "This will change this user state.",
-                    actionLabel: user.isBlocked ? "Unblock" : "Block",
-                    danger: true,
-                    onConfirm: toggleState,
-                  })}
+                  title: user.isBlocked ? "Unblock this User" : "Block this User",
+                  description: "This will change this user state.",
+                  actionLabel: user.isBlocked ? "Unblock" : "Block",
+                  danger: true,
+                  onConfirm: toggleState,
+                })}
               >
                 {user.isBlocked ? "Unblock" : "Block"}
               </button>
@@ -185,7 +190,7 @@ export default function UserCard({ user, onStateChange, onChange, view = "ADMIN"
           }
         </div>
       </div>
-      <div className="flex items-center justify-between border-t border-dashed border-gray-200 pt-3 mt-3">
+      <div className="flex items-center justify-between border-t border-dashed border-gray-200 pt-3">
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${user.isBlocked ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"} `}>
           <span className="h-1.5 w-1.5 rounded-full bg-current"></span>
           {user.isBlocked ? "blocked" : "active"}
