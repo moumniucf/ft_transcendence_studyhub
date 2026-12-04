@@ -46,9 +46,6 @@ export default function RoomCard({ room }: any) {
                         <span>{formatDistanceToNow(new Date(room.createdAt), { addSuffix: true })}</span>
                     </div>
                 </div>
-                {/* <div className="flex justify-center"> 
-                    <hr className="border-gray-200 w-full " />
-                </div> */}
                 <div onClick={(e) => e.stopPropagation()} className="h-24 flex flex-col justify-center">
                     {isOwner ? (
                         <div className="flex flex-col gap-2.5 w-full">
@@ -57,8 +54,7 @@ export default function RoomCard({ room }: any) {
                                 <UpdateRoomData room={room} />
                                 <DeleteRoomDialog room={room} />
                             </div>
-                        </div>
-                    )
+                        </div>)
                         :
                         (
                             <div className="w-full">
