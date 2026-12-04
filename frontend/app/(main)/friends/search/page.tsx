@@ -113,7 +113,7 @@ export default async function Search({ searchParams, }: { searchParams: Promise<
 			<SearchUser />
 			<div className="h-full w-full flex flex-col justify-between items-center">
 				{q ? <Users query={q} page={pageNum} total={total} /> : <Suggestions />}
-				{q && total ? <Pagination page={pageNum} total={total} /> : null}
+				{q && total ? <Pagination page={pageNum} total={total} items={12} /> : null}
 			</div>
 		</>
 	);

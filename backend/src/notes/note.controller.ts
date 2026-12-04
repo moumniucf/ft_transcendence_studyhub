@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe, Delete, Query } from '@nestjs/common';
 import { NotesService } from './note.service.js';
-import {  UpdateNoteDto } from './dtos/notes.dto.js';
+import {  EditsPaginationDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
@@ -33,8 +33,8 @@ export class NotesController {
   }
 
   @Get("get-edits/:roomId")
-  getEditNote(@Param("roomId", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
-    return this.notesService.getEditNote(roomId, userId);
+  getEditNote(@Query() query: EditsPaginationDto,@Param("roomId", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
+    return this.notesService.getEditNote(query, roomId, userId);
   }
 
   @Post("send-edits/:roomid")

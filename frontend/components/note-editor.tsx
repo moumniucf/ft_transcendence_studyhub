@@ -15,12 +15,14 @@ export default function NoteEditor({
   editable = false,
   state = "save",
   head,
+  onChange
 }: {
   noteId: string,
   initialContent: PartialBlock[],
   editable?: boolean,
   state?: string,
   head?: string,
+  onChange?: (id: string) => void; 
 
 }) {
   const [content, setContent] = useState<PartialBlock[]>(initialContent);
@@ -106,7 +108,7 @@ export default function NoteEditor({
     }
 
     SuccessToaster("edit solved")
-    router.refresh();
+    onChange?.(noteId)
   }
 
   return (

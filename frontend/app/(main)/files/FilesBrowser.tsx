@@ -1,45 +1,156 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { formatFileSize, formatUploadDate } from "./utils"
+import { useEffect, useRef, useState } from "react"
+import { FileExtentions, formatFileSize, formatUploadDate } from "./utils"
 import type { Category, FilesResources } from "./utils";
 import ManageCategory from "./ManageCategory";
 import EditFile from "./EditFile";
 import { getFileAppearance } from "./fileAppearance";
 import FileOptions from "./FileOptions";
 import CreateCategorty from "./CreateCategorty";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FiSearch } from "react-icons/fi";
+import { FiRotateCcw } from "react-icons/fi";
 
 type fileCategory = {
   files: FilesResources[];
   categories: Category[];
+  totalPages: number;
+  fileCount: number;
 }
 
-export default function FilesBrowser({ files, categories }: fileCategory) {
+
+export default function FilesBrowser({ files, categories, totalPages, fileCount }: fileCategory) {
   const categoryDialogRef = useRef<HTMLDialogElement>(null)
 
-  const [selected, setSelected] = useState<number | null>(null)
-  const filteredFiles =
-    selected === null
-      ? files
-      : files.filter((file) => file.categoryId === selected)
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentPage = Number(searchParams.get("page") ?? "1");
+  const query = searchParams.get("q") ?? "";
+  const extension = searchParams.get("extension") ?? "";
+  const sortBy = searchParams.get("sortBy") ?? "uploadedAt";
+  const order = searchParams.get("order") ?? "desc";
 
-  const isCategoryEmpty = filteredFiles.length === 0;
-  const isFilesEmpty = files.length === 0;
+  let selectedSort = "";
+  if (sortBy === "uploadedAt")
+    selectedSort =
+      order === "desc" ? "newest"
+      : order === "asc" ? "oldest"
+      : "";
+  else if (sortBy === "size")
+    selectedSort =
+      order === "desc" ? "largest"
+      : order === "asc" ? "smallest"
+      : "";
+
+
+  const [search, setSearch] = useState(query);
+
+  function changePage(page: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", page.toString());
+    router.push(`/files?${params.toString()}`)
+  }
+
+  function changeCategory(categoryId: number | null) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", "1");
+    if (categoryId !== null)
+      params.set("categoryId", categoryId.toString());
+    else
+      params.delete("categoryId");
+    router.push(`/files?${params.toString()}`)
+  }
+
+  function changeSearch(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", "1");
+    value = value.trim()
+    if (value === "")
+      params.delete("q");
+    else
+      params.set("q", value);
+
+    router.push(`/files?${params.toString()}`)
+  }
+
+  function handleSearch(event: React.SubmitEvent<HTMLFormElement>){
+    event.preventDefault()
+    changeSearch(search);
+  }
+
+  function changeExtension(value: string){
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", "1");
+    if (value === "")
+      params.delete("extension");
+    else
+      params.set("extension", value);
+    router.push(`/files?${params.toString()}`)
+  }
+
+  function changeSorting(value: string){
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", "1");
+
+    if (value === "newest"){
+      params.set("sortBy", "uploadedAt");
+      params.set("order", "desc");
+    }
+    else if (value === "oldest"){
+      params.set("sortBy", "uploadedAt");
+      params.set("order", "asc");
+    }
+
+    else if (value === "largest"){
+      params.set("sortBy", "size");
+      params.set("order", "desc");
+    }
+    else if (value === "smallest"){
+      params.set("sortBy", "size");
+      params.set("order", "asc");
+    }
+    else
+      return ;
+    router.push(`/files?${params.toString()}`)
+  }
+
+  function resetFilters() {
+    setSearch("");
+    router.push("/files");
+  }
+
+  useEffect(() => {
+    if (currentPage > (totalPages || 1))
+      changePage(totalPages || 1);
+  }, [currentPage, totalPages, changePage])//changePage no need but for the exhaustive-deps
+
+  useEffect(() => {
+    setSearch(query)
+  }, [query]);
+
+  const categoryId = searchParams.get("categoryId");
+  const selected = categoryId === null ? null : Number(categoryId);
+
+  const hasSearchFilters = query !== "" || extension !== "";
+
+  const isFilesEmpty = fileCount === 0;
+  const isCategoryEmpty = !hasSearchFilters && selected !== null && totalPages === 0 ;
+
+  const isNoMatches = totalPages === 0;
+  const isPageEmpty = totalPages > 0 && files.length === 0;
+
+
   let message = null;
-
-  const [search, setSearch] = useState("");
-  const normalizedSearch = search.trim().toLowerCase()
-  const visibleFiles = filteredFiles.filter(
-    (file) => file.name.toLowerCase().includes(normalizedSearch)
-  )
-
   if (isFilesEmpty)
     message = "You haven't uploaded any files yet."
   else if (isCategoryEmpty)
     message = "No files in this category."
-  else if (visibleFiles.length === 0)
+  else if (isNoMatches)
     message = "No matching files found.";
-  
+  else if (isPageEmpty)
+    message = "No files on this page.";
+
   const [selectedFile, setSelectedFile] = useState<FilesResources | null>(null)
   const fileOptionRef = useRef<HTMLDialogElement>(null);
   const editFileRef = useRef<HTMLDialogElement>(null);
@@ -49,12 +160,25 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
   return (
     <>
       <div className="flex flex-col sm:flex-row items-center justify-between mb-3">
-        <input
-          onChange={(event) => setSearch(event.target.value)}
-          className="bg-white my-6 outline-none w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
-          type="search"
-          placeholder="Search files..."
-        />
+        <form onSubmit={handleSearch} className="w-full flex items-center">
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search files"
+              className="bg-white my-6 outline-none w-full max-w-100 border border-[#d4d4d8] py-2.5 px-3 rounded-md"
+              type="search"
+              placeholder="Search files..."
+            />
+            <button
+              className="
+                bg-white border border-[#d4d4d8] text-[#0d9488] hover:bg-teal-50
+                hover:border-[#0d9488] p-2.5 ml-2 rounded-md cursor-pointer"
+              type="submit"
+
+            >
+              <FiSearch size={20} />
+            </button>
+        </form>
         <CreateCategorty />
       </div>
       <div className="w-full min-w-0 max-w-full">
@@ -64,7 +188,9 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
             ${selected === null ? "bg-[#0d9488] text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
             px-4 py-2 mr-2 rounded-md cursor-pointer
           `}
-            onClick={() => setSelected(null)}>
+            // onClick={() => setSelected(null)}
+            onClick={() => changeCategory(null)}
+          >
             All
           </button>
           {categories.map(category => (
@@ -72,11 +198,12 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
 
               <button
                 className={`
-                ${selected === category.id ? "bg-[#0d9488] text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
-                px-4 py-2 rounded-md cursor-pointer text-nowrap
-              `}
+                  ${selected === category.id ? "bg-[#0d9488] text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
+                  px-4 py-2 rounded-md cursor-pointer text-nowrap
+                `}
                 type="button"
-                onClick={() => setSelected(category.id)}
+                // onClick={() => setSelected(category.id)}
+                onClick={() => changeCategory(category.id)}
               >
                 {category.name}
               </button>
@@ -96,11 +223,58 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
           ))}
 
           <ManageCategory
-            setSelected={setSelected}
+            selected={selected}
+            changeCategory={changeCategory}
             selectedCategory={selectedCategory}
             categoryDialogRef={categoryDialogRef}
           />
 
+        </div>
+{/*  */}
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mt-3">
+          <div className="">
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="flex items-center gap-1 text-sm
+                       text-[#71717a] hover:text-[#0d9488] cursor-pointer"
+            >
+              <FiRotateCcw size={16} />
+              Reset filters
+            </button>
+          </div>
+          <div className="flex justify-end gap-3 mt-3">
+            <select
+              value={extension}
+              onChange={(event) => changeExtension(event.target.value)}
+              className="
+              bg-white border border-[#d4d4d8] text-[#3f3f46]
+              hover:border-[#0d9488] rounded-md
+              px-3 py-2 text-sm cursor-pointer"
+              >
+              <option value="">All file types</option>
+              {FileExtentions.map(extension => (
+                <option
+                key={extension} value={extension}
+                >
+                  {extension.slice(1).toUpperCase()}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedSort}
+              onChange={(event) => changeSorting(event.target.value)}
+              className="
+              bg-white border border-[#d4d4d8] text-[#3f3f46]
+              hover:border-[#0d9488] rounded-md
+              px-3 py-2 text-sm cursor-pointer"
+              >
+              <option value="newest">Date: Newest</option>
+              <option value="oldest">Date: Oldest</option>
+              <option value="largest">Size: Largest</option>
+              <option value="smallest">Size: Smallest</option>
+            </select>
+          </div>
         </div>
         <div>
           {message ? (
@@ -131,7 +305,7 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleFiles.map(file => {
+                  {files.map(file => {
                     const appearance = getFileAppearance(file.extension)
                     return (
                       <tr
@@ -173,6 +347,31 @@ export default function FilesBrowser({ files, categories }: fileCategory) {
                   })}
                 </tbody>
               </table>
+              {totalPages > 1 &&
+                <div
+                  className="flex justify-center items-center gap-4 p-4 border-t border-gray-200"
+                >
+                  <button
+                    className="border border-[#d1d5dc] bg-white text-teal-700
+                      hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
+                      disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
+                    disabled={currentPage === 1}
+                    onClick={() => changePage(currentPage - 1)}
+                  >
+                    Previous
+                  </button>
+                  <p className="text-sm text-gray-500">Page {currentPage} of {totalPages}</p>
+                  <button
+                    className="border border-[#d1d5dc] bg-white text-teal-700
+                      hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
+                      disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
+                    disabled={currentPage === totalPages}
+                    onClick={() => changePage(currentPage + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              }
             </div>
           )}
         </div>

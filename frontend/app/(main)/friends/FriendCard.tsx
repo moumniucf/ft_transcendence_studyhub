@@ -5,7 +5,7 @@ import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ConfirmToaster, ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { ErrorCode, FriendsDto, Message } from "@/lib/types";
+import { ErrorCode, FriendsDto, Message, UserInfoSearch } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
 //import { GetAvatarPath } from "@/app/getAvatarPath";
 import { Picture } from "@/components/Picture";
@@ -50,15 +50,17 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 	if (!user) throw new Error("Oops! Something went wrong")
 
 	const router = useRouter();
+	const friend = item.user1.id === user.id ? item.user2 : item.user1
 
 	//if (item.user1.isBlocked || item.user2.isBlocked) {
 	//	deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
 	//	return null;
 	//}
 
-	const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
-	const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
-	const avatar = item.user1.id === user.id ? item.user2.avatar : item.user1.avatar;
+	//const status = item.user1.id === user.id ? item.user2.status : item.user1.status;
+	//const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
+	//const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
+	//const avatar = item.user1.id === user.id ? item.user2.avatar : item.user1.avatar;
 	const [open, setOpen] = useState(false);
 	return (
 		<li
@@ -77,7 +79,7 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 			{open && (
 				<div className="absolute right-4 top-6 z-20 w-44 rounded-md border border-gray-300 bg-white p-1.5">
 					<button
-						onClick={() => router.push("/profile")}
+						onClick={() => router.push(`/profile/${friend.username}`)}
 						className="w-full rounded-md px-3 py-2.5 text-left text-sm hover:bg-gray-200"
 					>
 						view profile
@@ -98,8 +100,8 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 					</button>
 				</div>
 			)}
-			<UserInfo user={{ avatar, fullname, username }} />
-			<ChatButton full={true}/>
+			<UserInfo user={friend} showStatus={true} />
+			<ChatButton full={true} friendId={friend.id}/>
 		</li>
 	);
 }

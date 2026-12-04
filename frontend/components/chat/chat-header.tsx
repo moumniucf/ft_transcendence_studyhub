@@ -4,6 +4,7 @@ import { Picture } from '../Picture';
 import './RoomChat.css';
 import { GetAvatarPath } from '@/lib/getAvatarPath';
 import { ChevronLeft, ChevronsLeft } from "lucide-react";
+import { useFriends } from '@/hooks/use-friends';
 
 
 export function HeaderChatWindow({
@@ -13,6 +14,9 @@ export function HeaderChatWindow({
     friend?: UserInfoSearch;
     handleBack?: () => void;
 }) {
+
+    const {friends} = useFriends();
+
     if (!friend)
         return null;
 
@@ -40,7 +44,7 @@ export function HeaderChatWindow({
                     <span className={`
                         absolute bottom-0 right-0 h-3.5 w-3.5
                         rounded-full border-2 border-white
-                        ${friend.status ? "bg-green-500" : "bg-gray-400"}
+                        ${friends.get(friend.id)?.status ? "bg-green-500" : "bg-gray-400"}
                     `} />
                 </div>
 

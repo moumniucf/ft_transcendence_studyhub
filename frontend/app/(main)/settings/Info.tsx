@@ -29,8 +29,14 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
 		return false;
 	}
 	if (!res.ok) {
-		if (res.error.code === ErrorCode.USERNAME_EXISTS || res.error.code === ErrorCode.EMAIL_EXISTS || res.error.code === ErrorCode.BAD_REQUEST)
-			ErrorToaster(res.error.message)
+		if (res.error.code === ErrorCode.USERNAME_EXISTS || res.error.code === ErrorCode.EMAIL_EXISTS || res.error.code === ErrorCode.BAD_REQUEST) {
+			if (!res.error.details)
+				ErrorToaster(res.error.message);
+			else {
+				for (const detail of res.error.details)
+					ErrorToaster(detail);
+			}
+		}
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}
@@ -73,9 +79,9 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 				onSubmit={handleInfo}
 				className="flex flex-col items-end gap-6 w-full"
 			>
-				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" />
-				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" />
-				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" />
+				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" maxLength={100} />
+				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" maxLength={50} />
+				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" maxLength={254} />
 				<div className="w-full">
 					<p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
 					<textarea
@@ -105,3 +111,5 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 		</div>
 	);
 }
+
+//ayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayou@gmail.com

@@ -1,8 +1,7 @@
 import { cookies } from "next/headers";
 
-
 export async function GET(
-    request: Request, { params }: { params: Promise<{ id: string }> } 
+    request: Request, { params }: { params: Promise<{ id: string }> }
 
 ) {
 
@@ -15,7 +14,14 @@ export async function GET(
       { status: 401 }
     )
   }
-  const backendUrl = process.env.API_INTERNAL_URL + `files/${id}/preview/`;
+
+  const roomId = new URL(request.url).searchParams.get("roomId");
+
+  const previewPath =
+    roomId !== null
+    ? `rooms/${encodeURIComponent(roomId)}/files/${id}/preview/`
+    : `files/${encodeURIComponent(id)}/preview/`
+  const backendUrl = process.env.API_INTERNAL_URL + previewPath;
   const response = await fetch(backendUrl, {
     method: "GET",
     headers: {

@@ -91,6 +91,7 @@ model Room  {
 
   chatId      String    @unique
   chat        Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  maxMembers  Int         @default(20)
   
   members     Members[]
   note	      Note?
@@ -99,8 +100,6 @@ model Room  {
 
 model Members{
   id          String @id @default(uuid())
-  leftedAt    DateTime?
-  joinedAt    DateTime   @default(now())
   isJoined    Boolean   @default(false)
 
   userId      String

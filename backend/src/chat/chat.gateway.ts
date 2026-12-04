@@ -22,6 +22,7 @@ import { Role } from '../generated/prisma/enums.js'
 import { FriendReqService } from '../friendReq/friendReq.service.js'
 import { StatusService } from '../statusUser/status.service.js';
 import { CreatRoomService } from '../rooms/rooms.service.js';
+import { DashboardService } from '../dashboard/dashboard.service.js';
 
 interface ISocket extends Socket {
 	data: {
@@ -52,6 +53,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		private readonly friendReqService: FriendReqService,
 		private readonly statusService: StatusService,
 		private readonly creatRoomService: CreatRoomService,
+		private readonly logtime: DashboardService,
 	) { }
 
 	@WebSocketServer()
@@ -141,9 +143,31 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					userId: client.data.userId,
 					status: true,
 				});
+			client.data.connectedAt = new Date();
 		}
 
-		console.log(`Connected: ${client.id}`);
+		client.on('disconnecting', () => {
+			const customRooms = [...client.rooms].filter((room) => room !== client.id);
+
+			if (this.statusService.activeUsers.has(client.data.userId))
+			{
+				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+				{
+					const leftedAt = new Date();
+					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+					this.statusService.activeUsers.delete(client.data.userId);
+					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+						userId: client.data.userId,
+						status: false,
+					});
+				}
+				else
+				{
+					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
+				}
+			}
+
+		});
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {

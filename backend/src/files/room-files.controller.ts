@@ -15,7 +15,7 @@ import { RoomFilesService } from "./room-files.service.js";
 import { diskStorage } from "multer";
 import { randomUUID } from "crypto";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { MAX_FILE_SIZE } from "./files.constants.js";
+import { MAX_VIDEO_SIZE } from "./files.constants.js";
 
 
 @Controller("rooms/:roomId/files")
@@ -61,7 +61,7 @@ export class RoomFilesController {
             }
         }),
         limits: {
-            fileSize: MAX_FILE_SIZE
+            fileSize: MAX_VIDEO_SIZE
         },
     }))
     uploadFile(

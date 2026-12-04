@@ -1,10 +1,11 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { ErrorCode } from "../common/types.js";
+import { StatusService } from "../statusUser/status.service.js";
 
 @Injectable()
 export class FriendsService {
-	constructor(private prisma: PrismaService) { }
+	constructor(private prisma: PrismaService, private statusService: StatusService) { }
 
 	async getAllMyFriends(currentId: string) {
 		const where = {
@@ -34,7 +35,7 @@ export class FriendsService {
 				{ user2Id: currentId }
 			]
 		};
-		const data = await this.prisma.friends.findMany({
+		const rows = await this.prisma.friends.findMany({
 			where,
 			select: {
 				id: true,
@@ -44,6 +45,11 @@ export class FriendsService {
 			skip: n * (page - 1),
 			take: n,
 		});
+		const data = rows.map(row => ({
+			id: row.id,
+			user1: { ...row.user1, status: this.statusService.getStatus(row.user1.id) },
+			user2: { ...row.user2, status: this.statusService.getStatus(row.user2.id) },
+		}))
 		//const total = await this.prisma.friends.count({ where });
 		return { data };
 	}

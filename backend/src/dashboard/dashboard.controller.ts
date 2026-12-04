@@ -8,16 +8,14 @@ import { DashboardDto } from "./dtos/dashboard.dto.js";
 export class DashboardController {
 	constructor(private dashboard: DashboardService) { }
 
-	@Post("/test") //! will remove enpoint later
-	test(@User("id") id: string) {
-		return this.dashboard.calculeHours(
-			[{
-				joinedAt: new Date("2026-12-01T06:00:00.000Z"),
-				leftedAt: new Date("2026-12-01T11:00:00.000Z"),
-			}],
-			id,
-		);
-	}
+	//@Post("/test") //! will remove enpoint later
+	//test(@User("id") id: string) {
+	//	return this.dashboard.calculeHours(
+	//		new Date("2026-12-01T06:00:00.000Z"),
+	//		new Date("2026-12-01T11:00:00.000Z"),
+	//		id,
+	//	);
+	//}
 
 	@Get()
 	@ApiResponse({ type: DashboardDto })
