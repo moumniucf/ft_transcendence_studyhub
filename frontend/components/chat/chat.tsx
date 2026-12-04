@@ -14,7 +14,9 @@ import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
 import { ChatEmptyState } from "./chat-empty";
-import { LoaderCircle, MessageCirclePlus, MessagesSquare } from "lucide-react";
+import { LoaderCircle, MessageCirclePlus, MessagesSquare, Type } from "lucide-react";
+import { useNotifications } from "@/hooks/use-notifications";
+import { UnreadUpdatePayload } from "@/app/(main)/chat/contexts/NotificationContext";
 
 
 const LIMIT_MESSAGE = 50;
@@ -29,6 +31,11 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
 	const { friends, setFriends } = useFriends();
+	const {handleUpdateNotification} = useNotifications();
+	
+	const lastReadMessageRef = useRef<string | null>(null);
+
+	const pendingReadRef = useRef<Set<string>>(new Set());
 
 
 	function updateLastMessage(message: MessageDto) {
@@ -182,6 +189,57 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 	}, [socket.socket, chatId]);
 
+	const handleMarkAsRead = async (messageId: string) => {
+
+		if (!chatId || !messageId)
+			return;
+
+		if (lastReadMessageRef.current === messageId)
+			return;
+
+		if (pendingReadRef.current.has(messageId))
+			return;
+
+		pendingReadRef.current.add(messageId);
+
+		try {
+
+			console.log(JSON.stringify({ messageId }));
+
+			const response = await API<{
+				status: string;
+				chatType: 'DIRECT' | 'ROOM';
+				unreadCount: number,
+			}>(
+				`chats/${chatId}/read`,
+				"PATCH",
+				{ messageId }
+			);
+
+			if (!response.ok) {
+				
+
+				ErrorToaster(response.error.message);
+				return;
+			}
+
+			lastReadMessageRef.current = messageId;
+
+
+			const payload: UnreadUpdatePayload = {
+				chatId: chatId,
+				chatType: response.data.chatType,
+				unreadCount: response.data.unreadCount,
+			};
+
+			handleUpdateNotification(payload);
+
+		} catch (error) {
+			console.error(error);
+		} finally {
+			pendingReadRef.current.delete(messageId);
+		}
+	};
 
 	if (chatId) {
 		return (
@@ -216,6 +274,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 							chatMessage={messages}
 							getData={getData}
 							setGetData={setGetData}
+							onRead={handleMarkAsRead}
 						/>
 
 					)}

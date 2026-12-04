@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Chat, ChatParticipant, Message } from '../generated/prisma/client.js';
+import { Chat, ChatParticipant, ChatType, Message } from '../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateChatDto } from './chat.dto.js';
 import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
@@ -279,6 +279,24 @@ export class MessagesService
 		return chat;
 	}
 
+	private async countUnreadMessages(
+		userId: string,
+		chatId: string,
+		readFrom: Date
+	): Promise<number>
+	{
+		return this.prisma.message.count({
+			where: {
+				chatId,
+				senderId: {
+					not: userId,
+				},
+				createdAt: {
+					gt: readFrom,
+				},
+			},
+		});
+	}
 
 	async getUnreadCount(userId: string, chatId: string): Promise<number>
 	{
@@ -303,14 +321,58 @@ export class MessagesService
 
 		const readFrom = dataMessages.lastReadAt ?? dataMessages.joinedAt;
 
-		const UnreadCount = await this.prisma.message.count({
-			where: { chatId: chatId,
-				senderId:  { not: userId },
-				createdAt: { gt: readFrom },
-			}
+		return this.countUnreadMessages(userId, chatId, readFrom);
+
+	}
+
+	async getAllUnreadCounts(userId: string)
+	{
+		const participants = await this.prisma.chatParticipant.findMany({
+			where: { userId,
+				chat: {
+					type: 'DIRECT',
+					participants: {
+						some: {
+							userId: { not: userId},
+							user: {
+								OR: [
+									{ user1: {some: { user2Id: userId } } },
+									{ user2: { some: { user1Id: userId } } },
+								]
+							}
+						}
+					}
+				}
+			},
+			select: {
+				chatId: true,
+				lastReadAt: true,
+				joinedAt: true,
+				chat: {
+					select: {
+						type: true,
+					}
+				}
+			},
 		});
 
-		return UnreadCount;
+		return Promise.all(
+			participants.map(async participant => {
+
+				const readFrom =
+					participant.lastReadAt ?? participant.joinedAt;
+
+				return {
+					chatId: participant.chatId,
+					chatType: participant.chat.type,
+					unreadCount: await this.countUnreadMessages(
+						userId,
+						participant.chatId,
+						readFrom
+					)
+				};
+			})
+		);
 	}
 
 
@@ -318,7 +380,7 @@ export class MessagesService
 		userId: string,
 		chatId: string,
 		messageId: string
-	): Promise<void> {
+	): Promise<{type: ChatType}> {
 		const participant = await this.prisma.chatParticipant.findUnique({
 			where: {
 				userId_chatId: {
@@ -368,6 +430,7 @@ export class MessagesService
 				lastReadAt: message.createdAt,
 			},
 		});
+		return participant.chat;
 	}
 
 	async getOtherParticipants(

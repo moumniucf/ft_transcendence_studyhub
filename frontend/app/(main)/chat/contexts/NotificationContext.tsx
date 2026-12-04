@@ -9,6 +9,9 @@ export interface UnreadUpdatePayload {
 export interface NotificationContextType {
     notifications: Map<string, UnreadUpdatePayload>;
     totalDirectUnread: number;
+    handleUpdateNotification: (
+        payload: UnreadUpdatePayload,
+    ) => void;
 }
 
 export const NotificationContext = createContext<NotificationContextType | null>(null);

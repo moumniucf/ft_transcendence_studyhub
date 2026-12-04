@@ -381,6 +381,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				chatId
 			);
 
+
 		const payload: UnreadUpdatePayload = {
 			chatId,
 			chatType,

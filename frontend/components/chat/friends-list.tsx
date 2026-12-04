@@ -19,6 +19,7 @@ export function FriendsList({ onSelect }: FriendsListProps) {
     const { friends, setFriends} = useFriends();
     const socket = useSocket();
 
+    
 
     useEffect(() => {
 

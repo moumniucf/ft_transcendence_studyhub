@@ -55,13 +55,23 @@ export class ChatController {
 		);
 	}
 
+	@Get('unread')
+	async unreadMessages(@User('id') userId: string) {
+
+		return this.messagesService.getAllUnreadCounts(userId);
+
+	}
+
 	@Patch('/:chatId/read')
 	async markReadMessage(
 		@User('id') userId: string,
 		@Param('chatId') chatId: string,
 		@Body('messageId') messageId: string
 	) {
-		await this.messagesService.markAsRead(
+
+		console.log('messageId: ', messageId);
+		console.log('messageId: ', chatId);
+		const data = await this.messagesService.markAsRead(
 			userId,
 			chatId,
 			messageId
@@ -73,9 +83,12 @@ export class ChatController {
 				chatId
 			);
 
+
+
 		return {
 			status: 'ok',
-			unreadCount,
+			chatType: data.type,
+			unreadCount: unreadCount
 		};
 	}
 

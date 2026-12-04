@@ -47,7 +47,7 @@ export function HeaderChatWindow({
                 <div className="flex flex-col flex-1 min-w-0">
                     <span className="text-sm font-semibold
                         text-gray-900 truncate">
-                        {friend.username}
+                        <a className='hover:underline' href={`profile/${friend.username}`}>{friend.username}</a>
                     </span>
                 </div>
 
