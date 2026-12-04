@@ -13,10 +13,10 @@ export class RoomsController {
     creatRoom(@User("id") id: string, @Body() dto: CreatRoomDto) {
         return this.roomsService.creatroom(id, dto);
     }
-    @Get()
-    getAllRooms(@User("id") userId: string) {
-        return this.roomsService.getAllRooms(userId);
-    }
+    // @Get()
+    // getAllRooms(@User("id") userId: string) {
+    //     return this.roomsService.getAllRooms(userId);
+    // }
     @Get("search")
     @ApiResponse({ type: SearchRoomDto })
     getAllRoomsByQuery(
