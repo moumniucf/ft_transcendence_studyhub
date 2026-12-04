@@ -6,16 +6,18 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreatRoomDto } from "./dto/rooms.dto.js";
-import { ChatType } from "../generated/prisma/enums.js";
+import { Actions, ChatType } from "../generated/prisma/enums.js";
 import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
 import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
+import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
 
 @Injectable()
 export class CreatRoomService {
   constructor(
     private prisma: PrismaService,
     private readonly filesService: FilesService,
+    private readonly activity: ActivityLogsService,
   ) {}
 
   async creatroom(userId: string, dto: CreatRoomDto) {
@@ -59,7 +61,11 @@ export class CreatRoomService {
         members: true,
       },
     });
-
+    this.activity.createActivityLog(
+      Actions.CREATE_ROOM,
+      `You created this room: ${dto.name}`,
+      userId,
+    );
     const chatParticipant = await this.prisma.chatParticipant.create({
       data: {
         chatId: room.chatId,
@@ -79,6 +85,7 @@ export class CreatRoomService {
     const max = await this.prisma.room.findUnique({
       where: { id: roomId },
       select: {
+        name: true,
         maxMembers: true,
         _count: {
           select: { members: { where: { isJoined: true } } },
@@ -106,6 +113,11 @@ export class CreatRoomService {
         userId: userId,
       },
     });
+    this.activity.createActivityLog(
+      Actions.JOIN_ROOM,
+      `You joined this room: ${max.name}`,
+      userId,
+    );
     return data;
   }
 
@@ -269,7 +281,7 @@ export class CreatRoomService {
         });
       }
     }
-    
+
     const dataDelete = await this.prisma.members.delete({
       where: { id: existing.id },
       select: {
