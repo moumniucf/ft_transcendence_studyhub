@@ -4,12 +4,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MdKeyboardArrowLeft } from "react-icons/md";
 import { MdKeyboardArrowRight } from "react-icons/md";
 
-export function Pagination({ page, total }: { page: number; total: number }) {
+export function Pagination({ page, total, items }: { page: number; total: number, items:number }) {
 	const paramSearch = useSearchParams();
 	const pathname = usePathname();
 	const { push } = useRouter();
 	const displayPrev = page > 1 ? true : false;
-	const displayNext = total > page * 12 ? true : false;
+	const displayNext = total > page * items ? true : false;
 
 	function handlePage(value: number) {
 		const params = new URLSearchParams(paramSearch);

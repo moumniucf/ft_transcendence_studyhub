@@ -17,8 +17,8 @@ export function AddFriendCard({ item }: { item: UserInfoSearch }) {
 			{
 				item.sentRequests.length ? <AcceptRejectButton id={item.sentRequests[0].id} /> :
 				item.receivedRequests.length ? <PendingButton /> :
-				item.user1.length ? <ChatButton full={true} /> :
-				item.user2.length ? <ChatButton full={true} /> :
+				item.user1.length ? <ChatButton full={true} friendId={item.id} /> :
+				item.user2.length ? <ChatButton full={true} friendId={item.id} /> :
 				<SendFriendButton id={item.id} full={true} />
 			}
 		</li>

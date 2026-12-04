@@ -29,8 +29,14 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
 		return false;
 	}
 	if (!res.ok) {
-		if (res.error.code === ErrorCode.USERNAME_EXISTS || res.error.code === ErrorCode.EMAIL_EXISTS || res.error.code === ErrorCode.BAD_REQUEST)
-			ErrorToaster(res.error.message)
+		if (res.error.code === ErrorCode.USERNAME_EXISTS || res.error.code === ErrorCode.EMAIL_EXISTS || res.error.code === ErrorCode.BAD_REQUEST) {
+			if (!res.error.details)
+				ErrorToaster(res.error.message);
+			else {
+				for (const detail of res.error.details)
+					ErrorToaster(detail);
+			}
+		}
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}
@@ -105,3 +111,5 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 		</div>
 	);
 }
+
+//ayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayou@gmail.com

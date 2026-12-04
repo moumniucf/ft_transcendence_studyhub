@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Body, Delete, Param, Patch, Query} from "@nestjs/common";
-import { CreatRoomDto, UpdateRoomDto } from "./dto/rooms.dto.js"
+import { Controller, Post, Get, Body, Delete, Param, DefaultValuePipe, ParseIntPipe, Query, Patch} from "@nestjs/common";
+import { CreatRoomDto, SearchRoomDto, UpdateRoomDto } from "./dto/rooms.dto.js"
+import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 import { CreatRoomService } from "./rooms.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
-import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
+import { ApiResponse } from "@nestjs/swagger";
 
 
 @Controller("rooms")
@@ -15,6 +16,15 @@ export class RoomsController {
     @Get()
     getAllRooms(@User("id") userId: string) {
         return this.roomsService.getAllRooms(userId);
+    }
+    @Get("search")
+    @ApiResponse({ type: SearchRoomDto })
+    getAllRoomsByQuery(
+        @User("id") userId: string,
+        @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query("q") q?: string
+    ) {
+        return this.roomsService.getAllRoomsByQuery(userId, q, page);
     }
     @Delete(":id")
     deleteroom(@Param("id") id: string, @User("id") userId: string) {
