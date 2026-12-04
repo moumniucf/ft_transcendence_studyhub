@@ -74,7 +74,7 @@ export class UpdateStateDto {
 
 export class UpdateRoleDto {
   @ApiProperty({ example: Role.USER })
-  @IsEnum(Role)
+  @IsEnum({ USER: Role.USER, ADMIN: Role.ADMIN })
   role: Role;
 }
 
