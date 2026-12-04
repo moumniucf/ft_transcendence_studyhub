@@ -63,7 +63,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
             <p className="text-sm text-gray-500 max-md:text-center wrap-anywhere">@{user?.username}</p>
           </div>
 
-          <p className="text-sm border-y p-2.5 border-y-gray-200 w-full max-md:text-center text-gray-700 leading-relaxed [overflow-wrap:anywhere]">
+          <p className="text-sm border-y p-2.5 border-y-gray-200 w-full max-md:text-center text-gray-700 leading-relaxed wrap-anywhere">
             {user?.bio}
           </p>
 
