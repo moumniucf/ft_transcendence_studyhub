@@ -1,7 +1,9 @@
 "use client";
 
+import { useNotifications } from "@/hooks/use-notifications";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NotificationBubble } from "./notificationBubble";
 
 export default function NavLink({
   to,
@@ -16,8 +18,10 @@ export default function NavLink({
   className?: string;
   children: React.ReactNode;
 }) {
+  const NotificationChat = useNotifications();
   const pathname = usePathname();
   const isActive = pathname === to || pathname.startsWith(`${to}/`);
+
   return (
     <Link
       href={to}
@@ -31,6 +35,9 @@ export default function NavLink({
     >
       {children}
       {label}
+        {to === "/chat" && NotificationChat.totalDirectUnread > 0 && (
+          <NotificationBubble count={NotificationChat.totalDirectUnread}/>
+      )}
     </Link>
   );
 }

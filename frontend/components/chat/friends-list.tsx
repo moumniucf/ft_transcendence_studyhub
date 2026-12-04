@@ -3,10 +3,13 @@
 import { useFriends } from "@/hooks/use-friends";
 import { FriendItem } from "./friends-item";
 import { UserInfoSearch } from "@/lib/types";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { CHAT_EVENTS, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { useSocket } from "@/hooks/use-socket";
 import { sorMap } from "./HelperFunction";
+import { UsersRound } from "lucide-react";
+import { NoResult } from "../NoResult";
+import { ChatEmptyState } from "./chat-empty";
 
 interface FriendsListProps {
     onSelect: (friend: UserInfoSearch) => void;
@@ -16,6 +19,7 @@ export function FriendsList({ onSelect }: FriendsListProps) {
     const { friends, setFriends} = useFriends();
     const socket = useSocket();
 
+    
 
     useEffect(() => {
 
@@ -85,8 +89,19 @@ export function FriendsList({ onSelect }: FriendsListProps) {
 
     }, [socket.socket, setFriends]);
 
+    if (friends.size === 0) {
+        return (
+            <ChatEmptyState
+                icon={UsersRound}
+                title="No friends yet"
+                description="Add friends to start conversations."
+            />
+        );
+    }
+
     return (
-        <div className="flex flex-col h-full gap-2 w-full shrink-0 min-h-0 overflow-y-auto">
+        <div className="flex flex-col h-full gap-2 p-4 w-full shrink-0 min-h-0 overflow-y-auto">
+            <h1 className="text-center mb-2 text-2xl font-semibold text-gray-900">Messages</h1>
             {sorMap(friends).map((friend) => (
                 <FriendItem
                     key={friend.id}
@@ -102,3 +117,5 @@ export function FriendsList({ onSelect }: FriendsListProps) {
         </div>
     );
 }
+
+// filter(friend => friend.lastMessage !== undefined)

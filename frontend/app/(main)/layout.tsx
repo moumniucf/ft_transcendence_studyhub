@@ -8,6 +8,7 @@ import ErrorPage from "@/components/error-page";
 import { API } from "@/lib/getAPI";
 import { FriendsProvider } from "./chat/providers/friends-provider";
 import SocketProvider from "./chat/providers/socket-provider";
+import { NotificationProvider } from "./chat/providers/NotificationProvider";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   await connection();
@@ -31,7 +32,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <CurrentUserProvider user={res.data}>
       <SocketProvider>
         <FriendsProvider>
-          <DashboardLayout>{children}</DashboardLayout>
+          <NotificationProvider>
+            <DashboardLayout>{children}</DashboardLayout>
+          </NotificationProvider>
         </FriendsProvider>
       </SocketProvider>
     </CurrentUserProvider>
