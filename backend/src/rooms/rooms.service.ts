@@ -183,8 +183,31 @@ export class CreatRoomService {
     });
     if (!existing)
       throw new BadRequestException("User is not a member of this room");
-    // const test = await this.prisma.room.findFirst({where:{id:roomId}, select:{members:{}}});
-    // console.log("---->", test);
+
+    //////////////////////////////////////////////////////////////
+    const isMember = await this.prisma.members.findFirst({
+        where:{roomId, userId, isJoined:true},
+        include:{room:{select:{ownerId:true}}}
+    })
+    if (!isMember)
+        throw new BadRequestException("User is not a member");
+    if (isMember.room.ownerId == userId)
+    {
+        const nextOwner = await this.prisma.members.findFirst({
+            where:{roomId, isJoined:true, userId:{not:userId}},
+            orderBy:{joinedAt: "asc"}
+        });
+        if (!nextOwner)
+            throw new ForbiddenException({code: "CANT_LEAVE"});
+        else
+        {
+            await this.prisma.room.update({
+                where:{id:roomId},
+                data:{ownerId: nextOwner.userId},
+            })
+        }
+    }
+    //////////////////////////////////////////////////////////////
     const dataDelete = await this.prisma.members.delete({
       where: { id: existing.id },
       select: {
