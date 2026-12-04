@@ -46,7 +46,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
         </div>
         <RegisterForm />
         <p className=" text-center text-gray-400 text-xs">
-          By signing up you agree to our Terms of Service and Privacy Policy.
+          By signing up you agree to our <Link href="/terms" className="text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="text-gray-600">Privacy Policy</Link>.
         </p>
         <p className="text-center text-gray-500 text-sm">
           Already have an account?{" "}
