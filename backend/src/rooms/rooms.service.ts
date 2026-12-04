@@ -22,7 +22,7 @@ export class CreatRoomService {
     const roomcount = await this.prisma.room.count({
       where: { ownerId: userId },
     });
-    if (roomcount >= 7) throw new ForbiddenException({ code: "MAX_ROOM" });
+    if (roomcount >= 5) throw new ForbiddenException({ code: "MAX_ROOM" });
     const room = await this.prisma.room.create({
       data: {
         name: dto.name,
@@ -109,68 +109,41 @@ export class CreatRoomService {
     return data;
   }
 
-  async getAllRoomsByQuery(userId: string, q: string | undefined, page: number) {
+  async getAllRoomsByQuery(
+    userId: string,
+    q: string | undefined,
+    page: number,
+  ) {
     if (!q) return [];
-    if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
-    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+    if (page <= 0)
+      throw new BadRequestException({
+        code: "invalid_queries",
+        message: "Validation failed (must be greater than 0)",
+      }); //!
+    if (typeof q !== "string")
+      throw new BadRequestException({
+        code: "invalid_queries",
+        message: "Search query must be a string",
+      }); //!
     const n = 6;
-    q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
+    q = q
+      .replaceAll("\\", "\\\\")
+      .replaceAll("%", "\\%")
+      .replaceAll("_", "\\_");
 
     const match = { contains: q, mode: "insensitive" as const };
     const skip = (page - 1) * n;
-    const joined = { name: match, members: { some: { userId } } };
-    const notJoined = { name: match, members: { none: { userId } } };
+    const joined = {
+      name: match,
+      members: { some: { userId, isJoined: true } },
+    };
+    const notJoined = {
+      name: match,
+      members: { none: { userId, isJoined: true } },
+    };
     const count = await this.prisma.room.count({ where: joined });
     const first = await this.prisma.room.findMany({
       where: joined,
-      include: {
-        members: true,
-        _count: {
-          select: {
-            members: {
-              where: {
-                isJoined: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: { id: 'asc' },
-      skip,
-      take: n,
-    });
-    const rest = await this.prisma.room.findMany({
-      where: notJoined,
-      include: {
-        members: true,
-        _count: {
-          select: {
-            members: {
-              where: {
-                isJoined: true,
-              },
-            },
-          },
-        },
-
-      },
-      orderBy: { id: 'asc' },
-      skip: Math.max(0, skip - count),
-      take: n - first.length
-    });
-
-    const data = [
-      ...first.map((room) => ({ ...room })),
-      ...rest.map((room) => ({ ...room })),
-    ];
-    const total = await this.prisma.room.count({ where: { name: match } });
-
-    return { data, total };
-  }
-
-  async getAllRooms(userId: string) {
-    const rooms = await this.prisma.room.findMany({
-      orderBy: { createdAt: "desc" },
       include: {
         members: {
           where: {
@@ -192,12 +165,47 @@ export class CreatRoomService {
           },
         },
       },
+      orderBy: { id: "asc" },
+      skip,
+      take: n,
     });
-    return rooms.map((x) => ({
-      ...x,
-      isOwner: x.ownerId === userId,
-    }));
+    const rest = await this.prisma.room.findMany({
+      where: notJoined,
+      include: {
+        members: {
+          where: {
+            isJoined: true,
+            userId: userId,
+          },
+          select: {
+            isJoined: true,
+            userId: true,
+          },
+        },
+        _count: {
+          select: {
+            members: {
+              where: {
+                isJoined: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { id: "asc" },
+      skip: Math.max(0, skip - count),
+      take: n - first.length,
+    });
+
+    const data = [
+      ...first.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+      ...rest.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+    ];
+    const total = await this.prisma.room.count({ where: { name: match } });
+
+    return { data, total };
   }
+
   async getRoomInfo(roomId: string, userId: string) {
     if (!roomId) return Error;
     const data = await this.prisma.room.findUnique({
@@ -242,29 +250,24 @@ export class CreatRoomService {
     });
     if (!existing)
       throw new BadRequestException("User is not a member of this room");
-
     //////////////////////////////////////////////////////////////
     const isMember = await this.prisma.members.findFirst({
-        where:{roomId, userId, isJoined:true},
-        include:{room:{select:{ownerId:true}}}
-    })
-    if (!isMember)
-        throw new BadRequestException("User is not a member");
-    if (isMember.room.ownerId == userId)
-    {
-        const nextOwner = await this.prisma.members.findFirst({
-            where:{roomId, isJoined:true, userId:{not:userId}},
-            orderBy:{joinedAt: "asc"}
+      where: { roomId, userId, isJoined: true },
+      include: { room: { select: { ownerId: true } } },
+    });
+    if (!isMember) throw new BadRequestException("User is not a member");
+    if (isMember.room.ownerId == userId) {
+      const nextOwner = await this.prisma.members.findFirst({
+        where: { roomId, isJoined: true, userId: { not: userId } },
+        orderBy: { joinedAt: "asc" },
+      });
+      if (!nextOwner) throw new ForbiddenException({ code: "CANT_LEAVE" });
+      else {
+        await this.prisma.room.update({
+          where: { id: roomId },
+          data: { ownerId: nextOwner.userId },
         });
-        if (!nextOwner)
-            throw new ForbiddenException({code: "CANT_LEAVE"});
-        else
-        {
-            await this.prisma.room.update({
-                where:{id:roomId},
-                data:{ownerId: nextOwner.userId},
-            })
-        }
+      }
     }
     //////////////////////////////////////////////////////////////
     const dataDelete = await this.prisma.members.delete({
