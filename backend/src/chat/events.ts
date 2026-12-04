@@ -7,4 +7,13 @@ export const CHAT_EVENTS = {
     USER_LEFT: 'user:left',
     PRESENCE_UPDATE: 'presence:update',
     PRESENCE_LIST: 'presence:list',
+    UNREAD_UPDATE: 'unread:update',
 } as const;
+
+
+
+export interface UnreadUpdatePayload {
+    chatId: string;
+    chatType: 'DIRECT' | 'ROOM';
+    unreadCount: number;
+}

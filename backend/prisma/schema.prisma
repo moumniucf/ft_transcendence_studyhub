@@ -229,7 +229,7 @@ model Message {
   chat              Chat      @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
 
   senderId          String
-  sender            User      @relation(fields: [senderId], references: [id])
+  sender            User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   chatAsLastMessage Chat?     @relation("LastMessageRelation")
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotifications } from "@/hooks/use-notifications";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import { CurrentRoomContext } from "@/lib/room-provider";
 import Link from "next/link";
@@ -13,6 +14,7 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
   const room = useContext(CurrentRoomContext);
   const user = useContext(CurrentUserContext);
   const pathname = usePathname();
+  const notifcations = useNotifications();
 
   if (!room) redirect("/rooms");
 
@@ -54,13 +56,24 @@ export default function RoomLayout({ children }: { children: React.ReactNode }) 
         {tabs.map((tab) => {
           const href = `/rooms/${room.id}/${tab.path}`;
           const active = pathname === href;
+
+          const chatUnread = tab.label === "Chat" && room.chatId
+            ? notifcations.notifications.get(room.chatId)?.unreadCount ?? 0
+            : 0;
+
           return (
             <Link
               key={tab.path}
               href={href}
-              className={`px-3 py-2.5 text-sm font-medium border-b-2 ${active ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"
+              className={`relative px-3 py-2.5 text-sm font-medium border-b-2 ${active ? "border-indigo-500 text-indigo-600" : "text-gray-500 border-transparent"
                 }`}
             >
+              {chatUnread > 0 && (
+                <span className="absolute top-2 animate-ping right-0 size-1 flex rounded-full bg-indigo-700 text-white text-[10px]">
+                  {/* {chatUnread > 99 ? "99+" : chatUnread} */}
+                </span>
+              )}
+
               {tab.label}
             </Link>
           );

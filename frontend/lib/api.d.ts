@@ -1087,6 +1087,7 @@ export interface components {
             user2: components["schemas"]["RowId"][];
             status: boolean;
             lastMessage?: components["schemas"]["SimpleMessageDto"];
+            countMessageNotRead: number;
         };
         GetUsersResDto: {
             data: components["schemas"]["UserInfo"][];

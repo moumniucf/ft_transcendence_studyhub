@@ -241,6 +241,7 @@ export class CreatRoomService {
 
     return data;
   }
+  
   async deleteroom(id: string, userId: string) {
     const room = await this.prisma.room.findUnique({ where: { id } });
     if (!room) throw new NotFoundException("Room not found");
@@ -251,7 +252,14 @@ export class CreatRoomService {
       });
 
     const storageKeys = await this.filesService.getRoomFileStorageKeys(id);
-    const deletedRoom = await this.prisma.room.delete({ where: { id } });
+    const deletedRoom = await this.prisma.room.delete({ where: { id }, select: { chatId: true }});
+
+    await this.prisma.chat.delete({
+        where: {
+            id: room.chatId,
+        },
+    });
+
     await this.filesService.removePhysicalFiles(storageKeys);
     return deletedRoom;
   }
@@ -281,7 +289,7 @@ export class CreatRoomService {
         });
       }
     }
-
+    
     const dataDelete = await this.prisma.members.delete({
       where: { id: existing.id },
       select: {

@@ -13,6 +13,10 @@ import { useSocket } from "@/hooks/use-socket";
 import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
+import { ChatEmptyState } from "./chat-empty";
+import { LoaderCircle, MessageCirclePlus, MessagesSquare, Type } from "lucide-react";
+import { useNotifications } from "@/hooks/use-notifications";
+import { UnreadUpdatePayload } from "@/app/(main)/chat/contexts/NotificationContext";
 
 
 const LIMIT_MESSAGE = 50;
@@ -27,6 +31,11 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
 	const { friends, setFriends } = useFriends();
+	const {handleUpdateNotification} = useNotifications();
+	
+	const lastReadMessageRef = useRef<string | null>(null);
+
+	const pendingReadRef = useRef<Set<string>>(new Set());
 
 
 	function updateLastMessage(message: MessageDto) {
@@ -180,24 +189,107 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 	}, [socket.socket, chatId]);
 
+	const handleMarkAsRead = async (messageId: string) => {
+
+		if (!chatId || !messageId)
+			return;
+
+		if (lastReadMessageRef.current === messageId)
+			return;
+
+		if (pendingReadRef.current.has(messageId))
+			return;
+
+		pendingReadRef.current.add(messageId);
+
+		try {
+
+			console.log(JSON.stringify({ messageId }));
+
+			const response = await API<{
+				status: string;
+				chatType: 'DIRECT' | 'ROOM';
+				unreadCount: number,
+			}>(
+				`chats/${chatId}/read`,
+				"PATCH",
+				{ messageId }
+			);
+
+			if (!response.ok) {
+				
+
+				ErrorToaster(response.error.message);
+				return;
+			}
+
+			lastReadMessageRef.current = messageId;
+
+
+			const payload: UnreadUpdatePayload = {
+				chatId: chatId,
+				chatType: response.data.chatType,
+				unreadCount: response.data.unreadCount,
+			};
+
+			handleUpdateNotification(payload);
+
+		} catch (error) {
+			console.error(error);
+		} finally {
+			pendingReadRef.current.delete(messageId);
+		}
+	};
 
 	if (chatId) {
 		return (
-			<div className="flex flex-col min-h-0 h-full ">
-				<HeaderChatWindow friend={friend} handleBack={handleBack}/>
-				<ChatWindow chatMessage={messages} getData={getData} setGetData={setGetData} />
-				<InputChat onSend={handleSend} />
+			<>
 				
-			</div>
+				<div className="flex flex-col min-h-0 h-full ">
+					<HeaderChatWindow friend={friend} handleBack={handleBack} />
+					{getData && messages.length === 0 ? (
+
+						<div className="flex flex-1 items-center justify-center">
+							<LoaderCircle
+								size={28}
+								className="animate-spin text-indigo-500"
+							/>
+						</div>
+
+					) : messages.length === 0 ? (
+
+						<ChatEmptyState
+							icon={MessageCirclePlus}
+							title="Start a conversation"
+							description={
+								friend
+									? `Say hello to ${friend.username}!`
+									: "Be the first to send a message in this room."
+							}
+						/>
+
+					) : (
+
+						<ChatWindow
+							chatMessage={messages}
+							getData={getData}
+							setGetData={setGetData}
+							onRead={handleMarkAsRead}
+						/>
+
+					)}
+					<InputChat onSend={handleSend} />
+				</div>
+			</>
 		);
 	}
 	else {
 		return (
-			<div className="flex items-center justify-center w-full h-full">
-				<p className="text-gray-400 text-lg font-medium">
-					Select a friend to start chatting
-				</p>
-			</div>
+			<ChatEmptyState
+				icon={MessagesSquare}
+				title="Select a conversation"
+				description="Choose a friend from the sidebar to start chatting."
+			/>
 		);
 	}
 }
