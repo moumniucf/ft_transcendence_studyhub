@@ -1,9 +1,15 @@
 import LoginForm from "@/components/login-form";
 import Logo from "@/components/logo";
+import { errorMessages } from "@/lib/types";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 
-export default function Login() {
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+
+  const { error } = await searchParams;
+
+  const errorMessage = error ? (errorMessages[error] ?? errorMessages.GOOGLE_LOGIN_FAILED) : null;
+
   return (
     <div className="flex flex-1 flex-col justify-center items-center p-6">
       <div className="flex flex-col w-full max-w-sm gap-7">
@@ -24,6 +30,11 @@ export default function Login() {
           <FcGoogle className="w-5 h-auto" />
           Google
         </a>
+        {errorMessage && (
+          <p role="alert" className="text-sm text-red-500 text-center">
+            {errorMessage}
+          </p>
+        )}
         <div
           className="
             flex items-center gap-3 text-xs text-slate-400

@@ -85,7 +85,7 @@ export class AuthService {
   async googleLogin(code: string) {
     const { tokens } = await this.google.getToken(code);
 
-    if (!tokens.id_token) throw new UnauthorizedException("Google did not return an ID token");
+    if (!tokens.id_token) throw new UnauthorizedException({code: ErrorCode.GOOGLE_LOGIN_FAILED, message: "Google did not return an ID token"});
 
     const ticket = await this.google.verifyIdToken({
       idToken: tokens.id_token,
@@ -95,7 +95,7 @@ export class AuthService {
     const profile = ticket.getPayload();
 
     if (!profile?.sub || !profile.email || !profile.email_verified)
-      throw new UnauthorizedException("Google account is not verified");
+      throw new UnauthorizedException({code: ErrorCode.GOOGLE_LOGIN_FAILED, message: "Google account is not verified"});
 
     let user = await this.users.findByGoogleId(profile.sub);
 
@@ -105,7 +105,7 @@ export class AuthService {
         if (dbUser.isBlocked)
           throw new ForbiddenException({ code: ErrorCode.LOGIN_BLOCKED, message: "Your account has been blocked" });
 
-        user = await this.users.updateGoogleId(dbUser.id, profile.sub);
+        throw new ConflictException({code: ErrorCode.GOOGLE_EMAIL_EXISTS, message: "An account with this email exists"});
       } else {
         const baseUsername = (profile.given_name ?? "user").toLowerCase().replace(/[^a-z0-9]/g, "");
         const username = `${baseUsername}_${crypto.randomUUID().slice(0, 8)}`;
