@@ -109,6 +109,65 @@ export class CreatRoomService {
     return data;
   }
 
+  async getAllRoomsByQuery(userId: string, q: string | undefined, page: number) {
+    if (!q) return [];
+    if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
+    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+    const n = 6;
+    q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
+
+    const match = { contains: q, mode: "insensitive" as const };
+    const skip = (page - 1) * n;
+    const joined = { name: match, members: { some: { userId } } };
+    const notJoined = { name: match, members: { none: { userId } } };
+    const count = await this.prisma.room.count({ where: joined });
+    const first = await this.prisma.room.findMany({
+      where: joined,
+      include: {
+        members: true,
+        _count: {
+          select: {
+            members: {
+              where: {
+                isJoined: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { id: 'asc' },
+      skip,
+      take: n,
+    });
+    const rest = await this.prisma.room.findMany({
+      where: notJoined,
+      include: {
+        members: true,
+        _count: {
+          select: {
+            members: {
+              where: {
+                isJoined: true,
+              },
+            },
+          },
+        },
+
+      },
+      orderBy: { id: 'asc' },
+      skip: Math.max(0, skip - count),
+      take: n - first.length
+    });
+
+    const data = [
+      ...first.map((room) => ({ ...room })),
+      ...rest.map((room) => ({ ...room })),
+    ];
+    const total = await this.prisma.room.count({ where: { name: match } });
+
+    return { data, total };
+  }
+
   async getAllRooms(userId: string) {
     const rooms = await this.prisma.room.findMany({
       orderBy: { createdAt: "desc" },

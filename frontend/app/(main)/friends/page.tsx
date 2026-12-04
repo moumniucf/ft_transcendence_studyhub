@@ -72,7 +72,7 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
           <FriendCard item={item} key={item.id} />
         ))}
       </ul>
-      <Pagination page={pageNum} total={total} />
+      <Pagination page={pageNum} total={total} items={12} />
     </div>
   );
 }

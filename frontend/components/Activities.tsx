@@ -60,7 +60,7 @@ export async function Activities({ path }: { path: string }) {
 		else if (res.status === 403) {
 			return (
 				<div className="w-full flex flex-col bg-white rounded-xl border border-gray-200">
-					<p className=" px-5 py-3.5 border-b text-[16px] font-semibold border-gray-200">Recent Activity</p>
+					<p className="p-3.5 border-b max-md:text-[14px] text-[16px] font-semibold border-gray-200">Recent Activity</p>
 					<NoResult
 						Icon={TfiLock}
 						title="Activity is private"
@@ -75,14 +75,14 @@ export async function Activities({ path }: { path: string }) {
 
 	return (
 		<div className="flex flex-col bg-white rounded-xl w-full border border-gray-200">
-			<p className="px-5 py-3.5 border-b text-[16px] font-semibold border-gray-100">Recent Activity</p>
+			<p className="p-3.5 border-b max-md:text-[14px] text-[16px] font-semibold border-gray-100">Recent Activity</p>
 			{
 
-				<div className="flex flex-col h-100 overflow-y-scroll w-full">
+				<div className="flex flex-col max-h-100 overflow-y-scroll w-full">
 					{
 						data.length ?
 							data.map(activity => (
-								<div key={activity.id} className="w-full px-3 flex items-center gap-3 py-3 border-t border-t-gray-100">
+								<div key={activity.id} className="w-full p-3 flex items-center gap-3 border-t border-t-gray-100">
 									{getActionIcon(activity.action)}
 									<div className="w-8/10">
 										<p
