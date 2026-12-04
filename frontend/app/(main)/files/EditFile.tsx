@@ -175,7 +175,7 @@ export default function EditFile({
           <input
             maxLength={255}
             id="updateFile"
-            className="resize-none border border-[#d4d4d8] outline-none w-full rounded-md p-2.5 focus:border-teal-600"
+            className="resize-none border border-[#d4d4d8] outline-none w-full rounded-md p-2.5 focus:border-indigo-500"
             name="fileName"
             defaultValue={selectedFile?.name.slice(0, -selectedFile.extension.length)}
           />
@@ -187,7 +187,7 @@ export default function EditFile({
             defaultValue={selectedFile?.categoryId ?? ""}
             id="categoryId"
             name="categoryId"
-            className="focus:border-teal-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
+            className="focus:border-indigo-500 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
           >
             <option value="">No category</option>
             {categories.map(category => (
@@ -209,7 +209,7 @@ export default function EditFile({
             name="description"
             defaultValue={selectedFile?.description ?? ""}
             placeholder="Optional description..."
-            className="resize-none focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
+            className="resize-none focus:border-indigo-500 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
           />
           {/* <input
             maxLength={500}
@@ -217,7 +217,7 @@ export default function EditFile({
             name="description"
             defaultValue={`${selectedFile?.description ?? ""}`}
             placeholder="Optional description..."
-            className="focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
+            className="focus:border-indigo-500 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
             type="text"
           /> */}
           <p className="text-xs text-[#6a7282]">
@@ -234,7 +234,7 @@ export default function EditFile({
           </button>
           <button
             type="submit"
-            className="rounded-md bg-[#0d9488] px-4 py-2 text-white hover:bg-[#0f766e] cursor-pointer"
+            className="rounded-md bg-indigo-500 px-4 py-2 text-white hover:bg-indigo-600 cursor-pointer"
           >
             Update
           </button>

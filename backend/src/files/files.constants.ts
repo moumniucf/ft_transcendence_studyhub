@@ -2,12 +2,14 @@ export const MAX_FILE_SIZE = 25 * 1024 * 1024;
 export const MAX_VIDEO_SIZE = 100 * 1024 * 1024;
 
 export const MAX_PERSONAL_FILES = 100;
-export const MAX_PERSONAL_STORAGE = 1024 * 1024 * 1024;
+// export const MAX_PERSONAL_STORAGE = 1024 * 1024 * 1024;
 
-export const MAX_ROOM_FILES = 100;
-export const MAX_ROOM_STORAGE = 1024 * 1024 * 1024;
+export const MAX_ROOM_FILES = 200;
+// export const MAX_ROOM_STORAGE = 1024 * 1024 * 1024;
 
 export const MAX_ROOM_USER_FILES = 10;
-export const MAX_ROOM_USER_STORAGE = 200 * 1024 * 1024;
+// export const MAX_ROOM_USER_STORAGE = 200 * 1024 * 1024;
 
 export const FILES_PER_PAGE = 12;
+
+export const MAX_USER_STORAGE = 1024 * 1024 * 1024;
