@@ -10,6 +10,7 @@ import { LuLayoutDashboard, LuLifeBuoy, LuSettings } from "react-icons/lu";
 import { MdLogout } from "react-icons/md";
 import { FiShield } from "react-icons/fi";
 import Link from "next/link";
+import { formatFileSize } from "@/app/(main)/files/utils";
 
 const mainLinks = [
   { to: "/dashboard", label: "Dashboard", icon: <LuLayoutDashboard /> },
@@ -35,15 +36,23 @@ const footerLinks = [
 export default function Aside({
   isOpen,
   setIsOpen,
-  role
+  role,
+  totalSize,
 }: {
   isOpen: boolean,
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>,
   role: string
+  totalSize: number | null
 }) {
+
+  const maxStorage = 1024 * 1024 * 1024;
+
+  const percentage = Math.min( ((totalSize ?? 0) / maxStorage) * 100, 100)
+
   return (
     <aside
       className={` 
+
       fixed left-0 z-50
       flex h-dvh min-w-56 flex-col
       border-r border-zinc-800 bg-zinc-900 font-medium
@@ -68,6 +77,24 @@ export default function Aside({
           ))}
         </ul>
       </nav>
+      {totalSize !== null && (
+        <div className="px-5 py-4 space-y-2">
+          <div className="flex justify-between text-xs text-[#9f9fa9]">
+            <span>Storage</span>
+            <span>{percentage.toFixed(1)}%</span>
+          </div>
+            {/* //! overflow-hidden */}
+          <div className="w-full h-1.5 bg-[#3f3f46] overflow-hidden">
+            <div
+              className="h-full bg-indigo-500 rounded-full"
+              style={{width: `${percentage}%`}}
+            />
+          </div>
+          <p className="text-xs text-zinc-500">
+            {formatFileSize(totalSize)} / 1 GiB used
+          </p>
+        </div>
+      )}
       <div className="px-3 py-4 border-t border-zinc-800 space-y-0.5">
         {footerLinks
           .filter(({ to }) => to !== "/admin" || role === "OWNER" || role === "ADMIN")
