@@ -6,7 +6,7 @@ import { IoSearch } from "react-icons/io5";
 import { UserInfoSearch } from "@/lib/types";
 import { UserInfo } from "../UserInfo";
 import { PendingButton } from "@/components/PendingButton";
-import { AcceptRejectButton } from "@/components/AcceptRejectButon";
+import { AcceptRejectButton } from "@/components/AcceptRejectButton";
 import { ChatButton } from "@/components/ChatButton";
 import { SendFriendButton } from "@/components/SendFriendButton";
 

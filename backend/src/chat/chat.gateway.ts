@@ -148,7 +148,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 		console.log(`Connected: ${client.id}`);
 
-		client.on('disconnecting', () => {
+		client.on('disconnecting', async() => {
 			const customRooms = [...client.rooms].filter((room) => room !== client.id);
 
 			if (this.statusService.activeUsers.has(client.data.userId))
@@ -156,7 +156,13 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
 				{
 					const leftedAt = new Date();
-					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+					try {
+						await this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+					}
+					catch (error)
+					{
+						console.log("Logtime not saved for user ", client.data.userId)
+					}
 					this.statusService.activeUsers.delete(client.data.userId);
 					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 						userId: client.data.userId,

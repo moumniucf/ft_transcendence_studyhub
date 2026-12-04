@@ -10,6 +10,47 @@ import { redirect } from "next/navigation";
 import { LuDoorOpen } from "react-icons/lu";
 import { SearchUser } from "../friends/search/AddFriends";
 
+async function Suggestions() {
+  let response;
+
+  try {
+    //response = await API<any>("rooms", "GET");
+    response = await API<SearchRoomDto>(`rooms/suggestions`, "GET");
+  }
+  catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />
+  }
+
+  if (!response.ok) {
+    if (response.error.code === ErrorCode.NOT_FOUND) redirect("/logout")
+
+    return <ErrorPage />
+  }
+
+
+  const { data } = response.data;
+  if (!data.length) {
+    return (
+      <div className="rounded-3xl border border-zinc-300 bg-white p-10 text-center w-full">
+        <NoResult
+          Icon={LuDoorOpen}
+          title="No suggestions available"
+          desc="We couldn't find joined room to suggest right now. Try searching or creating for rooms instead"
+        />
+      </div>
+    )
+  }
+  return (
+    <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+      {data.map((room: any) => (
+        <RoomCard key={room.id} room={room} />
+      ))}
+    </section>
+  );
+}
+
+
 export default async function Rooms({ searchParams, }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   let { q, page } = await searchParams;
   let pageNum = Math.max(1, Number(page) || 1)
@@ -47,17 +88,25 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
       <div className=" w-full h-full flex flex-col justify-between items-center gap-5">
         <div className="w-full flex flex-col justify-center items-center gap-5">
           <SearchUser />
-          <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
-            {data.map((room: any) => (
-              <RoomCard key={room.id} room={room} />
-            ))}
-          </section>
-          {data.length === 0 && (
-            <div className="rounded-3xl border border-zinc-300 bg-white p-10 text-center w-full">
-              <NoResult Icon={LuDoorOpen} title="No rooms yet" desc="Create the first room to get started" />
-              {/*<p className="text-lg font-semibold text-zinc-900">No rooms yet</p>
-          <p className="text-sm text-zinc-500">Create the first room to get started.</p>*/}
-            </div>)}
+          {q ? (
+            data.length > 0 ? (
+              <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+                {data.map((room: any) => (
+                  <RoomCard key={room.id} room={room} />
+                ))}
+              </section>
+            ) : (
+              <div className="rounded-3xl border border-zinc-300 bg-white p-10 text-center w-full">
+                <NoResult
+                  Icon={LuDoorOpen}
+                  title="No rooms found"
+                  desc="Try a different search"
+                />
+              </div>
+            )
+          ) : (
+            <Suggestions />
+          )}
         </div>
         {q && total ? <Pagination page={pageNum} total={total} items={items} /> : null}
       </div>

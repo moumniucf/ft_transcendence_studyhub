@@ -16,7 +16,7 @@ export class CreatRoomService {
   constructor(
     private prisma: PrismaService,
     private readonly filesService: FilesService,
-  ) {}
+  ) { }
 
   async creatroom(userId: string, dto: CreatRoomDto) {
     const roomcount = await this.prisma.room.count({
@@ -168,6 +168,41 @@ export class CreatRoomService {
     return { data, total };
   }
 
+
+  async suggestions(userId: string) {
+    const notJoined = { members: { none: { userId } } };
+    const count = await this.prisma.room.count({ where: notJoined });
+    const skip = Math.floor(Math.random() * Math.max(1, count - 6 + 1));
+    const data = await this.prisma.room.findMany({
+      where: notJoined,
+      include: {
+        members: {
+          where: {
+            isJoined: true,
+            userId: userId,
+          },
+          select: {
+            isJoined: true,
+            userId: true,
+          },
+        },
+        _count: {
+          select: {
+            members: {
+              where: {
+                isJoined: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { id: "asc" },
+      take: 6,
+      skip
+    })
+    return { data };
+  }
+
   async getAllRooms(userId: string) {
     const rooms = await this.prisma.room.findMany({
       orderBy: { createdAt: "desc" },
@@ -245,26 +280,24 @@ export class CreatRoomService {
 
     //////////////////////////////////////////////////////////////
     const isMember = await this.prisma.members.findFirst({
-        where:{roomId, userId, isJoined:true},
-        include:{room:{select:{ownerId:true}}}
+      where: { roomId, userId, isJoined: true },
+      include: { room: { select: { ownerId: true } } }
     })
     if (!isMember)
-        throw new BadRequestException("User is not a member");
-    if (isMember.room.ownerId == userId)
-    {
-        const nextOwner = await this.prisma.members.findFirst({
-            where:{roomId, isJoined:true, userId:{not:userId}},
-            orderBy:{joinedAt: "asc"}
-        });
-        if (!nextOwner)
-            throw new ForbiddenException({code: "CANT_LEAVE"});
-        else
-        {
-            await this.prisma.room.update({
-                where:{id:roomId},
-                data:{ownerId: nextOwner.userId},
-            })
-        }
+      throw new BadRequestException("User is not a member");
+    if (isMember.room.ownerId == userId) {
+      const nextOwner = await this.prisma.members.findFirst({
+        where: { roomId, isJoined: true, userId: { not: userId } },
+        orderBy: { joinedAt: "asc" }
+      });
+      if (!nextOwner)
+        throw new ForbiddenException({ code: "CANT_LEAVE" });
+      else {
+        await this.prisma.room.update({
+          where: { id: roomId },
+          data: { ownerId: nextOwner.userId },
+        })
+      }
     }
     //////////////////////////////////////////////////////////////
     const dataDelete = await this.prisma.members.delete({
