@@ -8,7 +8,7 @@ export class RegisterDto extends UserDto {
   @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
   @MinLength(6)
-  @MaxLength(72)
+  @MaxLength(64)
   @Matches(/[a-zA-Z]/, {
     message: "Password must contain a letter.",
   })
