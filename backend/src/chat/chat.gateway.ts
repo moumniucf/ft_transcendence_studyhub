@@ -112,21 +112,23 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	handleDisconnect(client: ISocket, reason?: string) {
 		const customRooms = [...client.rooms].filter((room) => room !== client.id);
 
-		if (this.statusService.activeUsers.has(client.data.userId))
-		{
-			if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+			if (this.statusService.activeUsers.has(client.data.userId))
 			{
-				this.statusService.activeUsers.delete(client.data.userId);
-				this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-					userId: client.data.userId,
-					status: false,
-				});
+				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+				{
+					const leftedAt = new Date();
+					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+					this.statusService.activeUsers.delete(client.data.userId);
+					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+						userId: client.data.userId,
+						status: false,
+					});
+				}
+				else
+				{
+					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
+				}
 			}
-			else
-			{
-				this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
-			}
-		}
 	}
 
 	handleStatusUsers(client: ISocket)
@@ -146,28 +148,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			client.data.connectedAt = new Date();
 		}
 
-		client.on('disconnecting', () => {
-			const customRooms = [...client.rooms].filter((room) => room !== client.id);
-
-			if (this.statusService.activeUsers.has(client.data.userId))
-			{
-				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
-				{
-					const leftedAt = new Date();
-					this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
-					this.statusService.activeUsers.delete(client.data.userId);
-					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-						userId: client.data.userId,
-						status: false,
-					});
-				}
-				else
-				{
-					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
-				}
-			}
-
-		});
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
