@@ -48,7 +48,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
         <div className="flex max-md:flex-col max-md:items-center md:justify-between items-end max-md:mb-2 gap-5">
           <Picture size={"size-30"} path={GetAvatarPath(user?.avatar ?? "")} shadow={true}></Picture>
           {user.friendState === "FRIEND" ?
-            <ChatButton full={false} />
+            <ChatButton full={false} friendId={user.id}/>
             : user.friendState === "SEND" ?
               <SendFriendButton id={user.id} full={false} />
               : null

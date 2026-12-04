@@ -13,6 +13,7 @@ import { FriendsList } from "@/components/chat/friends-list";
 import { UserExclamationPoint } from "lucide-react";
 import { ChatWindow } from "@/components/chat/chat-window";
 import { Chat } from "@/components/chat/chat";
+import { useSearchParams } from "next/navigation";
 
 
 
@@ -25,7 +26,9 @@ type Id = {
 
 
 export default function ChatPage() {
-	
+	//const searchParam = useSearchParams();
+	//const ID = searchParam.get("friendId");
+	//console.log("==============> id: ", ID);
 	const [selectedFriend, setSelectedFriend] = useState<UserInfoSearch | null>(null);
 	const [chatId, setChatId] = useState<string | null>(null);
 	const {friends, setFriends} = useFriends();

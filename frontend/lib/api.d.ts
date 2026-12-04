@@ -765,6 +765,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rooms/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_getAllRoomsByQuery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rooms/{id}": {
         parameters: {
             query?: never;
@@ -1143,6 +1159,25 @@ export interface components {
             rooms: number;
         };
         CreatRoomDto: Record<string, never>;
+        Member: {
+            id: string;
+            userId: string;
+            roomId: string;
+        };
+        RoomInfo: {
+            id: string;
+            name: string;
+            description: string;
+            category: string;
+            createdAt: string;
+            ownerId: string;
+            chatId: string;
+            members: components["schemas"]["Member"][];
+        };
+        SearchRoomDto: {
+            data: components["schemas"]["RoomInfo"][];
+            total: number;
+        };
         NoteResDto: {
             /** @example UUID */
             id: string;
@@ -2223,6 +2258,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RoomsController_getAllRoomsByQuery: {
+        parameters: {
+            query: {
+                page: number;
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchRoomDto"];
+                };
             };
         };
     };

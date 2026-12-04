@@ -59,7 +59,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 					<FriendReqCard item={item} key={item.id} />
 				))}
 			</ul>
-			<Pagination page={pageNum} total={total} />
+			<Pagination page={pageNum} total={total} items={12} />
 		</div>
 	);
 }

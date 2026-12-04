@@ -5,6 +5,8 @@ import { Card, CardContent } from "../../../components/ui/card";
 import StaticCard from "../../../components/staticCard";
 import StudyHoursChart from "../../../components/pieChartX";
 import { DashboardDto } from "@/lib/types";
+import Link from "next/link";
+import { LuCompass, LuPlus, LuUpload, LuUserPlus } from "react-icons/lu";
 
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -17,18 +19,62 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-export default function  Dashboard({dashboard}:{dashboard: DashboardDto}) {
-    const total = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
-    const average = Math.round(total / dashboard.week.length);
+function QuickActions() {
+  const style = `
+      flex items-center justify-center gap-2
+      rounded-md px-4 py-3
+      text-sm font-medium
+    `;
+
+  const secondary = `
+      bg-zinc-100 text-zinc-700
+      hover:bg-zinc-200
+    `;
+  return (
+    <section className="w-full">
+      <h2 className="mb-3 text-lg font-semibold text-zinc-800">Quick actions</h2>
+      <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
+        <Link
+          href="/rooms"
+          className={`${style} bg-indigo-500 text-white hover:bg-indigo-600`}
+        >
+          <LuCompass size={20} />
+          Browse rooms
+        </Link>
+
+        <Link
+          href="/friends/search"
+          className={`${style} ${secondary}`}
+        >
+          <LuUserPlus size={20} />
+          Find friends
+        </Link>
+
+        <Link
+          href="/files"
+          className={`${style} ${secondary}`}
+        >
+          <LuUpload size={20} />
+          Upload file
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
+  const total = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
+  const average = Math.round(total / dashboard.week.length);
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-8">
-        <div>
-          <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">Dashboard</h1>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">Dashboard</h1>
+      </div>
       <section className="w-full">
         <StaticCard dashboard={dashboard} />
       </section>
-
+      <QuickActions/>
       <section className="grid w-full grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="w-full rounded-3xl border border-zinc-200 bg-white shadow-sm xl:col-span-2">
           <CardContent className="flex h-full flex-col gap-6 p-4 sm:p-6">

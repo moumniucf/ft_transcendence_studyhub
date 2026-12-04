@@ -32,7 +32,6 @@ export default async function MyProfile() {
         <StateBox icon={FiFileText} title="Files" total={res.data.friends.toString()} />
       </div>
       <Activities path="activity-logs"/>
-      <RecentFiles />
     </div>
   );
 }
