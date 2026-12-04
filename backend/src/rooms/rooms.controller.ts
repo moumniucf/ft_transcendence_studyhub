@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Delete, Param, DefaultValuePipe, ParseIntPipe, Query, Patch} from "@nestjs/common";
+import { Controller, Post, Get, Body, Delete, Param, DefaultValuePipe, ParseIntPipe, Query, Patch } from "@nestjs/common";
 import { CreatRoomDto, SearchRoomDto, UpdateRoomDto } from "./dto/rooms.dto.js"
 import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 import { CreatRoomService } from "./rooms.service.js";
@@ -22,6 +22,13 @@ export class RoomsController {
     ) {
         return this.roomsService.getAllRoomsByQuery(userId, q, page);
     }
+
+    @Get("suggestions")
+    @ApiResponse({ type: SearchRoomDto })
+    suggestions(@User('id') userId: string) {
+        return this.roomsService.suggestions(userId)
+    }
+
     @Delete(":id")
     deleteroom(@Param("id") id: string, @User("id") userId: string) {
         return this.roomsService.deleteroom(id, userId);
@@ -43,8 +50,8 @@ export class RoomsController {
         return this.roomsService.getUserJoinedChatIds(userId);
     }
     @Patch(":id")
-    updateRoomData(@Param("id") roomId:string, @User("id") userId:string , @Body() dto: UpdateRoomDto){
-        return this.roomsService.updateRoomData(roomId, userId ,dto);
+    updateRoomData(@Param("id") roomId: string, @User("id") userId: string, @Body() dto: UpdateRoomDto) {
+        return this.roomsService.updateRoomData(roomId, userId, dto);
     }
     @Get(":id/members")
     getAllMembers(@Query() query: EditsPaginationDto, @Param("id") roomId: string, @User("id") userId: string) {

@@ -218,6 +218,40 @@ export class CreatRoomService {
     return { data, total };
   }
 
+  async suggestions(userId: string) {
+    const notJoined = { members: { none: { userId } } };
+    const count = await this.prisma.room.count({ where: notJoined });
+    const skip = Math.floor(Math.random() * Math.max(1, count - 6 + 1));
+    const data = await this.prisma.room.findMany({
+      where: notJoined,
+      include: {
+        members: {
+          where: {
+            isJoined: true,
+            userId: userId,
+          },
+          select: {
+            isJoined: true,
+            userId: true,
+          },
+        },
+        _count: {
+          select: {
+            members: {
+              where: {
+                isJoined: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { id: "asc" },
+      take: 6,
+      skip
+    })
+    return { data };
+  }
+
   async getRoomInfo(roomId: string, userId: string) {
     if (!roomId) return Error;
     const data = await this.prisma.room.findUnique({
