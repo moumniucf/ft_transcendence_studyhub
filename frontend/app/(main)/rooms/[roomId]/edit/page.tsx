@@ -19,7 +19,6 @@ export default async function EditNote({ params }: { params: Promise<{ roomId: s
 	}
 
 	if (!res.ok) {
-		console.log(res.error)
 		return <ErrorPage />
 	}
 

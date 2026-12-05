@@ -277,7 +277,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
               className=
               "\
                 file:rounded-md file:border file:border-[#d4d4d8] file:bg-[#f0fdfa] file:mr-3 \
-                file:text-teal-700 file:font-medium file:px-3 file:py-2 file:cursor-pointer \
+                file:text-indigo-700 file:font-medium file:px-3 file:py-2 file:cursor-pointer \
                 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5 \
               "
               required
@@ -307,7 +307,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
                 <select
                   id="categoryId"
                   name="categoryId"
-                  className="focus:border-teal-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
+                  className="focus:border-indigo-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
                 >
                   <option value="">No category</option>
                   {categories.map(category => (
@@ -328,7 +328,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
                   id="description"
                   name="description"
                   placeholder="Optional description..."
-                  className="focus:border-teal-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
+                  className="focus:border-indigo-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
                 />
                 <p className="text-xs text-[#6a7282]">
                   Optional · 2 - 500 characters
@@ -344,7 +344,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
               </div>
               <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-teal-600"
+                  className="h-full rounded-full bg-indigo-600"
                   style={{ width: `${progress}%` }} />
               </div>
             </div>

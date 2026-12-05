@@ -17,3 +17,9 @@ export interface UnreadUpdatePayload {
     chatType: 'DIRECT' | 'ROOM';
     unreadCount: number;
 }
+
+
+export type SocketErrorCode =
+    | "UNAUTHORIZED"
+    | "USER_BLOCKED"
+    | "SERVER_ERROR";

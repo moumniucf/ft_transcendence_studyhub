@@ -171,7 +171,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
             />
             <button
               className="
-                bg-white border border-[#d4d4d8] text-[#0d9488] hover:bg-teal-50
+                bg-white border border-[#d4d4d8] text-[#0d9488] hover:bg-indigo-50
                 hover:border-[#0d9488] p-2.5 ml-2 rounded-md cursor-pointer"
               type="submit"
 
@@ -352,7 +352,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
                   className="flex justify-center items-center gap-4 p-4 border-t border-gray-200"
                 >
                   <button
-                    className="border border-[#d1d5dc] bg-white text-teal-700
+                    className="border border-[#d1d5dc] bg-white text-indigo-700
                       hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
                       disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
                     disabled={currentPage === 1}
@@ -362,7 +362,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
                   </button>
                   <p className="text-sm text-gray-500">Page {currentPage} of {totalPages}</p>
                   <button
-                    className="border border-[#d1d5dc] bg-white text-teal-700
+                    className="border border-[#d1d5dc] bg-white text-indigo-700
                       hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
                       disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
                     disabled={currentPage === totalPages}

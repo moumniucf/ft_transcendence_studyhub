@@ -27,7 +27,6 @@ export default async function Files({params} : PageProps<'/rooms/[roomId]/files'
   }
   if (!res.ok)
     return <ErrorPage />
-  console.log(res.data);
   const roomFiles = res.data;
   return (
     <div className="w-full max-w-5xl mx-auto">

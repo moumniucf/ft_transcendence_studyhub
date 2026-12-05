@@ -69,8 +69,6 @@ export class ChatController {
 		@Body('messageId') messageId: string
 	) {
 
-		console.log('messageId: ', messageId);
-		console.log('messageId: ', chatId);
 		const data = await this.messagesService.markAsRead(
 			userId,
 			chatId,

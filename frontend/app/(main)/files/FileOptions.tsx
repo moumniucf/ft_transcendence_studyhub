@@ -119,7 +119,7 @@ export default function FileOptions(
 						)}
 						<button
 							type="button"
-							className="text-xs text-teal-600 hover:underline cursor-pointer text-left"
+							className="text-xs text-indigo-600 hover:underline cursor-pointer text-left"
 							onClick={() => descriptionDialogRef.current?.showModal()}
 						>
 							View description

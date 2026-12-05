@@ -47,7 +47,6 @@ export default async function Files({ searchParams }: PageProps<'/files'> )
     if (isRedirectError(error)) throw error;
     return <ErrorPage />
   }
-    console.log("sddsdsfdsf",searchRes.status);
 
   if (!res.ok)
     return <ErrorPage />
