@@ -61,7 +61,9 @@ export default function Aside({
     `}
     >
       <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">
-        <Logo />
+        <Link href="/dashboard" onClick={() => setIsOpen(false)}>
+            <Logo />
+          </Link>
         <button type="button" className="lg:hidden cursor-pointer" onClick={() => setIsOpen(false)}>
           <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-100" />
         </button>
