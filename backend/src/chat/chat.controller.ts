@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Delete, Put, Param, Query, Req, BadRequestException, UnauthorizedException, ForbiddenException, Patch, Body } from "@nestjs/common";
 import { MessagesService } from "./messages.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
-import { Ack } from "@nestjs/websockets";
+import { FriendReqService } from '../friendReq/friendReq.service.js'
 
 @Controller('/chats')
 export class ChatController {
 
-	constructor(readonly messagesService: MessagesService) { }
+	constructor(readonly messagesService: MessagesService,
+				readonly friendReqService: FriendReqService
+	) { }
 
 	@Get()
 	async getUserChats(@Req() req: any) {
@@ -23,6 +25,17 @@ export class ChatController {
 	) {
 
 		const take = limit ? parseInt(limit, 10) : 50;
+
+		if (
+			!Number.isInteger(take) ||
+			take < 1 ||
+			take > 100
+		)
+		{
+			throw new BadRequestException(
+				"Limit must be between 1 and 100"
+			);
+		}
 		const access = await this.messagesService.validateParticipant(userId, chatId);
 		if (!access) {
 			throw new ForbiddenException(
@@ -49,6 +62,18 @@ export class ChatController {
 			);
 		}
 
+		const isFriend =
+			await this.friendReqService.countFriends(
+				userId,
+				targetUserId
+			);
+
+		if (!isFriend) {
+			throw new ForbiddenException(
+				"You can only chat with friends"
+			);
+		}
+
 		return this.messagesService.getOrCreateDirectChat(
 			userId,
 			targetUserId
@@ -69,8 +94,6 @@ export class ChatController {
 		@Body('messageId') messageId: string
 	) {
 
-		console.log('messageId: ', messageId);
-		console.log('messageId: ', chatId);
 		const data = await this.messagesService.markAsRead(
 			userId,
 			chatId,

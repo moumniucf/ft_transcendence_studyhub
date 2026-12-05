@@ -10,11 +10,11 @@ import { ConnectedSocket,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { MessagesService } from './messages.service.js'
-import { CHAT_EVENTS, UnreadUpdatePayload } from './events.js';
+import { CHAT_EVENTS, SocketErrorCode, UnreadUpdatePayload } from './types.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt'
 import { UsersService } from '../users/users.service.js'
-import { Logger } from '@nestjs/common';
+import { ForbiddenException, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtPayload } from '../common/types.js';
 import { parseCookie } from 'cookie'
 import { CreateChatDto } from './chat.dto.js';
@@ -61,50 +61,115 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	private readonly logger = new Logger(ChatGateway.name);
 
-	private async authenticateSocket(client: ISocket): Promise<void> {
-		const cookieString = client.handshake.headers.cookie ?? "";
+	private async authenticateSocket(
+		client: ISocket
+	): Promise<void> {
+
+		const cookieString =
+			client.handshake.headers.cookie ?? "";
 
 		const cookies = parseCookie(cookieString);
 		const token = cookies['token'];
 
-		if (!token)
-		{
-			throw new Error('Missing token');
+		if (!token) {
+			throw new UnauthorizedException(
+				"Missing token"
+			);
 		}
 
-		const payload = await this.jwtService.verifyAsync<JwtPayload>(
-			token,
-			{
-				secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+		const secret =
+			this.configService.getOrThrow<string>(
+				"JWT_SECRET"
+			);
+
+		let payload: JwtPayload;
+
+		try {
+			payload = await this.jwtService
+				.verifyAsync<JwtPayload>(
+					token,
+					{ secret }
+				);
+		} catch (error) {
+
+			if (
+				error instanceof Error &&
+				[
+					"TokenExpiredError",
+					"JsonWebTokenError",
+					"NotBeforeError"
+				].includes(error.name)
+			) {
+				throw new UnauthorizedException(
+					"Invalid token"
+				);
 			}
-		);
 
-		const user = await this.usersService.findByIdToAuth(payload.id);
+			throw error;
+		}
 
-		if (!user || user.isBlocked)
-			throw new Error('Unauthorized');
+		const user =
+			await this.usersService.findByIdToAuth(
+				payload.id
+			);
+
+		if (!user) {
+			throw new UnauthorizedException(
+				"Account no longer exists"
+			);
+		}
+
+		if (user.isBlocked) {
+			throw new ForbiddenException(
+				"Account blocked"
+			);
+		}
 
 		client.data.userId = payload.id;
 		client.data.role = user.role;
 		client.data.connectedAt = new Date();
 	}
 
-	afterInit(server: Server)
-	{
 
+	afterInit(server: Server) {
 
 		server.use(async (client, next) => {
-			try {
 
-				await this.authenticateSocket(client as ISocket);
+			try {
+				await this.authenticateSocket(
+					client as ISocket
+				);
 
 				next();
-			}
-			catch (error) {
+
+			} catch (error) {
+
+				let code: SocketErrorCode =
+					"SERVER_ERROR";
+
+				if (
+					error instanceof UnauthorizedException
+				) {
+					code = "UNAUTHORIZED";
+
+				} else if (
+					error instanceof ForbiddenException
+				) {
+					code = "USER_BLOCKED";
+				}
+
 				this.logger.warn(
-					`Socket ${client.id}: Authentication failed`
+					`Socket ${client.id}: ${code}`
 				);
-				next(new Error('Unauthorized'));
+
+				const socketError = Object.assign(
+					new Error("Connection rejected"),
+					{
+						data: { code }
+					}
+				);
+
+				next(socketError);
 			}
 		});
 	}
@@ -204,8 +269,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					message: 'Not have access to this room'
 				};
 			}
-
+			console.log("Start");
 			if (!client.rooms.has(chatId)) {
+				console.log("Helllo");
 				await client.join(chatId);
 			}
 
@@ -225,12 +291,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	@SubscribeMessage(CHAT_EVENTS.ROOM_LEAVE)
 	async leaveRoom(
 		@ConnectedSocket() client: ISocket,
-		@MessageBody() chatId: string
+		@MessageBody() chatId: string,
+		@MessageBody() typeChat: string,
 	) {
 		try {
-			if (client.rooms.has(chatId)) {
-				await client.leave(chatId);
-			}
+
+			const socketIds = this.statusService.activeUsers.get(
+				client.data.userId
+			);
+			this.statusService.activeUsers.get(client.data.userId)?.forEach(async (clientId) => {
+				this.server.in(clientId).socketsLeave(chatId);
+			});
 
 			return { status: 'ok' };
 
@@ -248,12 +319,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	{
 
 		try {
-
-
-			if (createChat.text.length > 250)
-			{
-				return {status: 'error', message: 'message to long'};
-			}
 
 			const access = await this.messagesService.validateParticipant(client.data.userId, createChat.chatId);
 
@@ -307,6 +372,22 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				return {
 					status: 'error',
 					message: "Not a friend, can't chat with you"
+				};
+			}
+
+			const participants =
+				await this.messagesService.getOtherParticipants(
+					createChat.chatId,
+					client.data.userId
+				);
+
+			if (
+				participants.length !== 1 ||
+				participants[0].userId !== createChat.friendId
+			) {
+				return {
+					status: 'error',
+					message: 'Invalid chat recipient'
 				};
 			}
 
@@ -438,13 +519,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				typeof data.msg !== 'string' ||
 				typeof data.chatId !== 'string' ||
 				!data.chatId ||
-				!data.msg.trim() ||
-				data.msg.length > 250
+				!data.msg.trim()
 			) {
 				return {
 					status: 'error',
 					message: 'Invalid message data'
 				};
+			}
+
+			if (data.msg.length > 250)
+			{
+				return {status: 'error', message: 'message to long'};
 			}
 
 			const messageData: CreateChatDto = {
@@ -531,3 +616,4 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 }
+

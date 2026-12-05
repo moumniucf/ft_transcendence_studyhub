@@ -80,11 +80,11 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
     <main className="mx-auto flex h-full w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">Rooms</h1>
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Rooms</h1>
         </div>
         <CreatRoom />
       </div>
-      <hr className="border-zinc-200" />
+      <hr className="border-gray-200" />
       <div className=" w-full h-full flex flex-col justify-between items-center gap-5">
         <div className="w-full flex flex-col justify-center items-center gap-5">
           <SearchUser />

@@ -25,7 +25,6 @@ export default function JoinLeave({ room }: any) {
         }
         catch (error) {
             if (isRedirectError(error)) throw error;
-            console.log(error);
             ErrorToaster("Oops! Something went wrong");
             return;
         }

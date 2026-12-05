@@ -12,8 +12,8 @@ import { LuCompass, LuPlus, LuUpload, LuUserPlus } from "react-icons/lu";
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2 shadow-lg">
-      <p className="text-xs text-zinc-500">{label}</p>
+    <div className="rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-lg">
+      <p className="text-xs text-gray-500">{label}</p>
       <p className="text-sm font-semibold text-indigo-600">{payload[0].value} hours</p>
     </div>
   );
@@ -27,12 +27,12 @@ function QuickActions() {
     `;
 
   const secondary = `
-      bg-zinc-100 text-zinc-700
-      hover:bg-zinc-200
+      bg-gray-100 text-gray-700
+      hover:bg-gray-200
     `;
   return (
     <section className="w-full">
-      <h2 className="mb-3 text-lg font-semibold text-zinc-800">Quick actions</h2>
+      <h2 className="mb-3 text-lg font-semibold text-gray-800">Quick actions</h2>
       <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
         <Link
           href="/rooms"
@@ -69,19 +69,19 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-8">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-900 sm:text-3xl">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Dashboard</h1>
       </div>
       <section className="w-full">
         <StaticCard dashboard={dashboard} />
       </section>
       <QuickActions/>
       <section className="grid w-full grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
-        <Card className="w-full rounded-3xl border border-zinc-200 bg-white shadow-sm xl:col-span-2">
+        <Card className="w-full rounded-3xl border border-gray-200 bg-white shadow-sm xl:col-span-2">
           <CardContent className="flex h-full flex-col gap-6 p-4 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-zinc-900 sm:text-2xl">Study Activity</h2>
-                <p className="text-sm text-zinc-500 sm:text-base">Hours studied per day this week</p>
+                <h2 className="text-lg font-semibold text-gray-900 sm:text-2xl">Study Activity</h2>
+                <p className="text-sm text-gray-500 sm:text-base">Hours studied per day this week</p>
               </div>
 
               <div className="flex gap-3">
@@ -89,9 +89,9 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
                   <p className="text-xs text-indigo-400">Total</p>
                   <p className="text-base font-semibold text-indigo-700">{total}h</p>
                 </div>
-                <div className="rounded-2xl bg-zinc-50 px-4 py-2">
-                  <p className="text-xs text-zinc-400">Daily avg</p>
-                  <p className="text-base font-semibold text-zinc-700">{average}h</p>
+                <div className="rounded-2xl bg-gray-50 px-4 py-2">
+                  <p className="text-xs text-gray-400">Daily avg</p>
+                  <p className="text-base font-semibold text-gray-700">{average}h</p>
                 </div>
               </div>
             </div>

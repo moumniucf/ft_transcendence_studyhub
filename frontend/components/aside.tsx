@@ -29,7 +29,7 @@ const footerLinks = [
     to: "/logout",
     label: "Logout",
     icon: <MdLogout />,
-    style: "text-zinc-400 hover:text-red-500 hover:bg-zinc-800",
+    style: "text-gray-400 hover:text-red-500 hover:bg-gray-800",
   },
 ];
 
@@ -55,17 +55,17 @@ export default function Aside({
 
       fixed left-0 z-50
       flex h-dvh min-w-56 flex-col
-      border-r border-zinc-800 bg-zinc-900 font-medium
+      border-r border-gray-800 bg-gray-900 font-medium
       ${isOpen ? "translate-x-0" : "-translate-x-full"}
       lg:sticky lg:top-0 lg:translate-x-0
     `}
     >
-      <div className="flex justify-between h-14 px-4 items-center border-b border-zinc-800">
+      <div className="flex justify-between h-14 px-4 items-center border-b border-gray-800">
         <Link href="/dashboard" onClick={() => setIsOpen(false)}>
             <Logo />
-          </Link>
+        </Link>
         <button type="button" className="lg:hidden cursor-pointer" onClick={() => setIsOpen(false)}>
-          <RxHamburgerMenu className="size-5 text-zinc-500 hover:text-zinc-100" />
+          <RxHamburgerMenu className="size-5 text-gray-500 hover:text-gray-100" />
         </button>
       </div>
       <nav className="flex-1 px-3 py-3 space-y-0.5">
@@ -106,10 +106,10 @@ export default function Aside({
             </NavLink>
           ))}
       </div>
-      <div className="mt-auto ml-7 px-6 py-4 border-t border-zinc-800 text-xs text-zinc-500 flex gap-x-2 gap-y-1">
-        <Link href="/privacy" className="hover:text-zinc-300">Privacy</Link>
+      <div className="mt-auto ml-7 px-6 py-4 border-t border-gray-800 text-xs text-gray-500 flex gap-x-2 gap-y-1">
+        <Link href="/privacy" className="hover:text-gray-300">Privacy</Link>
         <span>·</span>
-        <Link href="/terms" className="hover:text-zinc-300">Terms</Link>
+        <Link href="/terms" className="hover:text-gray-300">Terms</Link>
       </div>
     </aside>
   );
