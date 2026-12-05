@@ -97,6 +97,7 @@ export class AuthService {
     if (!profile?.sub || !profile.email || !profile.email_verified)
       throw new UnauthorizedException({code: ErrorCode.GOOGLE_LOGIN_FAILED, message: "Google account is not verified"});
 
+    let created = false;
     let user = await this.users.findByGoogleId(profile.sub);
 
     if (!user) {
@@ -116,6 +117,7 @@ export class AuthService {
           email: profile.email,
           googleId: profile.sub,
         });
+        created = true;
       }
     } else {
       if (user.isBlocked)
@@ -125,6 +127,6 @@ export class AuthService {
     const payload: JwtPayload = { id: user.id };
     const token = await this.jwt.signAsync(payload);
 
-    return { token };
+    return { token, created };
   }
 }
