@@ -32,11 +32,11 @@ async function Suggestions() {
   const { data } = response.data;
   if (!data.length) {
     return (
-      <div className="rounded-3xl border border-zinc-300 bg-white p-10 text-center w-full">
+      <div className="rounded-3xl border border-zinc-300 bg-white text-center w-full">
         <NoResult
           Icon={LuDoorOpen}
           title="No suggestions available"
-          desc="We couldn't find joined room to suggest right now. Try searching or creating for rooms instead"
+          desc="Try searching for rooms or creating a new one"
         />
       </div>
     )
@@ -96,7 +96,7 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
                 ))}
               </section>
             ) : (
-              <div className="rounded-3xl border border-zinc-300 bg-white p-10 text-center w-full">
+              <div className="rounded-3xl border border-zinc-300 bg-white px-3 text-center w-full">
                 <NoResult
                   Icon={LuDoorOpen}
                   title="No rooms found"
