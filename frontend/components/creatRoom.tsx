@@ -22,6 +22,8 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
 import { ErrorToaster, SuccessToaster } from './Toasts';
 import { ErrorCode } from '@/lib/types';
+import { socket } from '@/lib/socket/socket';
+import { CHAT_EVENTS } from './chat/types.chat';
 
 const categories = [
     "Computer Science",
@@ -105,6 +107,7 @@ export default function CreateRoom() {
             setOpen(false);
             router.refresh();
             SuccessToaster("Room Created Successfully");
+            socket.emit(CHAT_EVENTS.ROOM_JOIN, response.data.chatId);
             resetStat();
         }
     }

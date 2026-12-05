@@ -10,14 +10,6 @@ import Link from "next/link";
 // import { Toaster } from "sonner";
 
 
-function getTotal(files: FilesResources[]) {
-  let total = 0;
-  for (const file of files) {
-    total += file.size ?? 0;
-  }
-  return total;
-}
-
 export default async function Files({ searchParams }: PageProps<'/files'> )
 {
   const params = await searchParams;
@@ -64,7 +56,7 @@ export default async function Files({ searchParams }: PageProps<'/files'> )
         return (
           <div className="text-center py-10">
             <p className="text-[#71717a]">Invalid search parameters.</p>
-            <Link href="/files" className="text-[#0d9488] hover:underline">
+            <Link href="/files" className="text-indigo-600 hover:underline">
                 Reset filters
             </Link>
           </div>

@@ -26,11 +26,9 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const [messages, setMessages] = useState<MessageDto[]>([]);
 	const hasMore = useRef(true);
 	const isLoadingRef = useRef(false);
-	const prevScrollHeightRef = useRef<number | null>(null);
-	const user = useContext(CurrentUserContext);
 	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
-	const { friends, setFriends } = useFriends();
+	const { setFriends } = useFriends();
 	const {handleUpdateNotification} = useNotifications();
 	
 	const lastReadMessageRef = useRef<string | null>(null);

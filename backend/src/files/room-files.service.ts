@@ -6,9 +6,7 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
 import {
     MAX_ROOM_FILES,
-    MAX_ROOM_STORAGE,
     MAX_ROOM_USER_FILES,
-    MAX_ROOM_USER_STORAGE
 } from "./files.constants.js";
 
 @Injectable()
@@ -78,15 +76,7 @@ export class RoomFilesService {
             if (count >= MAX_ROOM_FILES)
               throw new BadRequestException(
                 `File limit reached. A room can contain up to ${MAX_ROOM_FILES} files.`);
-            const result = await this.prisma.roomFile.aggregate({
-                where: { roomId },
-                _sum: { size: true}
-            })
-            const usedStorage = result._sum.size ?? 0;
-            if (usedStorage + file.size > MAX_ROOM_STORAGE)
-                throw new BadRequestException(
-                    `Storage limit exceeded. A room can store up to ${MAX_ROOM_STORAGE / (1024 * 1024 * 1024)} GiB of files.`);
-            //!Added
+
             const userCount = await this.prisma.roomFile.count({
                 where: { roomId, uploaderId: userId },
             });
@@ -95,17 +85,7 @@ export class RoomFilesService {
                 throw new BadRequestException(
                     `You can upload up to ${MAX_ROOM_USER_FILES} files per room.`);
 
-            const userResult = await this.prisma.roomFile.aggregate({
-                where: { roomId, uploaderId: userId },
-                _sum: { size: true }
-            });
-
-            const userUsedStorage = userResult._sum.size ?? 0;
-
-            if (userUsedStorage + file.size > MAX_ROOM_USER_STORAGE)
-                throw new BadRequestException(
-                    `You can store up to ${MAX_ROOM_USER_STORAGE / (1024 * 1024)} MiB of files per room.`);
-            //!
+            await this.filesService.checkUserStorage(userId, file.size);
 
             const { extension, mimeType } = await this.filesService.validateUploadedFile(file);
 

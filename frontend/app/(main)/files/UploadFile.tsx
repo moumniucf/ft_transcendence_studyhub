@@ -239,7 +239,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
           dialogRef.current?.showModal()
         }}
         type="button"
-        className="flex items-center gap-2.5 bg-[#0d9488] hover:bg-[#0f766e] border-0 border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
+        className="flex items-center gap-2.5 bg-indigo-500 hover:bg-indigo-600 border-0 border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
       >
         <FiUpload />
         Upload file
@@ -276,7 +276,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
               id="file"
               className=
               "\
-                file:rounded-md file:border file:border-[#d4d4d8] file:bg-[#f0fdfa] file:mr-3 \
+                file:rounded-md file:border file:border-[#d4d4d8] file:bg-indigo-50 file:mr-3 \
                 file:text-indigo-700 file:font-medium file:px-3 file:py-2 file:cursor-pointer \
                 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5 \
               "
@@ -307,7 +307,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
                 <select
                   id="categoryId"
                   name="categoryId"
-                  className="focus:border-indigo-600 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
+                  className="focus:border-indigo-500 border border-[#d4d4d8] rounded-md w-full p-2.5 bg-white outline-none"
                 >
                   <option value="">No category</option>
                   {categories.map(category => (
@@ -328,7 +328,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
                   id="description"
                   name="description"
                   placeholder="Optional description..."
-                  className="focus:border-indigo-600 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
+                  className="focus:border-indigo-500 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
                 />
                 <p className="text-xs text-[#6a7282]">
                   Optional · 2 - 500 characters
@@ -344,7 +344,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
               </div>
               <div className="h-2 w-full rounded-full bg-gray-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-indigo-600"
+                  className="h-full rounded-full bg-indigo-500"
                   style={{ width: `${progress}%` }} />
               </div>
             </div>
@@ -361,7 +361,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
             <button
               disabled={isUploading}
               type="submit"
-              className="rounded-md bg-[#0d9488] px-4 py-2 text-white hover:bg-[#0f766e] cursor-pointer"
+              className="rounded-md bg-indigo-500 px-4 py-2 text-white hover:bg-indigo-600 cursor-pointer"
             >
               {isValidating ? "Validating..." : "Upload"}
 

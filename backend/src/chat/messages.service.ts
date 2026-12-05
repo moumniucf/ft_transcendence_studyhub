@@ -151,9 +151,9 @@ export class MessagesService
 				}
 			},
 			include: {
-				participants: { include : { user: true } },
-				lastMessage: true,
-				room: true,
+				participants: { include : { user: true, select: {
+					id: true,
+				} } },
 			},
 			orderBy: {
 				createdAt: 'desc'
@@ -326,7 +326,6 @@ export class MessagesService
 		const participants = await this.prisma.chatParticipant.findMany({
 			where: { userId,
 				chat: {
-					type: 'DIRECT',
 					participants: {
 						some: {
 							userId: { not: userId},
@@ -446,42 +445,5 @@ export class MessagesService
 		});
 	}
 
-
-	// async geChatFriend(userOneId: string, userTwoId: string)
-	// {
-	// 	const chat = await this.prisma.chat.findFirst({
-	// 	where: {
-	// 		type: 'DIRECT',
-	// 		participants: {
-	// 		every: {
-	// 			userId: { in: [userOneId, userTwoId] }
-	// 		},
-	// 		},
-	// 		AND: [
-	// 		{ participants: { some: { userId: userOneId } } },
-	// 		{ participants: { some: { userId: userTwoId } } }
-	// 		]
-	// 	}
-	// 	});
-	// }
-
-
-
-	// async findByRoom(limit: number, roomId: string, before?: string) {
-	//     const messages = await this.prisma.chat.findMany({
-	//         where: { roomId },
-	//         select: { id: true, senderId: true, text: true, createdAt: true },
-	//         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-	//         take: limit,
-	//         ...(before && { cursor: { id: before }, skip: 1 }),
-	//     });
-	//     return messages.reverse();
-	// }
-
-	// async getUserRoomIds(userId: string) : Promise<string[]> {
-		
-	//     const roomsId = await this.prisma.chat.
-		
-	//     return [];
-	// }
+	
 }

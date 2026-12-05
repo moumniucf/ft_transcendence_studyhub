@@ -39,7 +39,7 @@ export default function FileList({ files, roomId }: { files: RoomFile[], roomId:
         />
         <UploadFile roomId={roomId} />
         {/* <button
-        className="flex items-center gap-2.5 bg-[#0d9488] hover:bg-[#0f766e] border border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
+        className="flex items-center gap-2.5 bg-indigo-500 hover:bg-indigo-600 border border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
       >
         <FiUpload />
         Upload file

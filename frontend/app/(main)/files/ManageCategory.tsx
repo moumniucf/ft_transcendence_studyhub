@@ -194,7 +194,7 @@ export default function ManageCategory(
                 </button>
                 <button
                   type="submit"
-                  className="bg-[#0d9488] hover:bg-[#0f766e] px-4 py-2 cursor-pointer text-white rounded-md"
+                  className="bg-indigo-500 hover:bg-indigo-600 px-4 py-2 cursor-pointer text-white rounded-md"
                 >
                   Update
                 </button>

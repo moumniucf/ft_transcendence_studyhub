@@ -171,8 +171,8 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
             />
             <button
               className="
-                bg-white border border-[#d4d4d8] text-[#0d9488] hover:bg-indigo-50
-                hover:border-[#0d9488] p-2.5 ml-2 rounded-md cursor-pointer"
+                bg-white border border-[#d4d4d8] text-indigo-600 hover:bg-indigo-50
+                hover:border-indigo-600 p-2.5 ml-2 rounded-md cursor-pointer"
               type="submit"
 
             >
@@ -185,7 +185,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
         <div className="flex gap-2 overflow-x-auto pb-2">
           <button
             className={`
-            ${selected === null ? "bg-[#0d9488] text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
+            ${selected === null ? "bg-indigo-500 text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
             px-4 py-2 mr-2 rounded-md cursor-pointer
           `}
             // onClick={() => setSelected(null)}
@@ -198,7 +198,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
 
               <button
                 className={`
-                  ${selected === category.id ? "bg-[#0d9488] text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
+                  ${selected === category.id ? "bg-indigo-500 text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
                   px-4 py-2 rounded-md cursor-pointer text-nowrap
                 `}
                 type="button"
@@ -237,7 +237,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
               type="button"
               onClick={resetFilters}
               className="flex items-center gap-1 text-sm
-                       text-[#71717a] hover:text-[#0d9488] cursor-pointer"
+                       text-[#71717a] hover:text-indigo-600 cursor-pointer"
             >
               <FiRotateCcw size={16} />
               Reset filters
@@ -249,7 +249,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
               onChange={(event) => changeExtension(event.target.value)}
               className="
               bg-white border border-[#d4d4d8] text-[#3f3f46]
-              hover:border-[#0d9488] rounded-md
+              hover:border-indigo-600 rounded-md
               px-3 py-2 text-sm cursor-pointer"
               >
               <option value="">All file types</option>
@@ -266,7 +266,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
               onChange={(event) => changeSorting(event.target.value)}
               className="
               bg-white border border-[#d4d4d8] text-[#3f3f46]
-              hover:border-[#0d9488] rounded-md
+              hover:border-indigo-600 rounded-md
               px-3 py-2 text-sm cursor-pointer"
               >
               <option value="newest">Date: Newest</option>
@@ -353,7 +353,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
                 >
                   <button
                     className="border border-[#d1d5dc] bg-white text-indigo-700
-                      hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
+                      hover:bg-indigo-50 rounded-md px-3 py-2 text-sm cursor-pointer
                       disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
                     disabled={currentPage === 1}
                     onClick={() => changePage(currentPage - 1)}
@@ -363,7 +363,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
                   <p className="text-sm text-gray-500">Page {currentPage} of {totalPages}</p>
                   <button
                     className="border border-[#d1d5dc] bg-white text-indigo-700
-                      hover:bg-[#f0fdfa] rounded-md px-3 py-2 text-sm cursor-pointer
+                      hover:bg-indigo-50 rounded-md px-3 py-2 text-sm cursor-pointer
                       disabled:bg-[#f3f4f6] disabled:text-[#99a1af] disabled:cursor-not-allowed"
                     disabled={currentPage === totalPages}
                     onClick={() => changePage(currentPage + 1)}
