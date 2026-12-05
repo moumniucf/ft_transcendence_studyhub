@@ -45,7 +45,6 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 					return;
 				}
 
-					console.log(unreadMessages.data);
 
 				setNotifications(
 					new Map(
@@ -88,7 +87,6 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 		if (notification.chatType === 'DIRECT')
 		{
 			if (notification.unreadCount)
-				console.log(notification.chatId);
 			totalDirectUnread += notification.unreadCount;
 		}
 	}

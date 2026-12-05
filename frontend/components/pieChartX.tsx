@@ -20,10 +20,10 @@ export default function StudyHoursChart({ dashboard }: { dashboard: DashboardDto
         ];
 
   return (
-    <Card className="w-full h-full rounded-3xl border border-zinc-200 shadow-sm bg-white flex flex-col justify-between">
+    <Card className="w-full h-full rounded-3xl border border-gray-200 shadow-sm bg-white flex flex-col justify-between">
       <CardHeader className="pb-0">
-        <h3 className="text-lg sm:text-xl font-semibold text-zinc-900">Daily Logtime</h3>
-        <p className="text-sm text-zinc-500">Hours studying out of {dailyGoal}h</p>
+        <h3 className="text-lg sm:text-xl font-semibold text-gray-900">Daily Logtime</h3>
+        <p className="text-sm text-gray-500">Hours studying out of {dailyGoal}h</p>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6 pt-4">
@@ -65,26 +65,26 @@ export default function StudyHoursChart({ dashboard }: { dashboard: DashboardDto
           </ResponsiveContainer>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-2xl sm:text-3xl font-bold text-zinc-900">
+            <span className="text-2xl sm:text-3xl font-bold text-gray-900">
               {studying}
-              <span className="text-base sm:text-lg font-medium text-zinc-400"> / {dailyGoal}h</span>
+              <span className="text-base sm:text-lg font-medium text-gray-400"> / {dailyGoal}h</span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-2xl border border-zinc-100 bg-zinc-50/80 px-4 py-3.5">
+        <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50/80 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-[#615fff]">
               <Clock className="h-4 w-4" strokeWidth={2} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-zinc-900">Study hours</p>
-              <p className="text-xs text-zinc-500">Logged today</p>
+              <p className="text-sm font-semibold text-gray-900">Study hours</p>
+              <p className="text-xs text-gray-500">Logged today</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-base font-bold text-zinc-900">{studying}h</span>
+            <span className="text-base font-bold text-gray-900">{studying}h</span>
             <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-[#615fff]">
               {percentage}%
             </span>

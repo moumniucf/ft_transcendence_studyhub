@@ -27,7 +27,6 @@ export function InputChat({onSend}: {onSend: (text: string) => void})
     {
         const content = text.trim();
 
-        console.log(content);
 
         if (!content) return;
 

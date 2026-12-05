@@ -26,11 +26,9 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const [messages, setMessages] = useState<MessageDto[]>([]);
 	const hasMore = useRef(true);
 	const isLoadingRef = useRef(false);
-	const prevScrollHeightRef = useRef<number | null>(null);
-	const user = useContext(CurrentUserContext);
 	const socket = useSocket();
 	const [getData, setGetData] = useState(true);
-	const { friends, setFriends } = useFriends();
+	const { setFriends } = useFriends();
 	const {handleUpdateNotification} = useNotifications();
 	
 	const lastReadMessageRef = useRef<string | null>(null);
@@ -129,7 +127,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 		if (!chatId) return;
 
 		if (socket.status !== 'connected') {
-			toast.error("Socket is disconnected");
+			ErrorToaster("Socket is disconnected");
 			return;
 		}
 
@@ -139,12 +137,15 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 			friendId: friend?.id,
 		};
 
+		if (!socket.socket.connected) {
+				ErrorToaster("Connection lost. Please try again.");
+				return;
+		}
+
 		socket.socket.emit(
 			CHAT_EVENTS.CHAT_SEND,
 			data,
 			(ack: MessageResponse) => {
-				if (ack.status === 'error')
-					console.log("ACK:", ack.message);
 
 				if (ack.status === "sent") {
 					setMessages(prev => [...prev, ack.savedMessage]);
@@ -153,7 +154,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					updateLastMessage(ack.savedMessage);
 
 				} else {
-					toast.error(
+					ErrorToaster(
 						ack.message ?? "Failed to send message"
 					);
 				}
@@ -204,7 +205,6 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 		try {
 
-			console.log(JSON.stringify({ messageId }));
 
 			const response = await API<{
 				status: string;
