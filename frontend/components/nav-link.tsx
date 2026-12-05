@@ -4,6 +4,7 @@ import { useNotifications } from "@/hooks/use-notifications";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NotificationBubble } from "./notificationBubble";
+import { useFriendReq } from "@/hooks/use-friendReq";
 
 export default function NavLink({
   to,
@@ -19,6 +20,7 @@ export default function NavLink({
   children: React.ReactNode;
 }) {
   const NotificationChat = useNotifications();
+  const FriendReq = useFriendReq();
   const pathname = usePathname();
   const isActive = pathname === to || pathname.startsWith(`${to}/`);
 
@@ -35,8 +37,11 @@ export default function NavLink({
     >
       {children}
       {label}
-        {to === "/chat" && NotificationChat.totalDirectUnread > 0 && (
-          <NotificationBubble count={NotificationChat.totalDirectUnread}/>
+      {to === "/chat" && NotificationChat.totalDirectUnread > 0 && (
+        <NotificationBubble count={NotificationChat.totalDirectUnread} />
+      )}
+      {to === "/friends" && FriendReq.hasNotification && (
+        <span className="ml-auto size-2 rounded-full bg-(--specific-color)" />
       )}
     </Link>
   );
