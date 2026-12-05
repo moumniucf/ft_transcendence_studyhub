@@ -10,12 +10,6 @@ export class ChatController {
 				readonly friendReqService: FriendReqService
 	) { }
 
-	@Get()
-	async getUserChats(@Req() req: any) {
-		const userId = req.user.id;
-		return this.messagesService.getUserChats(userId);
-	}
-
 	@Get(':chatId/messages')
 	async getChatHistory(
 		@Param('chatId') chatId: string,
@@ -36,6 +30,7 @@ export class ChatController {
 				"Limit must be between 1 and 100"
 			);
 		}
+		
 		const access = await this.messagesService.validateParticipant(userId, chatId);
 		if (!access) {
 			throw new ForbiddenException(

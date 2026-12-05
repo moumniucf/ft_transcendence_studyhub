@@ -142,26 +142,6 @@ export class MessagesService
 		return conversations;
 	}
 
-	async getUserChats(userId: string)
-	{
-		let UserChat = await this.prisma.chat.findMany({
-			where: {
-				participants: {
-					some: { userId: userId }
-				}
-			},
-			include: {
-				participants: { include : { user: true, select: {
-					id: true,
-				} } },
-			},
-			orderBy: {
-				createdAt: 'desc'
-			}
-		});
-		return UserChat;
-	}
-
 	async validateParticipant(userId: string, chatId: string): Promise<boolean>
 	{
 		const participant =  await this.prisma.chatParticipant.findUnique({
