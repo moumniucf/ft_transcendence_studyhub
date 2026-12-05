@@ -9,6 +9,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { LuDoorOpen } from "react-icons/lu";
 import { SearchUser } from "../friends/search/AddFriends";
+import { RoomTabs } from "@/components/RoomTabs";
 
 async function Suggestions() {
   let response;
@@ -50,16 +51,107 @@ async function Suggestions() {
   );
 }
 
+async function MyRooms() {
+  let response;
 
-export default async function Rooms({ searchParams, }: { searchParams: Promise<{ q?: string; page?: string }> }) {
-  let { q, page } = await searchParams;
+  try {
+    response = await API<SearchRoomDto>(`rooms/my`, "GET");
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />;
+  }
+
+  if (!response.ok) {
+    if (response.error.code === ErrorCode.NOT_FOUND)
+      redirect("/logout");
+    return <ErrorPage />;
+  }
+
+  const { data } = response.data;
+
+  if (!data.length) {
+    return (
+      <div className="rounded-3xl border border-zinc-300 bg-white text-center w-full">
+        <NoResult
+          Icon={LuDoorOpen}
+          title="No rooms created yet"
+          desc="Create your first study room"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+      {data.map((room) => (
+        <RoomCard key={room.id} room={room} />
+      ))}
+    </section>
+  );
+}
+
+async function JoinedRooms({ pageNum }: { pageNum: number }) {
+  let response;
+  const items = 6;
+
+  try {
+    response = await API<SearchRoomDto>(
+      `rooms/joined?page=${pageNum}`,
+      "GET"
+    );
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    return <ErrorPage />;
+  }
+
+  if (!response.ok) {
+    if (response.error.code === ErrorCode.NOT_FOUND)
+      redirect("/logout");
+
+    return <ErrorPage />;
+  }
+
+  const { data, total } = response.data;
+
+  if (total && total > (pageNum - 1) * items === false) {
+    redirect("/rooms?tab=joined&page=1");
+  }
+
+  if (!data.length) {
+    return (
+      <div className="rounded-3xl border border-zinc-300 bg-white text-center w-full">
+        <NoResult
+          Icon={LuDoorOpen}
+          title="No joined rooms yet"
+          desc="Discover rooms and join one"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+        {data.map((room) => (
+          <RoomCard key={room.id} room={room} />
+        ))}
+      </section>
+
+      {total && (<Pagination page={pageNum} total={total} items={items} />)}
+    </>
+  );
+}
+
+
+export default async function Rooms({ searchParams, }: { searchParams: Promise<{ q?: string; page?: string, tab?: string }> }) {
+  let { q, page, tab = "suggestions" } = await searchParams;
   let pageNum = Math.max(1, Number(page) || 1)
   let items = 6;
   let response;
 
   try {
     //response = await API<any>("rooms", "GET");
-    response = await API<SearchRoomDto>(`rooms/search?q=${q}&page=${pageNum}`, "GET");
+    response = await API<SearchRoomDto>(`rooms/search?q=${encodeURIComponent(q ?? "")}&page=${pageNum}`, "GET");
   }
   catch (error) {
     if (isRedirectError(error)) throw error;
@@ -87,7 +179,8 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
       <hr className="border-gray-200" />
       <div className=" w-full h-full flex flex-col justify-between items-center gap-5">
         <div className="w-full flex flex-col justify-center items-center gap-5">
-          <SearchUser />
+          <SearchUser byWhat="name" />
+          {!q && <RoomTabs tab={tab} />}
           {q ? (
             data.length > 0 ? (
               <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
@@ -104,6 +197,10 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
                 />
               </div>
             )
+          ) : tab === "my" ? (
+            <MyRooms />
+          ) : tab === "joined" ? (
+            <JoinedRooms pageNum={pageNum} />
           ) : (
             <Suggestions />
           )}
