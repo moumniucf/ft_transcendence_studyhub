@@ -36,6 +36,7 @@ export default function SupportForm({ email }: { email: string }) {
           id="body"
           name="body"
           required
+          rows={8}
           maxLength={1500}
           placeholder="Describe your problem..."
           className={`py-2 rounded-md border border-gray-200 px-3 text-sm text-gray-900 outline-none focus:border-indigo-500`}
