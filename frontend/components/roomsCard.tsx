@@ -12,6 +12,7 @@ import { formatDistanceToNow } from 'date-fns';
 export default function RoomCard({ room }: any) {
     const isJoined = room.members.length > 0;
     const isOwner = room.isOwner;
+    console.log(isOwner);
 
     const route = useRouter();
     return (
