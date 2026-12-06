@@ -11,6 +11,8 @@ import { LuDoorOpen } from "react-icons/lu";
 import { SearchUser } from "../friends/search/AddFriends";
 import { RoomTabs } from "@/components/RoomTabs";
 
+const items = 6;
+
 async function Suggestions() {
   let response;
 
@@ -51,11 +53,11 @@ async function Suggestions() {
   );
 }
 
-async function MyRooms() {
+async function MyRooms({ pageNum }: { pageNum: number }) {
   let response;
 
   try {
-    response = await API<SearchRoomDto>(`rooms/my`, "GET");
+    response = await API<SearchRoomDto>(`rooms/my?page=${pageNum}`, "GET");
   } catch (error) {
     if (isRedirectError(error)) throw error;
     return <ErrorPage />;
@@ -67,8 +69,11 @@ async function MyRooms() {
     return <ErrorPage />;
   }
 
-  const { data } = response.data;
+  const { data, total } = response.data;
 
+  if (total && total > (pageNum - 1) * items === false) {
+    redirect("/rooms?tab=my&page=1");
+  }
   if (!data.length) {
     return (
       <div className="rounded-3xl border border-zinc-300 bg-white text-center w-full">
@@ -82,17 +87,28 @@ async function MyRooms() {
   }
 
   return (
-    <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
-      {data.map((room:any) => (
-        <RoomCard key={room.id} room={room} />
-      ))}
-    </section>
+    <div className="flex w-full flex-1 flex-col gap-5">
+      <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
+        {data.map((room) => (
+          <RoomCard key={room.id} room={room} />
+        ))}
+      </section>
+
+      {total > items && (
+        <div className="mt-auto flex w-full justify-center">
+          <Pagination
+            page={pageNum}
+            total={total}
+            items={items}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
 async function JoinedRooms({ pageNum }: { pageNum: number }) {
   let response;
-  const items = 6;
 
   try {
     response = await API<SearchRoomDto>(
@@ -130,15 +146,23 @@ async function JoinedRooms({ pageNum }: { pageNum: number }) {
   }
 
   return (
-    <>
+    <div className="flex w-full flex-1 flex-col gap-5">
       <section className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 lg:gap-6">
         {data.map((room) => (
           <RoomCard key={room.id} room={room} />
         ))}
       </section>
 
-      {total && (<Pagination page={pageNum} total={total} items={items} />)}
-    </>
+      {total > items && (
+        <div className="mt-auto flex w-full justify-center">
+          <Pagination
+            page={pageNum}
+            total={total}
+            items={items}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -146,7 +170,6 @@ async function JoinedRooms({ pageNum }: { pageNum: number }) {
 export default async function Rooms({ searchParams, }: { searchParams: Promise<{ q?: string; page?: string, tab?: string }> }) {
   let { q, page, tab = "suggestions" } = await searchParams;
   let pageNum = Math.max(1, Number(page) || 1)
-  let items = 6;
   let response;
 
   try {
@@ -177,7 +200,7 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
       </div>
       <hr className="border-gray-200" />
       <div className=" w-full h-full flex flex-col justify-between items-center gap-5">
-        <div className="w-full flex flex-col justify-center items-center gap-5">
+        <div className="w-full flex flex-1 flex-col items-center gap-5">
           <SearchUser byWhat="name" />
           {!q && <RoomTabs tab={tab} />}
           {q ? (
@@ -197,7 +220,7 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
               </div>
             )
           ) : tab === "my" ? (
-            <MyRooms />
+            <MyRooms pageNum={pageNum} />
           ) : tab === "joined" ? (
             <JoinedRooms pageNum={pageNum} />
           ) : (

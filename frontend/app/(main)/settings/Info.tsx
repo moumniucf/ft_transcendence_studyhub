@@ -96,7 +96,7 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 					disable={isLoading}
 					textColor="text-white"
 					bgColor="bg-(--specific-color)"
-					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
+					className="py-2 w-35 cursor-pointer hover:scale-95 hover:bg-(--hover-color) duration-300"
 				>
 					{isLoading ? (
 						<Loading justIcon={false} />

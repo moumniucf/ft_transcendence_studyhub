@@ -60,8 +60,7 @@ model FriendRequest {
 	senderId   String
 	sender     User   @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
 	receiver   User   @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
-
-  @@unique([senderId, receiverId], name: "pair")
+  pairKey    String @unique
 }
 
 model Friends {

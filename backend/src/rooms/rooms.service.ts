@@ -252,7 +252,7 @@ export class CreatRoomService {
 					},
 				},
 			},
-			orderBy: { id: "asc" },
+			orderBy: { createdAt: "desc" },
 			skip,
 			take: n,
 		});
@@ -263,7 +263,14 @@ export class CreatRoomService {
 		return { data, total };
 	}
 
-	async getMyRooms(userId: string) {
+	async getMyRooms(userId: string, page: number) {
+		if (page <= 0)
+			throw new BadRequestException({
+				code: "invalid_queries",
+				message: "Validation failed (must be greater than 0)",
+			});
+		const n = 6;
+		const skip = (page - 1) * n;
 		const res = await this.prisma.room.findMany({
 			where: { ownerId: userId },
 			include: {
@@ -288,11 +295,14 @@ export class CreatRoomService {
 				},
 			},
 			orderBy: { createdAt: "desc" },
+			skip,
+			take: n,
 		});
+		const total = await this.prisma.room.count({ where: { ownerId: userId } });
 		const data = [
 			...res.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
 		];
-		return { data };
+		return { data, total };
 	}
 
 	async suggestions(userId: string) {
