@@ -229,7 +229,7 @@ export class CreatRoomService {
 		const joined = {
 			members: { some: { userId, isJoined: true } },
 		};
-		const data = await this.prisma.room.findMany({
+		const res = await this.prisma.room.findMany({
 			where: joined,
 			include: {
 				members: {
@@ -257,11 +257,14 @@ export class CreatRoomService {
 			take: n,
 		});
 		const total = await this.prisma.room.count({ where: joined });
+		const data = [
+			...res.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+		];
 		return { data, total };
 	}
 
 	async getMyRooms(userId: string) {
-		const data = await this.prisma.room.findMany({
+		const res = await this.prisma.room.findMany({
 			where: { ownerId: userId },
 			include: {
 				members: {
@@ -286,6 +289,9 @@ export class CreatRoomService {
 			},
 			orderBy: { createdAt: "desc" },
 		});
+		const data = [
+			...res.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+		];
 		return { data };
 	}
 
