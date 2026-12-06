@@ -18,14 +18,14 @@ export default function RoomCard({ room }: any) {
         <>
             <Card className={`flex flex-col justify-between gap-4 border border-gray-200! ring-0 shadow-sm w-full h-full max-w-sm rounded-2xl justify-self-center p-6 bg-white hover:text-indigo-600 ${isJoined ? "cursor-pointer" : "cursor-not-allowed"}`} onClick={() => isJoined && route.push(`/rooms/${room.id}`)}>
                 <CardHeader className="justify-between flex flex-row items-center gap-2 p-0 font-bold">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F39F6]">
                             <BookOpen className="h-5 w-5" />
                         </div>
-                        <span className="truncate font-bold">{room.name}</span>
+                        <span title={room.name} className="truncate font-bold">{room.name}</span>
                     </div>
-                    <div className="flex justify-center ">
-                        {isJoined ? (<Badge className="rounded-full h-4 w-20 border-[#C6D2FF] bg-[#EEF2FF] text-[#4F39F6]">Joined</Badge>) : ""}
+                    <div className="shrink-0">
+                        {isJoined && (<Badge className="rounded-full h-5  border-[#C6D2FF] bg-[#EEF2FF] text-[#4F39F6]">Joined</Badge>)}
                     </div>
                 </CardHeader>
                 <CardContent className="p-0">
