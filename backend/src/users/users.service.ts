@@ -1,12 +1,12 @@
 import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  Logger,
-  NotFoundException,
-  UnauthorizedException,
-  UnsupportedMediaTypeException,
+	BadRequestException,
+	ConflictException,
+	ForbiddenException,
+	Injectable,
+	Logger,
+	NotFoundException,
+	UnauthorizedException,
+	UnsupportedMediaTypeException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
@@ -354,6 +354,16 @@ export class UsersService {
         this.logger.error(`Failed to delete avatar: ${basename(avatar)}`, error);
       }
     }
+
+		for (const room of rooms)
+		{
+			await this.prisma.chat.delete({
+				where: {
+						id: room.chatId,
+				},
+			});
+		}
+		
     return { message: "User deleted" };
   }
 

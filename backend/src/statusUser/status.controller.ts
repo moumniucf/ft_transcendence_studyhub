@@ -11,7 +11,7 @@ export class StatusController{
 
     @Get('/status/:UserId')
     getStatus(
-        @Param() id: string
+        @Param('userId') id: string
     ) {
         return this.statusService.getStatus(id);
     }

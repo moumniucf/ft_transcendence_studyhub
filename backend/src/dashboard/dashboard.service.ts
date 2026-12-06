@@ -22,7 +22,9 @@ export class DashboardService {
 		let totalSeconds = 0;
 		const weekStart = this.getStartOfWeek();
 		const weekEnd = new Date(weekStart);
-		weekEnd.setUTCDate(weekStart.getDate() + 7);
+		weekEnd.setUTCDate(weekStart.getUTCDate() + 7);
+
+		console.log("JoinedAt: ", joinedAt);
 
 		const current = new Date(joinedAt);
 		const endTime = new Date(leftedAt);

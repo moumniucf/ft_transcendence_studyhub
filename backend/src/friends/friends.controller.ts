@@ -5,7 +5,7 @@ import { ApiResponse } from "@nestjs/swagger";
 import { FriendsDto } from "./dtos/friends.dto.js";
 import { GetUsersResDto, TotalUsersResDto } from "../users/dtos/get-users.dto.js";
 import { StatusService } from "../statusUser/status.service.js";
-import { MessagesService } from "../chat/messages.service.js";
+import { MessagesService } from "../chat/chat.service.js";
 import { freemem } from "os";
 
 @Controller()
