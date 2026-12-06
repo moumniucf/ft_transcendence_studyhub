@@ -8,6 +8,7 @@ export type SocketStatus =
     | "connecting"
     | "connected"
     | "disconnected"
+    | "reconnecting"
     | "error";
 
 interface SocketContextType {

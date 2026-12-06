@@ -119,5 +119,5 @@ export async function registerAction(_state: registerState, formData: FormData) 
     sameSite: "lax",
   });
   
-  redirect("/dashboard");
+    redirect("/dashboard?toast=registered");
 }

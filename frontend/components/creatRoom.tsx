@@ -22,6 +22,8 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
 import { ErrorToaster, SuccessToaster } from './Toasts';
 import { ErrorCode } from '@/lib/types';
+import { socket } from '@/lib/socket/socket';
+import { CHAT_EVENTS } from './chat/types.chat';
 
 const categories = [
     "Computer Science",
@@ -105,12 +107,13 @@ export default function CreateRoom() {
             setOpen(false);
             router.refresh();
             SuccessToaster("Room Created Successfully");
+            socket.emit(CHAT_EVENTS.ROOM_JOIN, response.data.chatId);
             resetStat();
         }
     }
     return (<>
         <Dialog open={open} onOpenChange={setOpen} >
-            <DialogTrigger render={<Button className="h-10 w-50 bg-[#615fff] text-white font-medium">+ New room</Button>} />
+            <DialogTrigger render={<Button className="h-10 shrink-0 rounded-xl bg-[#615fff] px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New room</Button>} />
             <DialogContent className="w-md bg-white">
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <DialogHeader>
@@ -118,7 +121,7 @@ export default function CreateRoom() {
                     </DialogHeader>
                     <div className="space-y-2">
                         <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
-                        <Input maxLength={20} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
+                        <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
                     </div>
                     <div>
                         <p className="font-semibold text-gray-900" >Description</p>
@@ -138,7 +141,7 @@ export default function CreateRoom() {
                         </SelectContent>
                     </Select>
                     <div className="flex justify-center">
-                        <Button className=" w-60 bg-[#615fff] text-white" disabled={IsLoading || !roomName.trim() || !category} type="submit">Create Room</Button>
+                        <Button className="w-60 bg-[#615fff] text-white" disabled={IsLoading || !roomName.trim() || !category} type="submit">Create Room</Button>
                     </div>
                 </form>
             </DialogContent>

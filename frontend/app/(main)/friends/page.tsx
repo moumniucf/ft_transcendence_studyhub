@@ -7,6 +7,8 @@ import ErrorPage from "@/components/error-page";
 import { API } from "@/lib/getAPI";
 import { NoResult } from "../../../components/NoResult";
 import { LuUsersRound } from "react-icons/lu";
+import Link from "next/link";
+import { IoSearch } from "react-icons/io5";
 
 export default async function FriendsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page } = await searchParams;
@@ -56,11 +58,20 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
   //if (!data.length) return <NoResult message="You have no friends" />;
   if (!data.length) {
     return (
-      <NoResult
-        Icon={LuUsersRound}
-        title="No friends yet"
-        desc="Find other students and study together"
-      />
+      <div className="flex flex-col justify-center items-center">
+        <NoResult
+          Icon={LuUsersRound}
+          title="No friends yet"
+          desc="Find other students and study together"
+        />
+        <Link
+          href={"/friends/search"}
+          className="bg-(--specific-color) p-3 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.5"
+        >
+          <IoSearch size={20} />
+          Find peoples
+        </Link>
+      </div>
     )
   }
 

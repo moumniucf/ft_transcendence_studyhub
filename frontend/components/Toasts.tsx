@@ -2,9 +2,10 @@ import { toast } from 'sonner';
 import { MdCancel } from "react-icons/md";
 import Button from './button';
 
-export function SuccessToaster(message: string) {
+export function SuccessToaster(message: string, id?: string) {
 	toast.success(message, {
 		toasterId: "toastNormal",
+		id: id
 	});
 }
 

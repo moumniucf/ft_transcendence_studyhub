@@ -52,8 +52,6 @@ export default function NoteEditor({
 
     if (!res.ok) {
       ErrorToaster(res.error.message);
-      const str: string = (res.error.details && res.error.details[0]) || ""
-      ErrorToaster(str);
       return;
     }
 
@@ -75,8 +73,6 @@ export default function NoteEditor({
 
     if (!res.ok) {
       ErrorToaster(res.error.message);
-      const str: string = (res.error.details && res.error.details[0]) || ""
-      ErrorToaster(str);
       return;
     }
 

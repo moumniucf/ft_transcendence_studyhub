@@ -142,26 +142,6 @@ export class MessagesService
 		return conversations;
 	}
 
-	async getUserChats(userId: string)
-	{
-		let UserChat = await this.prisma.chat.findMany({
-			where: {
-				participants: {
-					some: { userId: userId }
-				}
-			},
-			include: {
-				participants: { include : { user: true } },
-				lastMessage: true,
-				room: true,
-			},
-			orderBy: {
-				createdAt: 'desc'
-			}
-		});
-		return UserChat;
-	}
-
 	async validateParticipant(userId: string, chatId: string): Promise<boolean>
 	{
 		const participant =  await this.prisma.chatParticipant.findUnique({
@@ -175,46 +155,42 @@ export class MessagesService
 
 	async saveMessage(chatId: string, senderId: string, text: string)
 	{
-		const Message = await this.prisma.message.create({
-			data: {
-				text: text,
-				chatId: chatId,
-				senderId: senderId,
-			},
-			select: {
-				sender: {
-					select: {
-						id: true,
-						fullname: true,
-						username: true,
-						avatar: true,
-					}
+
+		return this.prisma.$transaction(async (transaction) => {
+			
+			const Message = await transaction.message.create({
+
+				data: {
+					text: text,
+					chatId: chatId,
+					senderId: senderId,
 				},
-				id: true,
-				text: true,
-				createdAt: true,
-				chatId: true,
-			},
+				select: {
+					sender: {
+						select: {
+							id: true,
+							fullname: true,
+							username: true,
+							avatar: true,
+						}
+					},
+					id: true,
+					text: true,
+					createdAt: true,
+					chatId: true,
+				}
+			});
+			
+
+			await transaction.chat.update({
+				where: { id: chatId},
+				data: { lastMessageId: Message.id}
+			});
+
+			return Message;
+
 		});
-
-		// TODO: Use an interactive Prisma transaction ($transaction)
-		// to make message creation and lastMessageId update atomic.
-		//
-		// Problem: If message.create() succeeds but chat.update() fails,
-		// the message remains stored while lastMessageId is outdated.
-		//
-		// Fix:
-		// - Execute both operations inside the same transaction using tx.
-		// - Roll back all changes if either operation fails.
-		// - Return the message only after the transaction succeeds.
-		// - Emit the Socket event only after a successful commit.
-
-		await this.prisma.chat.update({
-			where: { id: chatId},
-			data: { lastMessageId: Message.id}
-		});
-
-		return Message;
+		
 	}
 
 	async getLastMessage(chatId: string): Promise<Message | null> {
@@ -330,7 +306,6 @@ export class MessagesService
 		const participants = await this.prisma.chatParticipant.findMany({
 			where: { userId,
 				chat: {
-					type: 'DIRECT',
 					participants: {
 						some: {
 							userId: { not: userId},
@@ -450,41 +425,5 @@ export class MessagesService
 		});
 	}
 
-	// async geChatFriend(userOneId: string, userTwoId: string)
-	// {
-	// 	const chat = await this.prisma.chat.findFirst({
-	// 	where: {
-	// 		type: 'DIRECT',
-	// 		participants: {
-	// 		every: {
-	// 			userId: { in: [userOneId, userTwoId] }
-	// 		},
-	// 		},
-	// 		AND: [
-	// 		{ participants: { some: { userId: userOneId } } },
-	// 		{ participants: { some: { userId: userTwoId } } }
-	// 		]
-	// 	}
-	// 	});
-	// }
-
-
-
-	// async findByRoom(limit: number, roomId: string, before?: string) {
-	//     const messages = await this.prisma.chat.findMany({
-	//         where: { roomId },
-	//         select: { id: true, senderId: true, text: true, createdAt: true },
-	//         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-	//         take: limit,
-	//         ...(before && { cursor: { id: before }, skip: 1 }),
-	//     });
-	//     return messages.reverse();
-	// }
-
-	// async getUserRoomIds(userId: string) : Promise<string[]> {
-		
-	//     const roomsId = await this.prisma.chat.
-		
-	//     return [];
-	// }
+	
 }

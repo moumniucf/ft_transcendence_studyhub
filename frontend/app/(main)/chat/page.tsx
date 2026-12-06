@@ -35,7 +35,6 @@ export default function ChatPage() {
 	const [chatId, setChatId] = useState<string | null>(null);
 	const {friends, setFriends} = useFriends();
 
-
 	useEffect(() => {
 		if (!ID)
 			return;

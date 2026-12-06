@@ -31,8 +31,7 @@ export default function Page() {
         </h1>
         <p className="max-w-xl py-4 text-gray-500 leading-relaxed">
           StudyHub brings your study group into one workspace.
-          Share notes in real time, chat, exchange files,
-          and stay organized — all in one place.
+          Share notes, chat, exchange files, and stay organized — all in one place.
         </p>
         <div className="flex flex-col py-4 sm:flex-row gap-3 justify-center">
           <LandingButton href="/register" h="h-10" px="px-6">
@@ -84,11 +83,11 @@ export default function Page() {
       <footer className="border-t border-gray-100 py-6 px-4 sm:px-6">
         <div className="flex flex-col gap-2 items-center justify-center text-xs">
           <nav className="flex gap-1 text-gray-600">
-            <Link href="#" className="hover:text-gray-900">Privacy Policy</Link>
+            <Link href="/privacy" className="hover:text-gray-900">Privacy Policy</Link>
             ·
-            <Link href="#" className="hover:text-gray-900">Terms of Service</Link>
+            <Link href="/terms" className="hover:text-gray-900">Terms of Service</Link>
             ·
-            <Link href="#" className="hover:text-gray-900">Contact</Link>
+            <Link href="/support" className="hover:text-gray-900">Contact</Link>
           </nav>
           <p className="text-gray-400">
             © 2026 StudyHub. All rights reserved.

@@ -297,14 +297,10 @@ export class UsersService {
     const user = await this.findById(id);
 
     if (user.isBlocked === isBlocked)
-      return {
-        message: isBlocked ? "User already blocked" : "User already not blocked",
-      };
+      throw new ConflictException(isBlocked ? "User already blocked" : "User already not blocked");
 
     if (user.role === Role.OWNER || (currentRole !== Role.OWNER && user.role === Role.ADMIN))
-      return {
-        message: "You don't have permission to block this user's",
-      };
+      throw new ForbiddenException("You don't have permission to block this user");
 
     try {
       await this.prisma.user.update({
