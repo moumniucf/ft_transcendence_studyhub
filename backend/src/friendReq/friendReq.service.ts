@@ -40,11 +40,29 @@ export class FriendReqService {
 		const allowRole = sender?.role === "USER" ? "USER" : ["USER", "ADMIN"];
 		if (!allowRole.includes(receiver.role)) throw new ForbiddenException({ code: ErrorCode.FORBIDDEN, message: "You cannot send a friend request to this user" });
 
-		let result = await this.countFriendRequest(receiverId, senderId)
-		if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
+		// let result = await this.countFriendRequest(receiverId, senderId)
+		// if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
 
-		result = await this.countFriends(receiverId, senderId);
-		if (result) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
+		const isFriend = await this.countFriends(receiverId, senderId);
+		if (isFriend) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
+
+		// طلب أرسلته أنا (مكرر)
+		const sent = await this.prisma.friendRequest.findUnique({
+			where: { pair: { senderId, receiverId } },
+		});
+		if (sent)
+			throw new BadRequestException({ code: "request_exist", message: "You already sent a request" });
+
+		// طلب أرسله هو إليّ (معاكس)
+		const received = await this.prisma.friendRequest.findUnique({
+			where: { pair: { senderId: receiverId, receiverId: senderId } },
+		});
+		if (received)
+			throw new BadRequestException({
+				code: "request_exist",
+				message: "This user already sent you a request. Accept it from the requests page",
+			});
+
 
 		await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
 		await this.prisma.friendRequest.create({ data: { senderId, receiverId } });

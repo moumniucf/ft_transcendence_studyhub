@@ -12,8 +12,18 @@ import { UserInfo } from "../UserInfo";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { API } from "@/lib/getAPI";
 import { Loading } from "@/components/loading";
+import { useEffect } from "react";
+import { useFriendReq } from "@/hooks/use-friendReq";
 
-//! can merged with one function
+export default function ClearFriendReqNotification() {
+    const { setHasNotification } = useFriendReq();
+
+    useEffect(() => {
+        setHasNotification(false);
+    }, [setHasNotification]);
+
+    return null;
+}
 
 async function handleFriendRequest(path: string, method: string) {
 	let res;

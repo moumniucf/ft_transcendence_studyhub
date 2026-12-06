@@ -81,6 +81,10 @@ export class AuthController {
       path: "/"
     })
 
-    return { url: this.configService.getOrThrow("TRUE_REDIRECT_URL")};
+    const url = new URL(this.configService.getOrThrow<string>("TRUE_REDIRECT_URL"));
+    if (data.created)
+      url.searchParams.set("toast", "registered");
+
+    return { url: url.toString() }
   }
 }

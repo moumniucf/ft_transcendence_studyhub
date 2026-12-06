@@ -1,4 +1,4 @@
-import { FriendReqCard } from "./FriendReqCard";
+import ClearFriendReqNotification, { FriendReqCard } from "./FriendReqCard";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/Pagination";
 import { ErrorCode, FriendReqDto, TotalDto } from "@/lib/types";
@@ -7,6 +7,8 @@ import ErrorPage from "@/components/error-page";
 import { API } from "@/lib/getAPI";
 import { NoResult } from "../../../../components/NoResult";
 import { LuUsersRound } from "react-icons/lu";
+import Link from "next/link";
+import { IoSearch } from "react-icons/io5";
 
 export default async function Requests({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
 
@@ -44,16 +46,27 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 
 	if (!data.length) {
 		return (
-			<NoResult
-				Icon={LuUsersRound}
-				title="No pending requests"
-				desc="You don't have any friend requests at the moment"
-			/>
+			<div className="flex flex-col justify-center items-center">
+				<ClearFriendReqNotification />
+				<NoResult
+					Icon={LuUsersRound}
+					title="No pending requests"
+					desc="You don't have any friend requests at the moment"
+				/>
+				<Link
+					href={"/friends/search"}
+					className="bg-(--specific-color) p-3 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.5"
+				>
+					<IoSearch size={20} />
+					Find peoples
+				</Link>
+			</div>
 		)
 	}
 	// return <NoResult message="No pending requests" />
 	return (
 		<div className="h-full w-full flex flex-col justify-between items-center">
+			<ClearFriendReqNotification />
 			<ul className="py-3 w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
 				{data.map((item) => (
 					<FriendReqCard item={item} key={item.id} />

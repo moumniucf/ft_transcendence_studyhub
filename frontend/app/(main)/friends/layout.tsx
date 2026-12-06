@@ -1,5 +1,6 @@
 'use client';
 
+import { useFriendReq } from "@/hooks/use-friendReq";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +20,7 @@ function StaticFriendPage() {
 		}
 	];
 	const currentPathName = usePathname();
+	const { hasNotification } = useFriendReq();
 	return (
 		<>
 			<h1 className="w-full max-md:text-3xl text-4xl font-semibold">Friends</h1>
@@ -26,9 +28,12 @@ function StaticFriendPage() {
 				{Path.map(i => (
 					<Link
 						key={i.name}
-						className={`max-md:text-[12px] py-3 px-2 text-center ${currentPathName === i.path ? 'text-(--specific-color) border-b-[3px] border-solid border-(--specific-color)' : 'hover:text-black text-[#687690]'}`}
+						className={`relative max-md:text-[12px] py-3 px-2 text-center ${currentPathName === i.path ? 'text-(--specific-color) border-b-[3px] border-solid border-(--specific-color)' : 'hover:text-black text-[#687690]'}`}
 						href={i.path} >
 						{i.name}
+						{hasNotification && i.path === "/friends/requests" &&
+							<span className="absolute top-0 right-0 size-2 rounded-full bg-(--specific-color)" />
+						}
 					</Link>
 				))}
 			</div>

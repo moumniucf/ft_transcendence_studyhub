@@ -16,6 +16,7 @@ export class DashboardService {
 	}
 
 	async calculeHours(joinedAt: Date, leftedAt: Date, userID: string) {
+		
 		const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 		const days = { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 }
 		let totalSeconds = 0;

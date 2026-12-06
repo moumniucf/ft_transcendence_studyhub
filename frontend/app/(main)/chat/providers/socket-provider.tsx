@@ -10,41 +10,54 @@ import { Message } from "@/lib/types";
 
 export default function SocketProvider({children}: {children: React.ReactNode})
 {
-    const router = useRouter();
-    const [status, setStatus] = useState<SocketStatus>("connecting");
+	const router = useRouter();
+	const [status, setStatus] = useState<SocketStatus>("connecting");
 
-    useEffect(() => {
-        socket.connect();
-        
-        const handleConnection =  () => {
+	useEffect(() => {
 
-            setStatus('connected');
-        };
+		socket.connect();
+		
+		const handleConnection =  () => {
 
-        const handleDisconnection = async (reason: string) => {
-            
-            setStatus('disconnected');
+			setStatus('connected');
+		};
 
-        }
+		const handleDisconnection = async (reason: string) => {
+			
+			setStatus('disconnected');
 
-        const handleConnectError = (err: Error) => {
-            setStatus('error');
-            router.push('/logout');
-        };
+		}
 
-        socket.on('connect', handleConnection);
-        socket.on('disconnect', handleDisconnection);
-        socket.on('connect_error', handleConnectError);
+		const handleConnectError = (err: Error) => {
+			setStatus('error');
+		};
 
-        return (() => {
-            socket.disconnect();
-            socket.off('connect', handleConnection);
-            socket.off('disconnect', handleDisconnection);
-            socket.off('connect_error', handleConnectError);
-        });
-    }, []);
+		const handleReconnectAttempt = () => {
+			setStatus("reconnecting");
+		};
 
-    return (<SocketContext.Provider value={{status, socket}}>
-        {children}
-    </SocketContext.Provider>);
+
+		socket.on('connect', handleConnection);
+		socket.on('disconnect', handleDisconnection);
+		socket.on('connect_error', handleConnectError);
+		socket.io.on(
+			"reconnect_attempt",
+			handleReconnectAttempt
+		);
+
+		return (() => {
+			socket.disconnect();
+			socket.off('connect', handleConnection);
+			socket.off('disconnect', handleDisconnection);
+			socket.off('connect_error', handleConnectError);
+			socket.io.off(
+				"reconnect_attempt",
+				handleReconnectAttempt
+			);
+		});
+	}, []);
+
+	return (<SocketContext.Provider value={{status, socket}}>
+		{children}
+	</SocketContext.Provider>);
 }
