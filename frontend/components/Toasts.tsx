@@ -31,7 +31,7 @@ export function InfoToaster(message: string) {
 export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () => Promise<boolean>, successMessage: string) {
 	const id = toast(message, {
 		classNames: {
-			toast: "!border-(--light-mode) !bg-(--light-mode) !block !mt-5 !mx-5",
+			toast: "!border-white !bg-white !block !mt-5 !mx-5",
 			title: "!font-semibold !mb-20",
 		},
 		toasterId: "toastConfirm",
@@ -45,7 +45,7 @@ export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () 
 				}}
 				bgColor='bg-(--specific-color)'
 				textColor='text-white'
-				className='absolute right-4 bottom-4 px-5 self-end cursor-pointer duration-300 hover:scale-95 border-(--specific-color)'
+				className='absolute right-4 bottom-4 px-5 self-end cursor-pointer duration-300 hover:scale-95 hover:bg-(--hover-color) border-(--specific-color)'
 			>
 				confirm
 			</Button>
@@ -55,7 +55,7 @@ export function ConfirmToaster(message: string = "Are you sure?", onConfirm: () 
 				onClick={() => {
 					toast.dismiss(id)
 				}}
-				bgColor='bg-(--light-mode)'
+				bgColor='bg-white'
 				textColor='text-black'
 				className='absolute right-30 bottom-4 px-5 self-end cursor-pointer duration-300 hover:scale-95 border-black'
 			>

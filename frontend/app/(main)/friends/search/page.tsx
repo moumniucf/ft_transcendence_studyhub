@@ -13,7 +13,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 
 	let res;
 	try {
-		res = await API<SearchDto>(`users?q=${query}&page=${page}`, "GET");
+		res = await API<SearchDto>(`users?q=${encodeURIComponent(query??"")}&page=${page}`, "GET");
 	}
 	catch (error) {
 		if (isRedirectError(error)) throw error;
@@ -110,7 +110,7 @@ export default async function Search({ searchParams, }: { searchParams: Promise<
 	const { total } = res.data;
 	return (
 		<>
-			<SearchUser />
+			<SearchUser byWhat="username"/>
 			<div className="h-full w-full flex flex-col justify-between items-center">
 				{q ? <Users query={q} page={pageNum} total={total} /> : <Suggestions />}
 				{q && total ? <Pagination page={pageNum} total={total} items={12} /> : null}

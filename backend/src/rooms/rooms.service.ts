@@ -18,7 +18,7 @@ export class CreatRoomService {
 		private prisma: PrismaService,
 		private readonly filesService: FilesService,
 		private readonly activity: ActivityLogsService,
-	) {}
+	) { }
 
 	async creatroom(userId: string, dto: CreatRoomDto) {
 		const roomcount = await this.prisma.room.count({
@@ -218,6 +218,93 @@ export class CreatRoomService {
 		return { data, total };
 	}
 
+	async getJoinedRooms(userId: string, page: number) {
+		if (page <= 0)
+			throw new BadRequestException({
+				code: "invalid_queries",
+				message: "Validation failed (must be greater than 0)",
+			});
+		const n = 6;
+		const skip = (page - 1) * n;
+		const joined = {
+			members: { some: { userId, isJoined: true } },
+		};
+		const res = await this.prisma.room.findMany({
+			where: joined,
+			include: {
+				members: {
+					where: {
+						isJoined: true,
+						userId: userId,
+					},
+					select: {
+						isJoined: true,
+						userId: true,
+					},
+				},
+				_count: {
+					select: {
+						members: {
+							where: {
+								isJoined: true,
+							},
+						},
+					},
+				},
+			},
+			orderBy: { createdAt: "desc" },
+			skip,
+			take: n,
+		});
+		const total = await this.prisma.room.count({ where: joined });
+		const data = [
+			...res.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+		];
+		return { data, total };
+	}
+
+	async getMyRooms(userId: string, page: number) {
+		if (page <= 0)
+			throw new BadRequestException({
+				code: "invalid_queries",
+				message: "Validation failed (must be greater than 0)",
+			});
+		const n = 6;
+		const skip = (page - 1) * n;
+		const res = await this.prisma.room.findMany({
+			where: { ownerId: userId },
+			include: {
+				members: {
+					where: {
+						isJoined: true,
+						userId: userId,
+					},
+					select: {
+						isJoined: true,
+						userId: true,
+					},
+				},
+				_count: {
+					select: {
+						members: {
+							where: {
+								isJoined: true,
+							},
+						},
+					},
+				},
+			},
+			orderBy: { createdAt: "desc" },
+			skip,
+			take: n,
+		});
+		const total = await this.prisma.room.count({ where: { ownerId: userId } });
+		const data = [
+			...res.map((room) => ({ ...room, isOwner: room.ownerId === userId })),
+		];
+		return { data, total };
+	}
+
 	async suggestions(userId: string) {
 		const notJoined = { members: { none: { userId } } };
 		const count = await this.prisma.room.count({ where: notJoined });
@@ -275,7 +362,7 @@ export class CreatRoomService {
 
 		return data;
 	}
-	
+
 	async deleteroom(id: string, userId: string) {
 		const room = await this.prisma.room.findUnique({ where: { id } });
 		if (!room) throw new NotFoundException("Room not found");
@@ -286,12 +373,12 @@ export class CreatRoomService {
 			});
 
 		const storageKeys = await this.filesService.getRoomFileStorageKeys(id);
-		const deletedRoom = await this.prisma.room.delete({ where: { id }, select: { chatId: true }});
+		const deletedRoom = await this.prisma.room.delete({ where: { id }, select: { chatId: true } });
 
 		await this.prisma.chat.delete({
-				where: {
-						id: room.chatId,
-				},
+			where: {
+				id: room.chatId,
+			},
 		});
 
 		await this.filesService.removePhysicalFiles(storageKeys);
@@ -323,7 +410,7 @@ export class CreatRoomService {
 				});
 			}
 		}
-		
+
 		const dataDelete = await this.prisma.members.delete({
 			where: { id: existing.id },
 			select: {

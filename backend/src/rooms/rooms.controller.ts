@@ -23,6 +23,24 @@ export class RoomsController {
         return this.roomsService.getAllRoomsByQuery(userId, q, page);
     }
 
+    @Get("joined")
+    @ApiResponse({ type: SearchRoomDto })
+    getJoinedRooms(
+        @User("id") userId: string,
+        @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    ) {
+        return this.roomsService.getJoinedRooms(userId, page);
+    }
+
+    @Get("my")
+    @ApiResponse({ type: SearchRoomDto })
+    getMyRooms(
+        @User("id") userId: string,
+        @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    ) {
+        return this.roomsService.getMyRooms(userId, page);
+    }
+
     @Get("suggestions")
     @ApiResponse({ type: SearchRoomDto })
     suggestions(@User('id') userId: string) {
@@ -46,7 +64,7 @@ export class RoomsController {
         return this.roomsService.leaveRoom(roomId, userId);
     }
     @Get(":id/chats")
-    getUserJoinedChatIds(@User("id") userId:string){
+    getUserJoinedChatIds(@User("id") userId: string) {
         return this.roomsService.getUserJoinedChatIds(userId);
     }
     @Patch(":id")

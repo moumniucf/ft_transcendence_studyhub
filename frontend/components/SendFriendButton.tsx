@@ -46,7 +46,7 @@ export function SendFriendButton({ id, full }: { id: string, full: boolean }) {
 		<button
 			disabled={isLoading}
 			onClick={handleSendFriend}
-			className={`${full ? 'max-md:w-full': ''} bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.25`}
+			className={`${full ? 'max-md:w-full': ''} bg-(--specific-color) py-3 w-25 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:bg-(--hover-color) flex justify-center items-center gap-x-1.25`}
 		>
 			{isLoading ? (
 				<Loading justIcon={false} />
