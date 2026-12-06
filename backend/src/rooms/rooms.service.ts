@@ -21,10 +21,6 @@ export class CreatRoomService {
 	) { }
 
 	async creatroom(userId: string, dto: CreatRoomDto) {
-		const roomcount = await this.prisma.room.count({
-			where: { ownerId: userId },
-		});
-		if (roomcount >= 5) throw new ForbiddenException({ code: "MAX_ROOM" });
 		const room = await this.prisma.room.create({
 			data: {
 				name: dto.name,

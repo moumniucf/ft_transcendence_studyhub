@@ -17,7 +17,6 @@ async function Suggestions() {
   let response;
 
   try {
-    //response = await API<any>("rooms", "GET");
     response = await API<SearchRoomDto>(`rooms/suggestions`, "GET");
   }
   catch (error) {

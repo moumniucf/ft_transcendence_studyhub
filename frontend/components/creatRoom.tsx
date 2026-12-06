@@ -88,14 +88,6 @@ export default function CreateRoom() {
                     }
                 }
             }
-            else if (response.error.code == "MAX_ROOM")
-            {
-                ErrorToaster("You can only create up to 7 rooms");
-                router.refresh();
-                setOpen(false);
-                resetStat();
-                return ;
-            }
             else
             {
                 ErrorToaster("Oops! Something went wrong");
@@ -113,7 +105,7 @@ export default function CreateRoom() {
     }
     return (<>
         <Dialog open={open} onOpenChange={setOpen} >
-            <DialogTrigger render={<Button className="h-10 shrink-0 rounded-xl bg-[#615fff] px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New room</Button>} />
+            <DialogTrigger render={<Button className="h-10 shrink-0 rounded-lg bg-indigo-500 hover:bg-indigo-600 px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New room</Button>} />
             <DialogContent className="w-md bg-white">
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <DialogHeader>
@@ -121,11 +113,11 @@ export default function CreateRoom() {
                     </DialogHeader>
                     <div className="space-y-2">
                         <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
-                        <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
+                        <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-indigo-500" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
                     </div>
                     <div>
                         <p className="font-semibold text-gray-900" >Description</p>
-                        <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?' />
+                        <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-indigo-500" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?' />
                     </div>
                     <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
                     <Select value={category} onValueChange={(value) => setCategory(value)}>
@@ -135,7 +127,7 @@ export default function CreateRoom() {
                         <SelectContent className="rounded-lg border border-gray-300 bg-white">
                             <SelectGroup>
                                 {
-                                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{CATEGORY}</SelectItem>))
+                                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-indigo-500 hover:text-white">{CATEGORY}</SelectItem>))
                                 }
                             </SelectGroup>
                         </SelectContent>
