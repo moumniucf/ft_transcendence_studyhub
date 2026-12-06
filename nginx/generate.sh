@@ -12,7 +12,8 @@ then
     openssl req -x509 -nodes -days 365 \
         -subj "/CN=localhost" \
         -keyout ./ssl/server.key \
-        -out ./ssl/server.crt
+        -out ./ssl/server.crt \
+        -addext "subjectAltName=DNS:localhost"
 fi
 
 echo "[OK] SSL certificate and private key are ready."

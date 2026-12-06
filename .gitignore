@@ -2,3 +2,5 @@
 nginx/ssl/
 tmp
 .vscode
+*.tmp
+setup.sh
