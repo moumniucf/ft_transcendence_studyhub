@@ -66,7 +66,7 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
         />
         <Link
           href={"/friends/search"}
-          className="bg-(--specific-color) p-3 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:opacity-80 flex justify-center items-center gap-x-1.5"
+          className="bg-(--specific-color) p-3 rounded-md text-white cursor-pointer duration-200 hover:scale-95 hover:bg-(--hover-color) flex justify-center items-center gap-x-1.5"
         >
           <IoSearch size={20} />
           Find peoples

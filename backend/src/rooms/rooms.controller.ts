@@ -34,8 +34,11 @@ export class RoomsController {
 
     @Get("my")
     @ApiResponse({ type: SearchRoomDto })
-    getMyRooms(@User("id") userId: string) {
-        return this.roomsService.getMyRooms(userId);
+    getMyRooms(
+        @User("id") userId: string,
+        @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    ) {
+        return this.roomsService.getMyRooms(userId, page);
     }
 
     @Get("suggestions")
