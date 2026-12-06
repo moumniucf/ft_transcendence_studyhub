@@ -25,7 +25,7 @@ export function AddFriendCard({ item }: { item: UserInfoSearch }) {
 	);
 }
 
-export function SearchUser() {
+export function SearchUser({ byWhat }: { byWhat: string }) {
 	const searchParams = useSearchParams();
 	const pathname = usePathname();
 	const { replace } = useRouter();
@@ -51,7 +51,7 @@ export function SearchUser() {
 			<input
 				className="w-full max-md:text-[12px] text-[16px] py-2.5 px-10 rounded-md border-solid border border-[#afbcdb] outline-none bg-white placeholder:text-[#8d9ab3]"
 				maxLength={50}
-				placeholder="Search by username"
+				placeholder={`Search by ${byWhat}`}
 				onChange={(e) => {
 					handleSearch(e.target.value);
 				}}

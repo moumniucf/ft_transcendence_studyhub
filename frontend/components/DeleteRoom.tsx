@@ -43,12 +43,12 @@ export default function DeleteRoomDialog({ room }: any) {
     return (
         <>
             <Dialog>
-                <DialogTrigger render={<Button onClick={(e:React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-xl border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete Room </Button>} />
+                <DialogTrigger render={<Button onClick={(e:React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-lg border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete </Button>} />
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle className="font-bold text-gray-800 flex justify-center" >Are you sure ?</DialogTitle>
                     </DialogHeader>
-                    <DialogTrigger render={<Button onClick={deleteroom} className="w-full rounded-xl border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete Room </Button>} />
+                    <DialogTrigger render={<Button onClick={deleteroom} className="w-full rounded-lg border border-red-500  px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete Room </Button>} />
                 </DialogContent>
             </Dialog>
         </>)

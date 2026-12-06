@@ -19,3 +19,6 @@ ps:
 
 dev: certs
 	docker compose -f compose.yaml -f compose.dev.yaml up -d
+
+down-v:
+	docker compose down -v

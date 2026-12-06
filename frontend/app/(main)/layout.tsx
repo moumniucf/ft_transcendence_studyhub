@@ -9,6 +9,7 @@ import { API } from "@/lib/getAPI";
 import { FriendsProvider } from "./chat/providers/friends-provider";
 import SocketProvider from "./chat/providers/socket-provider";
 import { NotificationProvider } from "./chat/providers/NotificationProvider";
+import { FriendReqProvider } from "@/providers/friendReq-provider";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   await connection();
@@ -35,7 +36,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   try {
     const stats = await API<FileStats>("files/stats", 'GET');
     if (stats.ok)
-        totalSize = stats.data.totalSize;
+      totalSize = stats.data.totalSize;
   } catch (error) {
     if (isRedirectError(error))
       throw error;
@@ -46,9 +47,11 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <SocketProvider>
         <FriendsProvider>
           <NotificationProvider>
-            <DashboardLayout totalSize={totalSize}>
-              {children}
-            </DashboardLayout>
+            <FriendReqProvider initialValue={res.data.hasNotification}>
+              <DashboardLayout totalSize={totalSize}>
+                {children}
+              </DashboardLayout>
+            </FriendReqProvider>
           </NotificationProvider>
         </FriendsProvider>
       </SocketProvider>

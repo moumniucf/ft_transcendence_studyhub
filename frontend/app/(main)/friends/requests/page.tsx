@@ -1,4 +1,4 @@
-import { FriendReqCard } from "./FriendReqCard";
+import ClearFriendReqNotification, { FriendReqCard } from "./FriendReqCard";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/Pagination";
 import { ErrorCode, FriendReqDto, TotalDto } from "@/lib/types";
@@ -47,6 +47,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 	if (!data.length) {
 		return (
 			<div className="flex flex-col justify-center items-center">
+				<ClearFriendReqNotification />
 				<NoResult
 					Icon={LuUsersRound}
 					title="No pending requests"
@@ -65,6 +66,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 	// return <NoResult message="No pending requests" />
 	return (
 		<div className="h-full w-full flex flex-col justify-between items-center">
+			<ClearFriendReqNotification />
 			<ul className="py-3 w-full grid justify-items-center grid-cols-2 max-lg:grid-cols-1 gap-x-3 gap-y-5">
 				{data.map((item) => (
 					<FriendReqCard item={item} key={item.id} />
