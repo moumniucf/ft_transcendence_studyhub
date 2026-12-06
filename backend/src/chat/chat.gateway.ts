@@ -17,7 +17,7 @@ import { UsersService } from '../users/users.service.js'
 import { ForbiddenException, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtPayload } from '../common/types.js';
 import { parseCookie } from 'cookie'
-import { CreateChatDto } from './chat.dto.js';
+import { CreateChat } from './chat.dto.js';
 import { Role } from '../generated/prisma/enums.js'
 import { FriendReqService } from '../friendReq/friendReq.service.js'
 import { StatusService } from '../statusUser/status.service.js';
@@ -263,13 +263,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			client.disconnect(true);
 		}
 	}
-	
-
-	@SubscribeMessage(CHAT_EVENTS.PRESENCE_LIST)
-	presenceList(@Ack() ack: ( res: {status: string, data: any} ) => void)
-	{
-		ack({status: "ok", data: Array.from(this.statusService.activeUsers.keys()) });
-	}
 
 	@SubscribeMessage(CHAT_EVENTS.ROOM_JOIN)
 	async joinRoom(
@@ -332,7 +325,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		}
 	}
 
-	async saveMessage(client: ISocket, createChat :CreateChatDto)
+	async saveMessage(client: ISocket, createChat :CreateChat)
 	{
 
 		try {
@@ -370,7 +363,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	async handleSendMessageToFriend(
 		client: ISocket,
-		createChat: CreateChatDto
+		createChat: CreateChat
 	) {
 		try {
 			if (!createChat.friendId) {
@@ -455,7 +448,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	async handleSendMessageToRoom(
 	client: ISocket,
-	createChat: CreateChatDto
+	createChat: CreateChat
 	) {
 		try {
 			if (!createChat.chatId) {
@@ -549,7 +542,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				return {status: 'error', message: 'message to long'};
 			}
 
-			const messageData: CreateChatDto = {
+			const messageData: CreateChat = {
 				friendId: data.friendId,
 				text: data.msg.trim(),
 				roomId: '',

@@ -4,9 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from 'next/navigation';
 import { SocketContext, SocketStatus } from "../contexts/socket-context";
 import { socket } from "@/lib/socket/socket";
-import { API } from "@/lib/getAPI";
-import { Message } from "@/lib/types";
-
 
 export default function SocketProvider({children}: {children: React.ReactNode})
 {
@@ -20,6 +17,7 @@ export default function SocketProvider({children}: {children: React.ReactNode})
 		const handleConnection =  () => {
 
 			setStatus('connected');
+
 		};
 
 		const handleDisconnection = async (reason: string) => {

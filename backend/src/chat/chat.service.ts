@@ -14,18 +14,6 @@ export class MessagesService
 	async getOrCreateDirectChat(userOneId: string, userTwoId: string)
 	{
 
-		// TODO: Fix race condition in getOrCreateDirectChat.
-		//
-		// Concurrent requests may create duplicate DIRECT chats
-		// between the same two users.
-		//
-		// Fix:
-		// - Add an optional unique directKey field to the Chat model.
-		// - Generate the key from both user IDs in a consistent sorted order.
-		// - Use upsert with directKey instead of findFirst + create.
-		// - Handle unique constraint conflicts during concurrent requests.
-		// - Reject self-chat (userOneId === userTwoId).
-
 		let directChat = await this.prisma.chat.findFirst({
 			where: {
 				type: 'DIRECT',

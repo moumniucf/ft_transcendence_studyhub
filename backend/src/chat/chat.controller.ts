@@ -100,8 +100,6 @@ export class ChatController {
 				chatId
 			);
 
-
-
 		return {
 			status: 'ok',
 			chatType: data.type,
