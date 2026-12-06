@@ -1,5 +1,3 @@
-import { differenceInCalendarDays, format, isToday, isYesterday } from "date-fns";
-
 
 export interface FilesResources {
   id: string;
@@ -48,16 +46,8 @@ export function formatFileSize(size: number | null) {
 }
 
 export function formatUploadDate(uploadedAt: string) {
-  const date = new Date(uploadedAt);
-  const now = new Date();
+  const shortFormat = uploadedAt.slice(0, 16);
+  const formatedTime = shortFormat.replace("T", " ");
 
-  if (isToday(date))
-     return `Today, ${format(date, "p")}`
-  if (isYesterday(date))
-    return "Yesterday"
-  const daysPassed = differenceInCalendarDays(now, date);
-  if (daysPassed > 1 && daysPassed <= 7)
-    return `${daysPassed} days ago`;
-
-  return date.toLocaleDateString("en-GB");
+  return `${formatedTime} UTC`;
 }
