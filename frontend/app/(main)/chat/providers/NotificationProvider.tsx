@@ -35,9 +35,7 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 		async function fetchNotifications() {
 			try {
 				const unreadMessages =
-					await API<UnreadUpdatePayload[]>('chats/unread');
-
-				
+					await API<UnreadUpdatePayload[]>('chats/unread');				
 
 				if (!unreadMessages.ok) {
 
@@ -62,7 +60,7 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 
 		const handleConnect = () => {
 			if (socket.socket.connected) {
-			   fetchNotifications();
+				fetchNotifications();
 			}
 		};
 

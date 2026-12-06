@@ -24,6 +24,8 @@ export class DashboardService {
 		const weekEnd = new Date(weekStart);
 		weekEnd.setUTCDate(weekStart.getDate() + 7);
 
+		console.log("JoinedAt: ", joinedAt);
+
 		const current = new Date(joinedAt);
 		const endTime = new Date(leftedAt);
 

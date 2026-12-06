@@ -9,7 +9,7 @@ import { ConnectedSocket,
 	OnGatewayDisconnect,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
-import { MessagesService } from './messages.service.js'
+import { MessagesService } from './chat.service.js'
 import { CHAT_EVENTS, SocketErrorCode, UnreadUpdatePayload } from './types.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt'
@@ -127,7 +127,6 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 		client.data.userId = payload.id;
 		client.data.role = user.role;
-		client.data.connectedAt = new Date();
 	}
 
 
@@ -175,31 +174,51 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	async handleDisconnect(client: ISocket, reason?: string) {
-		const customRooms = [...client.rooms].filter((room) => room !== client.id);
 
 			if (this.statusService.activeUsers.has(client.data.userId))
 			{
-				if (this.statusService.activeUsers.get(client.data.userId)?.size === 1)
+				const userId = client.data.userId;
+				const connectedAt = client.data.connectedAt;
+
+				if (this.statusService.activeUsers.get(userId)?.size === 1)
 				{
 					const leftedAt = new Date();
+					
+					this.statusService.activeUsers.delete(userId);
+					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
+						userId: userId,
+						status: false,
+					});
+
 					try {
-						await this.logtime.calculeHours(client.data.connectedAt, leftedAt, client.data.userId);
+						await this.logtime.calculeHours(connectedAt, leftedAt, userId);
 					}
 					catch (error)
 					{
-						console.log("Logtime not saved for user ", client.data.userId)
+						this.logger.error(
+							`Logtime not saved for user ${userId}`,
+							error
+						);
 					}
-					this.statusService.activeUsers.delete(client.data.userId);
-					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
-						userId: client.data.userId,
-						status: false,
-					});
 				}
 				else
-				{
-					this.statusService.activeUsers.get(client.data.userId)?.delete(client.id);
+				{	
+					this.statusService.activeUsers.get(userId)?.delete(client.id);
+					if (connectedAt !== undefined)
+					{
+						const socketId = this.statusService.activeUsers.get(userId)?.values().next().value;
+						if (socketId)
+						{
+							this.updateConnectAt(connectedAt, this.server.sockets.sockets.get(socketId));
+						}
+					}
 				}
 			}
+	}
+
+	updateConnectAt(connectedAt: Date, client?: ISocket) {
+		if (client)
+			client.data.connectedAt = connectedAt;
 	}
 
 	handleStatusUsers(client: ISocket)
@@ -269,9 +288,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					message: 'Not have access to this room'
 				};
 			}
-			console.log("Start");
 			if (!client.rooms.has(chatId)) {
-				console.log("Helllo");
 				await client.join(chatId);
 			}
 
@@ -299,7 +316,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			const socketIds = this.statusService.activeUsers.get(
 				client.data.userId
 			);
-			this.statusService.activeUsers.get(client.data.userId)?.forEach(async (clientId) => {
+				this.statusService.activeUsers.get(client.data.userId)?.forEach(async (clientId) => {
 				this.server.in(clientId).socketsLeave(chatId);
 			});
 
@@ -527,7 +544,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				};
 			}
 
-			if (data.msg.length > 250)
+			if (data.msg.length > 2000)
 			{
 				return {status: 'error', message: 'message to long'};
 			}
