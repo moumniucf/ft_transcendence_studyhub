@@ -17,7 +17,7 @@ export default function RoomCard({ room }: any) {
     const route = useRouter();
     return (
         <>
-            <Card className={`flex flex-col justify-between gap-4 border border-gray-200! ring-0 shadow-sm w-full h-full max-w-sm rounded-2xl justify-self-center p-6 bg-white hover:text-indigo-600 ${isJoined ? "cursor-pointer" : "cursor-not-allowed"}`} onClick={() => isJoined && route.push(`/rooms/${room.id}`)}>
+            <Card className={`flex flex-col justify-between gap-4 border border-gray-200! ring-0 shadow-sm w-full h-full max-w-sm rounded-2xl justify-self-center p-6 bg-white hover:text-indigo-500 ${isJoined ? "cursor-pointer" : "cursor-not-allowed"}`} onClick={() => isJoined && route.push(`/rooms/${room.id}`)}>
                 <CardHeader className="justify-between flex flex-row items-center gap-2 p-0 font-bold">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F39F6]">

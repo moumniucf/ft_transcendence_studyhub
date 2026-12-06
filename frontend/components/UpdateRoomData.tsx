@@ -111,11 +111,11 @@ export default function UpdateRoomData({ room }: any) {
                         </DialogHeader>
                         <div className="space-y-2">
                             <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
-                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='New Room Name' />
+                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-indigo-500" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='New Room Name' />
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900" >Description</p>
-                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='New Room Description' />
+                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-indigo-500" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='New Room Description' />
                         </div>
                         <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
                         <Select value={category} onValueChange={(value) => setCategory(value)}>
@@ -125,13 +125,13 @@ export default function UpdateRoomData({ room }: any) {
                             <SelectContent className="rounded-lg border border-gray-300 bg-white">
                                 <SelectGroup>
                                     {
-                                        categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{CATEGORY}</SelectItem>))
+                                        categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-indigo-500 hover:text-white">{CATEGORY}</SelectItem>))
                                     }
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
                         <div className="flex justify-center">
-                            <Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} disabled={IsLoading || (!roomName.trim() && !description.trim() && !category)} className=" w-60 bg-[#615fff] text-white" type="submit"> Update Room </Button>
+                            <Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} disabled={IsLoading || (!roomName.trim() && !description.trim() && !category)} className=" w-60 bg-indigo-500 text-white" type="submit"> Update Room </Button>
                         </div>
                     </form>
                 </DialogContent>
