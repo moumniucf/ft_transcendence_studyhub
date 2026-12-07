@@ -1,12 +1,12 @@
 import {
-	BadRequestException,
-	ConflictException,
-	ForbiddenException,
-	Injectable,
-	Logger,
-	NotFoundException,
-	UnauthorizedException,
-	UnsupportedMediaTypeException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+  UnsupportedMediaTypeException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Role } from "../generated/prisma/enums.js";
@@ -239,7 +239,7 @@ export class UsersService {
 
     try {
       await this.prisma.user.update({
-        where: { id, password: user.password},
+        where: { id, password: user.password },
         data: { password: hashedPassword },
       });
       return { message: "Password Updated" };
@@ -265,7 +265,7 @@ export class UsersService {
 
     try {
       await this.prisma.user.update({
-        where: { id, password: null},
+        where: { id, password: null },
         data: { password: hashedPassword },
       });
       return { message: "Password setted" };
@@ -321,22 +321,49 @@ export class UsersService {
 
   async remove(id: string): Promise<MessageResDto> {
     let avatar;
+    let roomKeys;
 
-    const rooms = await this.prisma.room.findMany({
-      where: { ownerId: id }
-    });
-
-    const roomKeys = (
-      await Promise.all(rooms.map((room) => this.filesService.getRoomFileStorageKeys(room.id)))
-    ).flat()
     const storageKeys = await this.filesService.getUserFileStorageKeys(id);
 
     try {
-      const user = await this.prisma.user.delete({
-        where: { id, role: { not: "OWNER" } },
-        select: { avatar: true },
-      });
-      avatar = user.avatar;
+      const result = await this.prisma.$transaction(async tx => {
+        const currentRooms = await tx.room.findMany({
+          where: { ownerId: id },
+          select: { id: true, chatId: true }
+        })
+
+
+        const roomIds = currentRooms.map((room) => room.id);
+        const chatIds = currentRooms.map((room) => room.chatId);
+
+        const roomFiles = roomIds.length
+          ? await tx.roomFile.findMany({
+            where: { roomId: { in: roomIds } },
+            select: { storageKey: true },
+          })
+          :
+          [];
+
+        const keys = roomFiles.map((file) => file.storageKey);
+
+        if (chatIds.length > 0)
+          await tx.chat.deleteMany({ where: { id: { in: chatIds } } });
+
+        const user = await tx.user.delete({
+          where: { id, role: { not: "OWNER" } },
+          select: { avatar: true }
+        })
+
+        return {
+          avatar: user.avatar,
+          roomKeys: keys,
+        };
+      },
+        { isolationLevel: "Serializable" }
+      )
+
+      avatar = result.avatar;
+      roomKeys = result.roomKeys;
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
         throw new NotFoundException("User not found");
@@ -355,15 +382,6 @@ export class UsersService {
       }
     }
 
-		for (const room of rooms)
-		{
-			await this.prisma.chat.delete({
-				where: {
-						id: room.chatId,
-				},
-			});
-		}
-		
     return { message: "User deleted" };
   }
 
