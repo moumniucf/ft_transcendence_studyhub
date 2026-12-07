@@ -382,50 +382,63 @@ export class CreatRoomService {
 	}
 
 	async leaveRoom(roomId: string, userId: string) {
-		const existing = await this.prisma.members.findFirst({
-			where: { roomId, userId, isJoined: true },
-		});
-		if (!existing)
-			throw new BadRequestException("User is not a member of this room");
-
-		const isMember = await this.prisma.members.findFirst({
-			where: { roomId, userId, isJoined: true },
-			include: { room: { select: { ownerId: true } } },
-		});
-		if (!isMember) throw new BadRequestException("User is not a member");
-		if (isMember.room.ownerId == userId) {
-			const nextOwner = await this.prisma.members.findFirst({
-				where: { roomId, isJoined: true, userId: { not: userId } },
-				orderBy: { joinedAt: "asc" },
-			});
-			if (!nextOwner) throw new ForbiddenException({ code: "CANT_LEAVE" });
-			else {
-				await this.prisma.room.update({
-					where: { id: roomId },
-					data: { ownerId: nextOwner.userId },
+		try {
+			await this.prisma.$transaction(async tx => {
+				const existing = await tx.members.findFirst({
+					where: { roomId, userId, isJoined: true },
+					include: {
+						room: {
+							select: {
+								ownerId: true,
+								chatId: true
+							}
+						}
+					}
 				});
-			}
-		}
 
-		const dataDelete = await this.prisma.members.delete({
-			where: { id: existing.id },
-			select: {
-				room: {
+				if (!existing)
+					throw new BadRequestException("User is not a member of this room");
+
+				if (existing.room.ownerId == userId) {
+					const nextOwner = await tx.members.findFirst({
+						where: { roomId, isJoined: true, userId: { not: userId } },
+						orderBy: { joinedAt: "asc" },
+						select: { userId: true }
+					});
+
+					if (!nextOwner) throw new ForbiddenException({ code: "CANT_LEAVE" });
+
+					await tx.room.update({
+						where: { id: roomId },
+						data: { ownerId: nextOwner.userId },
+					});
+				}
+
+				const dataDelete = await tx.members.delete({
+					where: { id: existing.id },
 					select: {
-						chatId: true,
+						room: {
+							select: {
+								chatId: true,
+							},
+						},
+						userId: true,
 					},
-				},
-				userId: true,
-			},
-		});
-		await this.prisma.chatParticipant.deleteMany({
-			where: {
-				userId: userId,
-				chatId: dataDelete.room.chatId,
-			},
-		});
+				});
 
-		return { ...dataDelete, isJoined: false };
+				await tx.chatParticipant.deleteMany({
+					where: {
+						userId: userId,
+						chatId: dataDelete.room.chatId,
+					},
+				});
+
+				return { ...dataDelete, isJoined: false };
+
+			}, { isolationLevel: "Serializable" })
+		} catch (error) {
+			throw error;
+		};
 	}
 
 	async getUserJoinedChatIds(userId: string) {

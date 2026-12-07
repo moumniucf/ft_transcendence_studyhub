@@ -1,5 +1,4 @@
 import { Controller, Get, Param } from "@nestjs/common";
-import { User } from "../auth/decorator/user.decorator.js";
 import { StatusService } from "./status.service.js";
 
 
@@ -9,7 +8,7 @@ export class StatusController{
 
     constructor(private statusService: StatusService) { }
 
-    @Get('/status/:UserId')
+    @Get('/status/:userId')
     getStatus(
         @Param('userId') id: string
     ) {
