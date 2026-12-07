@@ -239,7 +239,7 @@ export class UsersService {
 
     try {
       await this.prisma.user.update({
-        where: { id },
+        where: { id, password: user.password},
         data: { password: hashedPassword },
       });
       return { message: "Password Updated" };
@@ -265,7 +265,7 @@ export class UsersService {
 
     try {
       await this.prisma.user.update({
-        where: { id },
+        where: { id, password: null},
         data: { password: hashedPassword },
       });
       return { message: "Password setted" };
