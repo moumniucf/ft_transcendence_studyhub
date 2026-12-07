@@ -384,7 +384,7 @@ export class CreatRoomService {
 	async leaveRoom(roomId: string, userId: string) {
 		try {
 			await this.prisma.$transaction(async tx => {
-				const existing = await this.prisma.members.findFirst({
+				const existing = await tx.members.findFirst({
 					where: { roomId, userId, isJoined: true },
 					include: {
 						room: {
