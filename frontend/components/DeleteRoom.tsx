@@ -44,7 +44,7 @@ export default function DeleteRoomDialog({ room }: any) {
         <>
             <Dialog>
                 <DialogTrigger render={<Button onClick={(e:React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-lg border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete </Button>} />
-                <DialogContent>
+                <DialogContent className="bg-white ring-0! border border-gray-300">
                     <DialogHeader>
                         <DialogTitle className="font-bold text-gray-800 flex justify-center" >Are you sure ?</DialogTitle>
                     </DialogHeader>
