@@ -1,8 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { Actions } from "../generated/prisma/enums.js";
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
 import { ErrorCode } from "../common/types.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 @Injectable()
 export class FriendReqService {
@@ -46,26 +47,20 @@ export class FriendReqService {
 		const isFriend = await this.countFriends(receiverId, senderId);
 		if (isFriend) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
 
-		// طلب أرسلته أنا (مكرر)
-		const sent = await this.prisma.friendRequest.findUnique({
-			where: { pair: { senderId, receiverId } },
-		});
-		if (sent)
-			throw new BadRequestException({ code: "request_exist", message: "You already sent a request" });
-
-		// طلب أرسله هو إليّ (معاكس)
-		const received = await this.prisma.friendRequest.findUnique({
-			where: { pair: { senderId: receiverId, receiverId: senderId } },
-		});
-		if (received)
-			throw new BadRequestException({
-				code: "request_exist",
-				message: "This user already sent you a request. Accept it from the requests page",
-			});
-
-
-		await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
-		await this.prisma.friendRequest.create({ data: { senderId, receiverId } });
+		const pairKey = [senderId, receiverId].sort().join(":");
+		try {
+			await this.prisma.friendRequest.create({ data: { senderId, receiverId, pairKey } });
+			await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
+		} catch (error) {
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError &&
+				error.code === "P2002"
+			)
+				throw new ConflictException({
+					code: "request_exist",
+					message: "A friend request already exists"
+				});
+		}
 		return { message: "send request succesfully" };
 	}
 

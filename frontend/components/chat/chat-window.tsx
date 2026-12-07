@@ -5,10 +5,7 @@ import { MessageDto } from "./types.chat";
 import { CurrentUserContext } from "@/lib/auth-provider";
 import "./RoomChat.css";
 import { formatMessageTime } from "./HelperFunction";
-import { Picture } from "../Picture";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
-import { boolean } from "zod";
-import { API } from "@/lib/getAPI";
 
 function OwnMsg({ message }: { message: MessageDto }) {
 	return (
@@ -27,7 +24,7 @@ function OwnMsg({ message }: { message: MessageDto }) {
 
 function OtherMsg({ message }: { message: MessageDto }) {
 	return (
-		<div className="flex items-start gap-2 max-w-[85%] shrink-0 self-start">
+		<div className="flex items-start gap-2 max-w-[85%] shrink-0 self-start ">
 
 			<img
 				src={GetAvatarPath(message.sender.avatar)}
@@ -45,18 +42,13 @@ function OtherMsg({ message }: { message: MessageDto }) {
 
 				</div>
 
-				<div className="bg-gray-100 text-gray-900
-					px-3 py-2 rounded-2xl rounded-tl-sm
-					text-sm whitespace-pre-wrap
-					overflow-wrap:anywhere">
+				<div className="message-bubble bg-gray-200">
 
 					{message.text}
 				</div>
-
 					<span className="text-[10px] text-gray-400 ml-1">
 						{formatMessageTime(message.createdAt)}
 					</span>
-
 			</div>
 		</div>
 	);
@@ -78,9 +70,6 @@ export function ChatWindow({
 	const prevScrollTopRef = useRef<number>(0);
 	const shouldScrollBottomRef = useRef<boolean>(true);
 	
-
-
-
 	useLayoutEffect(() => {
 
 		const element = ScrollRef.current;

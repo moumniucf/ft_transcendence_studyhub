@@ -116,7 +116,7 @@ export function Avatar({ user, router }: { user: User, router: AppRouterInstance
 						<label
 
 							htmlFor="avatar"
-							className="w-25 py-2 flex justify-center items-center gap-2 cursor-pointer text-white bg-(--specific-color) rounded-md text-sm font-medium hover:scale-95"
+							className="w-25 py-2 flex justify-center items-center gap-2 cursor-pointer text-white bg-(--specific-color) hover:bg-(--hover-color) rounded-md text-sm font-medium hover:scale-95"
 						>
 							{isLoading === 1 ? (
 								<Loading justIcon={false} />

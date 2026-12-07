@@ -99,7 +99,7 @@
 
 .chat-send-btn {
     padding: 8px 16px;
-    background-color: #4064cf;
+    background-color: var(--specific-color);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -109,5 +109,5 @@
 }
 
 .chat-send-btn:hover {
-    background-color: #1d4ed8;
+    background-color: var(--hover-color);
 }

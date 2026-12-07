@@ -88,14 +88,6 @@ export default function CreateRoom() {
                     }
                 }
             }
-            else if (response.error.code == "MAX_ROOM")
-            {
-                ErrorToaster("You can only create up to 7 rooms");
-                router.refresh();
-                setOpen(false);
-                resetStat();
-                return ;
-            }
             else
             {
                 ErrorToaster("Oops! Something went wrong");
@@ -113,35 +105,35 @@ export default function CreateRoom() {
     }
     return (<>
         <Dialog open={open} onOpenChange={setOpen} >
-            <DialogTrigger render={<Button className="h-10 shrink-0 rounded-xl bg-[#615fff] px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New room</Button>} />
-            <DialogContent className="w-md bg-white">
+            <DialogTrigger render={<Button className="h-10 shrink-0 rounded-lg bg-(--specific-color) hover:bg-(--hover-color) px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New room</Button>} />
+            <DialogContent className="w-md bg-white ring-0! border border-gray-300!">
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <DialogHeader>
                         <DialogTitle className="font-bold text-gray-900">Create a study room</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-2">
                         <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
-                        <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
+                        <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='e.g. Algorithms Study Group' />
                     </div>
                     <div>
                         <p className="font-semibold text-gray-900" >Description</p>
-                        <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-[#8b5cf6]" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?' />
+                        <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='What will you be studying? Any prerequisites or goals?' />
                     </div>
                     <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
                     <Select value={category} onValueChange={(value) => setCategory(value)}>
-                        <SelectTrigger className="h-11 rounded-lg border-[#b06cf7] focus-visible:border-[#b06cf7]">
+                        <SelectTrigger className="h-11 rounded-lg border-(--specific-color) focus-visible:border-(--specific-color)">
                             <SelectValue placeholder="Select your category" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-lg border border-gray-300 bg-white">
+                        <SelectContent className="rounded-lg border ring-0! border-gray-300! bg-white">
                             <SelectGroup>
                                 {
-                                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-[#615fff] hover:text-white">{CATEGORY}</SelectItem>))
+                                    categories.map((CATEGORY) => (<SelectItem value={CATEGORY} key={CATEGORY} className="cursor-pointer text-gray-900 hover:bg-(--hover-color) hover:text-white">{CATEGORY}</SelectItem>))
                                 }
                             </SelectGroup>
                         </SelectContent>
                     </Select>
                     <div className="flex justify-center">
-                        <Button className="w-60 bg-[#615fff] text-white" disabled={IsLoading || !roomName.trim() || !category} type="submit">Create Room</Button>
+                        <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || !roomName.trim() || !category} type="submit">Create Room</Button>
                     </div>
                 </form>
             </DialogContent>
