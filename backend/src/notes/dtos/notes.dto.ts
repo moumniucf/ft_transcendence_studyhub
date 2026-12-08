@@ -75,3 +75,24 @@ export class SearchCommunityNoteDto {
   @IsBoolean()
   isMine: boolean = false;
 }
+
+export class UpdateCommunityNoteDto {
+  @ApiPropertyOptional({ example: 'Exam preparation tips' })
+  @IsString()
+  @IsOptional()
+  @MinLength(3)
+  @MaxLength(50)
+  title: string;
+
+  @ApiPropertyOptional({ example: 'A quick summary of the study plan' })
+  @IsString()
+  @IsOptional()
+  @MinLength(3)
+  @MaxLength(255)
+  description: string;
+
+  @ApiPropertyOptional({ example: "[]" })
+  @IsArray()
+  @IsOptional()
+  content: Prisma.InputJsonValue;
+}

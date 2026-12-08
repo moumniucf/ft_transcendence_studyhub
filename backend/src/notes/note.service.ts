@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
+import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
@@ -235,6 +235,25 @@ export class NotesService {
       communityNote,
       total,
     }
+  }
+
+  async updateCommunityNote(roomId: string, userId: string, communityNoteId: string, data: UpdateCommunityNoteDto) {
+    const result = await this.prisma.communityNote.update({
+      where: {
+        id: communityNoteId,
+        roomId,
+        room: {
+          members: { some: { userId } },
+        },
+        OR: [
+          { ownerId: userId },
+          { room: { ownerId: userId } },
+        ],
+      },
+    data: data
+    });
+
+    return ({ message: "Community Note Updated successfully" })
   }
 
 }

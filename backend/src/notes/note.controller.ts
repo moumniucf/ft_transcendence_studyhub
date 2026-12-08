@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe, Delete, Query } from '@nestjs/common';
 import { NotesService } from './note.service.js';
-import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
+import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto, SearchCommunityNoteResDto } from './dtos/response.dto.js';
@@ -9,11 +9,11 @@ import { User } from '../auth/decorator/user.decorator.js';
 
 @Controller('notes')
 export class NotesController {
-  constructor(private readonly notesService: NotesService) {}
+  constructor(private readonly notesService: NotesService) { }
 
   // ------------ Room Notes & edits ---------------
 
-   // @Post()
+  // @Post()
   // @ApiOperation({ summary: "Create note" })
   // @ApiResponse({ type: MessageResDto })
   // create(@Body() createNoteDto: CreateNoteDto) {
@@ -71,6 +71,18 @@ export class NotesController {
     @Body() data: CreateCommunityNoteDto,
   ) {
     return this.notesService.createCommunityNote(roomId, userId, data);
+  }
+
+  @Patch(':roomId/community/:communityNoteId')
+  @ApiOperation({ summary: "Update community note" })
+  @ApiResponse({ type: MessageResDto })
+  updateCommunityNote(
+    @Param('roomId', ParseUUIDPipe) roomId: string,
+    @Param('communityNoteId', ParseUUIDPipe) communityNoteId: string,
+    @User('id') userId: string,
+    @Body() data: UpdateCommunityNoteDto,
+  ) {
+    return this.notesService.updateCommunityNote(roomId, userId, communityNoteId, data);
   }
 
   @Delete(':roomId/community/:communityNoteId')
