@@ -5,7 +5,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
-	private toHours = (sec: number) => Math.round(sec / 3600);
+	private toHours = (sec: number) => Math.floor(sec / 3600);
 
 	private getStartOfWeek() {
 		const date = new Date();
@@ -22,7 +22,9 @@ export class DashboardService {
 		let totalSeconds = 0;
 		const weekStart = this.getStartOfWeek();
 		const weekEnd = new Date(weekStart);
-		weekEnd.setUTCDate(weekStart.getDate() + 7);
+		weekEnd.setUTCDate(weekStart.getUTCDate() + 7);
+
+		console.log("JoinedAt: ", joinedAt);
 
 		const current = new Date(joinedAt);
 		const endTime = new Date(leftedAt);

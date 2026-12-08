@@ -76,7 +76,7 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
       </section>
       <QuickActions/>
       <section className="grid w-full grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
-        <Card className="w-full rounded-3xl border border-gray-200 bg-white shadow-sm xl:col-span-2">
+        <Card className="w-full rounded-3xl ring-0! border border-gray-300! bg-white shadow-sm xl:col-span-2">
           <CardContent className="flex h-full flex-col gap-6 p-4 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>

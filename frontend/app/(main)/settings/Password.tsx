@@ -89,13 +89,13 @@ export function Password({ hasPassword, router }: { hasPassword: boolean, router
 				onSubmit={handlePsswd}
 				className="w-full flex flex-col items-end gap-6"
 			>
-				{hasPassword ? <Field lable="Current Password" name="password" type="password" maxLength={64} /> : ''}
-				<Field lable="New Password" name={name} type="password" maxLength={64} />
+				{hasPassword ? <Field lable="Current Password" name="password" type="password" minLength={6} maxLength={64} /> : ''}
+				<Field lable="New Password" name={name} type="password" minLength={6} maxLength={64} />
 				<Button
 					disable={isLoading}
 					textColor="text-white"
 					bgColor="bg-(--specific-color)"
-					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
+					className="py-2 w-35 cursor-pointer hover:scale-95 hover:bg-(--hover-color) duration-300"
 				>
 					{isLoading ? (
 						<Loading justIcon={false} />

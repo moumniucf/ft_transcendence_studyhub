@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Delete, Put, Param, Query, Req, BadRequestException, UnauthorizedException, ForbiddenException, Patch, Body } from "@nestjs/common";
-import { MessagesService } from "./messages.service.js";
+import { MessagesService } from "./chat.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { FriendReqService } from '../friendReq/friendReq.service.js'
 
@@ -79,7 +79,6 @@ export class ChatController {
 	async unreadMessages(@User('id') userId: string) {
 
 		return this.messagesService.getAllUnreadCounts(userId);
-
 	}
 
 	@Patch('/:chatId/read')
@@ -100,8 +99,6 @@ export class ChatController {
 				userId,
 				chatId
 			);
-
-
 
 		return {
 			status: 'ok',

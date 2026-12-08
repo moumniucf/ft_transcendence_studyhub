@@ -79,8 +79,8 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 				onSubmit={handleInfo}
 				className="flex flex-col items-end gap-6 w-full"
 			>
-				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" maxLength={100} />
-				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" maxLength={50} />
+				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" minLength={2} maxLength={100} />
+				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" minLength={3} maxLength={50} />
 				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" maxLength={254} />
 				<div className="w-full">
 					<p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
@@ -88,6 +88,7 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 						name="bio"
 						defaultValue={user.bio}
 						maxLength={254}
+						minLength={1}
 						placeholder="Tell others about yourself..."
 						className="w-full h-40 resize-none text-[16px] p-2.5 rounded-md border-solid border border-border outline-none shadow-xs placeholder:text-[#8d9ab3]"
 					/>
@@ -96,7 +97,7 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 					disable={isLoading}
 					textColor="text-white"
 					bgColor="bg-(--specific-color)"
-					className="py-2 w-35 cursor-pointer hover:scale-95 duration-300"
+					className="py-2 w-35 cursor-pointer hover:scale-95 hover:bg-(--hover-color) duration-300"
 				>
 					{isLoading ? (
 						<Loading justIcon={false} />

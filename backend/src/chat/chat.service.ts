@@ -1,10 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Chat, ChatParticipant, ChatType, Message } from '../generated/prisma/client.js';
+import { ChatType, Message } from '../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateChatDto } from './chat.dto.js';
-import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
 import { ForbiddenException } from '@nestjs/common';
-import { not } from 'rxjs/internal/util/not';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaClient } from '@prisma/client/extension';
+
 
 @Injectable()
 export class MessagesService
@@ -13,18 +13,6 @@ export class MessagesService
 
 	async getOrCreateDirectChat(userOneId: string, userTwoId: string)
 	{
-
-		// TODO: Fix race condition in getOrCreateDirectChat.
-		//
-		// Concurrent requests may create duplicate DIRECT chats
-		// between the same two users.
-		//
-		// Fix:
-		// - Add an optional unique directKey field to the Chat model.
-		// - Generate the key from both user IDs in a consistent sorted order.
-		// - Use upsert with directKey instead of findFirst + create.
-		// - Handle unique constraint conflicts during concurrent requests.
-		// - Reject self-chat (userOneId === userTwoId).
 
 		let directChat = await this.prisma.chat.findFirst({
 			where: {
@@ -154,42 +142,62 @@ export class MessagesService
 	}
 
 	async saveMessage(chatId: string, senderId: string, text: string)
-	{
+	{	
 
-		return this.prisma.$transaction(async (transaction) => {
-			
-			const Message = await transaction.message.create({
+		const MAX_RETRIES = 5;
+		let retries = 0;
 
-				data: {
-					text: text,
-					chatId: chatId,
-					senderId: senderId,
-				},
-				select: {
-					sender: {
+		while (retries < MAX_RETRIES)
+		{
+			try {
+				return this.prisma.$transaction(async (transaction) => {
+					
+					const Message = await transaction.message.create({
+
+						data: {
+							text: text,
+							chatId: chatId,
+							senderId: senderId,
+						},
 						select: {
+							sender: {
+								select: {
+									id: true,
+									fullname: true,
+									username: true,
+									avatar: true,
+								}
+							},
 							id: true,
-							fullname: true,
-							username: true,
-							avatar: true,
+							text: true,
+							createdAt: true,
+							chatId: true,
 						}
-					},
-					id: true,
-					text: true,
-					createdAt: true,
-					chatId: true,
+					});
+					
+
+					await transaction.chat.update({
+						where: { id: chatId},
+						data: { lastMessageId: Message.id}
+					});
+
+					return Message;
+
+				},
+				{
+					isolationLevel: Prisma.TransactionIsolationLevel.Serializable
+				});
+			}
+			catch(error) {
+				
+				if (error instanceof Prisma.PrismaClientKnownRequestError &&
+    				error.code === "P2034" ) {
+					retries++;
+					continue;
 				}
-			});
-			
-
-			await transaction.chat.update({
-				where: { id: chatId},
-				data: { lastMessageId: Message.id}
-			});
-
-			return Message;
-
-		});
+				throw error;
+			}
+		}
 		
 	}
 
@@ -303,53 +311,73 @@ export class MessagesService
 
 	async getAllUnreadCounts(userId: string)
 	{
-		const participants = await this.prisma.chatParticipant.findMany({
-			where: { userId,
-				chat: {
-					participants: {
-						some: {
-							userId: { not: userId},
-							user: {
-								OR: [
-									{ user1: {some: { user2Id: userId } } },
-									{ user2: { some: { user1Id: userId } } },
-								]
-							}
-						}
-					}
-				}
-			},
-			select: {
-				chatId: true,
-				lastReadAt: true,
-				joinedAt: true,
-				chat: {
-					select: {
-						type: true,
-					}
-				}
-			},
-		});
+		const participants =
+        await this.prisma.chatParticipant.findMany({
+            where: {
+                userId,
+                chat: {
+                    OR: [
+                        {
+                            type: 'DIRECT',
+                            participants: {
+                                some: {
+                                    userId: { not: userId },
+                                    user: {
+                                        OR: [
+                                            {
+                                                user1: {
+                                                    some: {
+                                                        user2Id: userId
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                user2: {
+                                                    some: {
+                                                        user1Id: userId
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            type: 'ROOM'
+                        }
+                    ]
+                }
+            },
+            select: {
+                chatId: true,
+                lastReadAt: true,
+                joinedAt: true,
+                chat: {
+                    select: {
+                        type: true,
+                    }
+                }
+            }
+        });
 
-		return Promise.all(
-			participants.map(async participant => {
+    return Promise.all(
+        participants.map(async participant => {
+            const readFrom =
+                participant.lastReadAt ?? participant.joinedAt;
 
-				const readFrom =
-					participant.lastReadAt ?? participant.joinedAt;
-
-				return {
-					chatId: participant.chatId,
-					chatType: participant.chat.type,
-					unreadCount: await this.countUnreadMessages(
-						userId,
-						participant.chatId,
-						readFrom
-					)
-				};
-			})
-		);
-	}
-
+            return {
+                chatId: participant.chatId,
+                chatType: participant.chat.type,
+                unreadCount: await this.countUnreadMessages(
+                    userId,
+                    participant.chatId,
+                    readFrom
+                )
+            };
+        })
+    );
+}
 
 	async markAsRead(
 		userId: string,
