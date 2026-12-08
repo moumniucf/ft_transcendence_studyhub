@@ -4,6 +4,7 @@ import NoteEditor from "@/components/note-editor";
 import { Note } from "@/lib/types";
 import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
+import { CreatNote } from "./noteop";
 
 
 export default function NotesTabs(
@@ -13,6 +14,7 @@ export default function NotesTabs(
   const [active, setActive] = useState<"room" | "community">("room");
     return (
       <div className="flex flex-col gap-4">
+        <CreatNote></CreatNote>
         <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
 
           <button

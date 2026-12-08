@@ -4,30 +4,42 @@ import { useState, useRef } from "react";
 import { FiFileText, FiMoreVertical } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
 
-export default function CommunityNotes(){
+
+import { Button } from '../../../../../@/components/ui/button';
+import {DeleteNote, SharNote, UpdateNote} from "./noteop";
+import {
+	Popover,
+	PopoverContent,
+	PopoverDescription,
+	PopoverHeader,
+	PopoverTitle,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+
+export default function CommunityNotes() {
 
 	const tmpNotes = [
-	    {
-	        id: "1",
-	        title: "PostgreSQL Transactions",
-	        description: "Understanding database transactions.",
-	        author: "abdessamad",
-	        createdAt: "2026-12-08"
-	    },
-	    {
-	        id: "2",
-	        title: "NestJS Guards",
-	        description: "Protecting API endpoints.",
-	        author: "achraf",
-	        createdAt: "2026-12-07"
-	    },
-	    {
-	        id: "3",
-	        title: "Prisma Relationships",
-	        description: "Understanding database relationships.",
-	        author: "youssef",
-	        createdAt: "2026-12-06"
-	    }
+		{
+			id: "1",
+			title: "PostgreSQL Transactions",
+			description: "Understanding database transactions.",
+			author: "abdessamad",
+			createdAt: "2026-12-08"
+		},
+		{
+			id: "2",
+			title: "NestJS Guards",
+			description: "Protecting API endpoints.",
+			author: "achraf",
+			createdAt: "2026-12-07"
+		},
+		{
+			id: "3",
+			title: "Prisma Relationships",
+			description: "Understanding database relationships.",
+			author: "youssef",
+			createdAt: "2026-12-06"
+		}
 	];
 
 	const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -36,31 +48,31 @@ export default function CommunityNotes(){
 	return (
 		<div className="flex flex-col gap-4">
 			<p>Community Notes</p>
-	  	
+
 			<dialog
 				ref={dialogRef}
 				className="m-auto w-full max-w-3xl p-4 bg-white rounded-lg backdrop:bg-black/50"
 			>
 				<h2 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-3">
-				    View Note
+					View Note
 				</h2>
 				<Editor
-				    initialContent={[
-				        {
-				            type: "heading",
-				            content: "PostgreSQL Transactions"
-				        },
-				        {
-				            type: "paragraph",
-				            content: "A transaction groups multiple database operations."
-				        }
-				    ]}
-				    editable={false}
+					initialContent={[
+						{
+							type: "heading",
+							content: "PostgreSQL Transactions"
+						},
+						{
+							type: "paragraph",
+							content: "A transaction groups multiple database operations."
+						}
+					]}
+					editable={false}
 				/>
 
 				<button
 					className="flex justify-end px-4 py-2 border border-gray-300 rounded-md
-                   text-sm text-gray-600 cursor-pointer hover:bg-gray-100" 
+                   text-sm text-gray-600 cursor-pointer hover:bg-gray-100"
 					onClick={() => dialogRef.current?.close()}>
 					Close
 				</button>
@@ -86,18 +98,17 @@ export default function CommunityNotes(){
 								{note.title}
 							</button>
 						</div>
-					
-						<button
-    						type="button"
-    						aria-label="note options"
-    						className="text-gray-500 cursor-pointer hover:text-indigo-500"
-    					>
-    					  <FiMoreVertical size={20} />
-    					</button>
-
+						<Popover>
+							<PopoverTrigger render={<Button className="cursor-pointer">⋮</Button>} />
+							<PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+								<DeleteNote />
+								<UpdateNote />
+								<SharNote />
+							</PopoverContent>
+						</Popover>
 					</div>
 
-        	<p className="text-sm text-gray-500">
+					<p className="text-sm text-gray-500">
 						{note.description}
 					</p>
 
@@ -110,8 +121,8 @@ export default function CommunityNotes(){
 							{note.createdAt}
 						</span>
 					</div>
-	  		</div>
+				</div>
 			))}
 		</div>
-	 )
+	)
 }
