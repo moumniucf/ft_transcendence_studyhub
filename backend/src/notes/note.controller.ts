@@ -1,9 +1,9 @@
 import { Controller, Get, Post, Body, Patch, Param, ParseUUIDPipe, Delete, Query } from '@nestjs/common';
 import { NotesService } from './note.service.js';
-import {  EditsPaginationDto, UpdateNoteDto } from './dtos/notes.dto.js';
+import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { MessageResDto } from '../common/response.dto.js';
-import { NoteResDto } from './dtos/response.dto.js';
+import { NoteResDto, SearchCommunityNoteResDto } from './dtos/response.dto.js';
 import { User } from '../auth/decorator/user.decorator.js';
 
 
@@ -11,7 +11,9 @@ import { User } from '../auth/decorator/user.decorator.js';
 export class NotesController {
   constructor(private readonly notesService: NotesService) {}
 
-  // @Post()
+  // ------------ Room Notes & edits ---------------
+
+   // @Post()
   // @ApiOperation({ summary: "Create note" })
   // @ApiResponse({ type: MessageResDto })
   // create(@Body() createNoteDto: CreateNoteDto) {
@@ -24,7 +26,7 @@ export class NotesController {
   findOne(@Param('roomId', ParseUUIDPipe) roomId: string, @User('id') userId: string) {
     return this.notesService.findByRoomId(roomId, userId);
   }
-  
+
   @Patch(':noteId')
   @ApiOperation({ summary: "Update note" })
   @ApiResponse({ type: MessageResDto })
@@ -33,7 +35,7 @@ export class NotesController {
   }
 
   @Get("get-edits/:roomId")
-  getEditNote(@Query() query: EditsPaginationDto,@Param("roomId", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
+  getEditNote(@Query() query: EditsPaginationDto, @Param("roomId", ParseUUIDPipe) roomId: string, @User("id") userId: string) {
     return this.notesService.getEditNote(query, roomId, userId);
   }
 
@@ -43,8 +45,42 @@ export class NotesController {
   }
 
   @Delete("delete-edits/:editId")
-  deleteEditNote(@Param("editId", ParseUUIDPipe) editId: string, @User("id") userId: string)
-  {
+  deleteEditNote(@Param("editId", ParseUUIDPipe) editId: string, @User("id") userId: string) {
     return this.notesService.deleteEditNote(editId, userId);
+  }
+
+  // ------------ Community Notes ---------------
+
+  @Get(':roomId/community')
+  @ApiOperation({ summary: "Get community note by room id" })
+  @ApiResponse({ type: SearchCommunityNoteResDto })
+  findCommunityNote(
+    @Query() query: SearchCommunityNoteDto,
+    @Param('roomId', ParseUUIDPipe) roomId: string,
+    @User('id') userId: string,
+  ) {
+    return this.notesService.findCommunityNote(query, roomId, userId);
+  }
+
+  @Post(':roomId/community')
+  @ApiOperation({ summary: "Create community note for room" })
+  @ApiResponse({ type: MessageResDto })
+  createCommunityNote(
+    @Param('roomId', ParseUUIDPipe) roomId: string,
+    @User('id') userId: string,
+    @Body() data: CreateCommunityNoteDto,
+  ) {
+    return this.notesService.createCommunityNote(roomId, userId, data);
+  }
+
+  @Delete(':roomId/community/:communityNoteId')
+  @ApiOperation({ summary: "Delete community note" })
+  @ApiResponse({ type: MessageResDto })
+  deleteCommunityNote(
+    @Param('roomId', ParseUUIDPipe) roomId: string,
+    @Param('communityNoteId', ParseUUIDPipe) communityNoteId: string,
+    @User('id') userId: string,
+  ) {
+    return this.notesService.deleteCommunityNote(roomId, userId, communityNoteId);
   }
 }

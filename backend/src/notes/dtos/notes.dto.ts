@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsArray, IsInt, IsJSON, IsOptional, IsUUID, Max, Min } from "class-validator";
+import { IsArray, IsBoolean, IsInt, IsJSON, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from "class-validator";
 import { Prisma } from "../../generated/prisma/client.js";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 
 // export class CreateNoteDto {
 //   @ApiProperty({ example: "[]" })
@@ -36,4 +36,42 @@ export class EditsPaginationDto {
   @Min(1)
   @Max(50)
   limit: number = 10;
+}
+
+// -------------------------------
+
+export class CreateCommunityNoteDto {
+  @ApiProperty({ example: 'Exam preparation tips' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(50)
+  title: string;
+
+  @ApiProperty({ example: 'A quick summary of the study plan' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(255)
+  description: string;
+
+  @ApiProperty({ example: "[]" })
+  @IsArray()
+  content: Prisma.InputJsonValue;
+}
+
+export class SearchCommunityNoteDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  q?: string
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page: number = 1
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isMine: boolean = false;
 }

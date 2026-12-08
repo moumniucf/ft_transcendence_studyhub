@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { EditsPaginationDto, UpdateNoteDto } from './dtos/notes.dto.js';
+import { CreateCommunityNoteDto, EditsPaginationDto, SearchCommunityNoteDto, UpdateNoteDto } from './dtos/notes.dto.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MessageResDto } from '../common/response.dto.js';
 import { NoteResDto } from './dtos/response.dto.js';
@@ -139,4 +139,102 @@ export class NotesService {
 
     return { message: "the edit note deleted" };
   }
+
+  // ------------ Community Notes ---------------
+
+  async createCommunityNote(roomId: string, userId: string, data: CreateCommunityNoteDto) {
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const member = await tx.members.findFirst({
+            where: { roomId, userId },
+            select: { id: true },
+          });
+
+          if (!member)
+            throw new ForbiddenException('Room not found or you are not a member');
+
+          await tx.communityNote.create({
+            data: {
+              title: data.title,
+              description: data.description,
+              content: data.content,
+              owner: { connect: { id: userId } },
+              room: { connect: { id: roomId } },
+            },
+          });
+
+          return ({ message: "Note created successfully" })
+        },
+        { isolationLevel: "Serializable" },
+      );
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async deleteCommunityNote(roomId: string, userId: string, communityNoteId: string) {
+    const result = await this.prisma.communityNote.deleteMany({
+      where: {
+        id: communityNoteId,
+        roomId,
+        room: {
+          members: { some: { userId } },
+        },
+        OR: [
+          { ownerId: userId },
+          { room: { ownerId: userId } },
+        ],
+      },
+    });
+
+    if (result.count === 0) {
+      throw new NotFoundException('the Community note not found');
+    }
+
+    return ({ message: "Community Note deleted successfully" })
+  }
+
+  async findCommunityNote(query: SearchCommunityNoteDto, roomId: string, userId: string) {
+
+    const trimmedQuery = query.q?.trim();
+    let escapedQuery = undefined;
+
+    if (trimmedQuery)
+      escapedQuery = trimmedQuery
+        .replaceAll("\\", "\\\\")
+        .replaceAll("%", "\\%")
+        .replaceAll("_", "\\_");
+
+    const total = await this.prisma.communityNote.count({
+      where: {
+        roomId: roomId,
+        ...(escapedQuery ? { title: { contains: escapedQuery, mode: "insensitive" } } : {}),
+        ...(query.isMine ? { ownerId: userId } : {}),
+        room: {
+          members: { some: { userId } }
+        },
+      }
+    })
+
+    const communityNote = await this.prisma.communityNote.findMany({
+      where: {
+        roomId: roomId,
+        ...(escapedQuery ? { title: { contains: escapedQuery, mode: "insensitive" } } : {}),
+        ...(query.isMine ? { ownerId: userId } : {}),
+        room: {
+          members: { some: { userId } }
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: (query.page - 1) * 5,
+      take: 5,
+    });
+
+    return {
+      communityNote,
+      total,
+    }
+  }
+
 }
