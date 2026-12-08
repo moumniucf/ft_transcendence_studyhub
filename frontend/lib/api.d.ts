@@ -653,7 +653,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/status/{UserId}": {
+    "/api/status/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -661,22 +661,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["StatusController_getStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/chats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["ChatController_getUserChats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -717,6 +701,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chats/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ChatController_unreadMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chats/{chatId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ChatController_markReadMessage"];
+        trace?: never;
+    };
     "/api/dashboard": {
         parameters: {
             query?: never;
@@ -740,7 +756,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["RoomsController_getAllRooms"];
+        get?: never;
         put?: never;
         post: operations["RoomsController_creatRoom"];
         delete?: never;
@@ -757,6 +773,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["RoomsController_getAllRoomsByQuery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/joined": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_getJoinedRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/my": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_getMyRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rooms/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RoomsController_suggestions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -927,6 +991,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notes/{roomId}/community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get community note by room id */
+        get: operations["NotesController_findCommunityNote"];
+        put?: never;
+        /** Create community note for room */
+        post: operations["NotesController_createCommunityNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notes/{roomId}/community/{communityNoteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete community note */
+        delete: operations["NotesController_deleteCommunityNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories/{id}": {
         parameters: {
             query?: never;
@@ -1087,7 +1186,7 @@ export interface components {
             user2: components["schemas"]["RowId"][];
             status: boolean;
             lastMessage?: components["schemas"]["SimpleMessageDto"];
-            countMessageNotRead: number;
+            unreadCount: number;
         };
         GetUsersResDto: {
             data: components["schemas"]["UserInfo"][];
@@ -1192,6 +1291,36 @@ export interface components {
             updatedAt: string;
         };
         UpdateNoteDto: {
+            /** @example [] */
+            content: Record<string, never>;
+        };
+        CommunityNoteResDto: {
+            /** @example UUID */
+            id: string;
+            /** @example title */
+            title: string;
+            /** @example title */
+            description: string;
+            /** @example [] */
+            content: Record<string, never>;
+            /** @example UUID */
+            ownerId: string;
+            /**
+             * Format: date-time
+             * @example 2026-11-01T20:00:00.000Z
+             */
+            createdAt: string;
+        };
+        SearchCommunityNoteResDto: {
+            data: components["schemas"]["CommunityNoteResDto"][];
+            /** @example 10 */
+            hasMore: number;
+        };
+        CreateCommunityNoteDto: {
+            /** @example Exam preparation tips */
+            title: string;
+            /** @example A quick summary of the study plan */
+            description: string;
             /** @example [] */
             content: Record<string, never>;
         };
@@ -2118,24 +2247,9 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
+            path: {
+                userId: string;
             };
-        };
-    };
-    ChatController_getUserChats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2189,6 +2303,42 @@ export interface operations {
             };
         };
     };
+    ChatController_unreadMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_markReadMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DashboardController_getDashboard: {
         parameters: {
             query?: never;
@@ -2205,23 +2355,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DashboardDto"];
                 };
-            };
-        };
-    };
-    RoomsController_getAllRooms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -2252,6 +2385,67 @@ export interface operations {
                 page: number;
                 q: string;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchRoomDto"];
+                };
+            };
+        };
+    };
+    RoomsController_getJoinedRooms: {
+        parameters: {
+            query: {
+                page: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchRoomDto"];
+                };
+            };
+        };
+    };
+    RoomsController_getMyRooms: {
+        parameters: {
+            query: {
+                page: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchRoomDto"];
+                };
+            };
+        };
+    };
+    RoomsController_suggestions: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -2371,9 +2565,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -2515,6 +2707,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    NotesController_findCommunityNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchCommunityNoteResDto"];
+                };
+            };
+        };
+    };
+    NotesController_createCommunityNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCommunityNoteDto"];
+            };
+        };
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
+            };
+        };
+    };
+    NotesController_deleteCommunityNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                communityNoteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResDto"];
+                };
             };
         };
     };
