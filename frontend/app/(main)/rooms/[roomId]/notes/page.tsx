@@ -3,6 +3,7 @@ import NoteEditor from "@/components/note-editor";
 import { API } from "@/lib/getAPI";
 import { Note } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import NotesTabs from "./NotesTabs";
 
 export default async function RoomNote({params}: {params: Promise<{ roomId: string }>}) {
 
@@ -22,10 +23,6 @@ export default async function RoomNote({params}: {params: Promise<{ roomId: stri
   }
 
   return (
-    <NoteEditor
-      noteId={res.data.id}
-      initialContent={res.data.content}
-      state="static"
-    />
+    <NotesTabs note={res.data} />
   )
 }
