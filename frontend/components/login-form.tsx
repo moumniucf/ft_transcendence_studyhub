@@ -25,6 +25,7 @@ export default function LoginForm() {
         placeholder="••••••••"
         error={state?.errors?.password}
         maxLength={64}
+        minLength={6}
       />
       {state?.message && (
         <p className="text-sm text-red-500">{state?.message}</p>

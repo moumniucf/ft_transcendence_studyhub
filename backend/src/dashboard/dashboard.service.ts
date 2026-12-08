@@ -5,7 +5,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
-	private toHours = (sec: number) => Math.round(sec / 3600);
+	private toHours = (sec: number) => Math.floor(sec / 3600);
 
 	private getStartOfWeek() {
 		const date = new Date();

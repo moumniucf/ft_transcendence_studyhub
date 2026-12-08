@@ -49,8 +49,16 @@ export class FriendReqService {
 
 		const pairKey = [senderId, receiverId].sort().join(":");
 		try {
-			await this.prisma.friendRequest.create({ data: { senderId, receiverId, pairKey } });
-			await this.prisma.user.update({ where: { id: receiverId }, data: { hasNotification: true } });
+			await this.prisma.$transaction([
+				this.prisma.friendRequest.create({
+					data: { senderId, receiverId, pairKey }
+				}),
+
+				this.prisma.user.update({
+					where: { id: receiverId },
+					data: { hasNotification: true }
+				})
+			]);
 		} catch (error) {
 			if (
 				error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -60,6 +68,7 @@ export class FriendReqService {
 					code: "request_exist",
 					message: "A friend request already exists"
 				});
+			throw error;
 		}
 		return { message: "send request succesfully" };
 	}
