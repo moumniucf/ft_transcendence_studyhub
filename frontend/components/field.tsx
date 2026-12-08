@@ -6,9 +6,10 @@ type FieldTypes = {
   defaultValue?: string;
   error?: string[];
   maxLength?: number;
+  minLength?: number;
 };
 
-export default function Field({ lable, name,type, placeholder, defaultValue, error, maxLength }: FieldTypes) {
+export default function Field({ lable, name,type, placeholder, defaultValue, error, maxLength, minLength }: FieldTypes) {
   return (
     <div className="flex flex-col gap-1.5 w-full">
       <label htmlFor={name} className="text-sm font-medium text-gray-700">
@@ -19,6 +20,7 @@ export default function Field({ lable, name,type, placeholder, defaultValue, err
         name={name}
         type={type}
         maxLength={maxLength}
+        minLength={minLength}
         placeholder={placeholder}
         className={`w-full px-3 py-2 bg-transparent text-sm rounded-md shadow-xs outline-none
           ${error ? "border border-red-600" : "border border-border"}`}
