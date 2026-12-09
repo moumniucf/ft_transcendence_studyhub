@@ -23,46 +23,38 @@ import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
 
 
 function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
-    const [open, setOpen] = useState(false);
-    const [IsLoading, setIsLoading] = useState(false);
     const router = useRouter();
-
-    async function deletenote() {
-        let response;
+    async function deletenote(e: React.MouseEvent<HTMLButtonElement>) {
+        e.stopPropagation();
+        let response
         try {
-            // response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
-            response = await API<any>(`notes/${roomId}/community/c10010b1-8f2c-48e4-bf6d-c3cb6de7a3ce`, "DELETE");
+            // response = await API<any>(`notes/${roomId}/community/fa68307b-8c35-4ddb-b064-befdc256b8fa`, "DELETE");
+            response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
             if (!response.ok) {
-                ErrorToaster("Oops! Something went wrong");
-                setOpen(false);
+                console.log(response);
+                ErrorToaster("Oops! You are not room owner");
+                router.refresh();
                 return;
             }
-            InfoToaster("Note delete !");
-            setOpen(false);
-            router.refresh();
+            else {
+                InfoToaster("Note Deleted Successfully");
+                router.refresh();
+            }
         }
         catch (error) {
             if (isRedirectError(error)) throw error;
-            console.log(response?.status)
-            console.log(error)
             ErrorToaster("Oops! Something went wrong");
-            setOpen(false);
-            return;
         }
-        finally {
-            // setIsLoading(false);
-        }
-        console.log(response)
     }
     return (
         <>
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 text-red-500"> <MdDelete /> Delete </Button>} />
-                <DialogContent className="ring-0! border border-gray-400" >
+            <Dialog>
+                <DialogTrigger render={<Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-lg border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete </Button>} />
+                <DialogContent className="bg-white ring-0! border border-gray-300">
                     <DialogHeader>
                         <DialogTitle className="font-bold text-gray-800 flex justify-center" >Are you sure ?</DialogTitle>
                     </DialogHeader>
-                    <DialogTrigger render={<Button onClick={deletenote} className="w-full rounded-lg border border-red-500  px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg"> Delete Note </Button>} />
+                    <DialogTrigger render={<Button onClick={deletenote} className="w-full rounded-lg border border-red-500  px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete note </Button>} />
                 </DialogContent>
             </Dialog>
         </>
@@ -70,39 +62,47 @@ function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
 }
 
 
-function UpdateNote() {
+
+function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
     const router = useRouter();
     const [noteName, setnoteName] = useState("");
     const [description, setDescription] = useState("");
+    const [content, setContent] = useState<PartialBlock[]>([]);
     const [open, setOpen] = useState(false);
     const [IsLoading, setIsLoading] = useState(false);
+    const hasContent = content.some((b) => Array.isArray(b.content) && b.content.length > 0);
 
-    function resetStat(e: any) {
+    function resetStat() {
+        setnoteName("");
+        setDescription("");
+        setContent([]);
+    }
+
+    async function handleSubmit(e: any) {
         e.preventDefault();
         const payload: any = {};
         if (noteName.trim()) payload.name = noteName.trim();
         if (description.trim()) payload.description = description.trim();
         if (IsLoading || Object.keys(payload).length === 0) return;
         setIsLoading(true)
-        //     let response;
-        //     try {
-        //         response = await API<message>(`rooms/${room.id}/community/noteid`, "PATCH", payload)
-        //     }
-        //     catch (error) {
-        //         if (isRedirectError(error)) throw error;
-        //         ErrorToaster("Oops! Something went wrong");
-        //         resetStat();
-        //         setOpen(false);
-        //         return;
-        //     }
-        //     finally {
-        //         setIsLoading(false);
-        //     }
-        //     setnoteName("");
-        //     setDescription("");
-    }
-    async function handleSubmit() {
-        alert("hello");
+        let response
+        try {
+            response = await API<any>(`notes/${roomId}/community/${noteId}`, "PATCH", payload)
+            if (!response.ok) {
+                console.log(response);
+                ErrorToaster("Oops! You are not room owner");
+                router.refresh();
+                return;
+            }
+            else {
+                InfoToaster("Note update Successfully");
+                router.refresh();
+            }
+        }
+        catch (error) {
+            if (isRedirectError(error)) throw error;
+            ErrorToaster("Oops! Something went wrong");
+        }
     }
     return (
         <>
@@ -143,18 +143,18 @@ function UpdateNote() {
 }
 
 
-function SharNote() {
-    return (
-        <>
-            <Popover>
-                <PopoverTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 hover:text-blue-700"> <CiShare1 /> Share </Button>} />
-                <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
-                    copy link
-                </PopoverContent>
-            </Popover>
-        </>
-    )
-}
+// function SharNote() {
+//     return (
+//         <>
+//             <Popover>
+//                 <PopoverTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 hover:text-blue-700"> <CiShare1 /> Share </Button>} />
+//                 <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+//                     copy link
+//                 </PopoverContent>
+//             </Popover>
+//         </>
+//     )
+// }
 
 function CreatNote({ roomId }: { roomId: string }) {
     const router = useRouter();
@@ -233,4 +233,4 @@ function CreatNote({ roomId }: { roomId: string }) {
         </>)
 }
 
-export { DeleteNote, UpdateNote, SharNote, CreatNote }
+export { DeleteNote, UpdateNote, CreatNote }

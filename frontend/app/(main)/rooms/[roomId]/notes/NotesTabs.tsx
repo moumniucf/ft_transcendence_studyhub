@@ -51,7 +51,7 @@ export default function NotesTabs(
             state="static"
           />
         ) : (
-          <CommunityNotes />
+          <CommunityNotes roomId={roomId}/>
         )}
       </div>
     );
