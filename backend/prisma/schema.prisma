@@ -52,6 +52,7 @@ model User {
   user         Members[]
 
   room Room[]
+  communityNotes CommunityNote[]
 }
 
 model FriendRequest {
@@ -97,6 +98,7 @@ model Room {
   members Members[]
   note    Note?
   files   RoomFile[]
+  communityNotes CommunityNote[]
 }
 
 model Members {
@@ -139,6 +141,22 @@ model EditNote {
   createdAt DateTime @default(now())
 
   @@index([noteId])
+}
+
+model CommunityNote {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  content     Json
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id])
+
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
 }
 
 model Category {
