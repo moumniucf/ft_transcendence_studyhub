@@ -7,8 +7,9 @@ import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
+import { formatUploadDate } from "@/app/(main)/files/utils";
 
-export default function CommunityNotes({ notes, total } : { notes: CommunityNote[]; total: number; }) {
+export default function CommunityNotes({ notes, total }: { notes: CommunityNote[]; total: number; }) {
 
   // const notes = [
   //   {
@@ -217,8 +218,8 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
           type="button"
           onClick={() => changeScope(false)}
           className={`px-4 py-2 rounded-md cursor-pointer ${!isMine
-              ? "bg-indigo-500 text-white"
-              : "bg-gray-100 text-gray-600"
+            ? "bg-indigo-500 text-white"
+            : "bg-gray-100 text-gray-600"
             }`}
         >
           All Notes
@@ -228,8 +229,8 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
           type="button"
           onClick={() => changeScope(true)}
           className={`px-4 py-2 rounded-md cursor-pointer ${isMine
-              ? "bg-indigo-500 text-white"
-              : "bg-gray-100 text-gray-600"
+            ? "bg-indigo-500 text-white"
+            : "bg-gray-100 text-gray-600"
             }`}
         >
           My Notes
@@ -247,7 +248,7 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
           <Editor
             key={selectedNote.id}
             initialContent={selectedNote.content}
-            editable={true}
+            editable={false}
           />
         )}
 
@@ -258,7 +259,16 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
           Close
         </button>
       </dialog>
-
+      {notes.length === 0 && (
+        <div className="text-center text-sm text-gray-500 py-8">
+          {query
+            ? "No matching notes found."
+            : isMine
+              ? "You haven't created any notes yet."
+              : "No community notes yet."}
+        </div>
+      )}
+    
       {notes.map((note) => (
         <div
           key={note.id}
@@ -300,7 +310,7 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
             </span>
 
             <span className="text-sm text-gray-500">
-              {note.createdAt}
+              {formatUploadDate(note.createdAt)}
             </span>
           </div>
         </div>
