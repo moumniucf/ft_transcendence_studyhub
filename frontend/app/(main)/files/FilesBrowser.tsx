@@ -162,6 +162,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
       <div className="flex flex-col sm:flex-row items-center justify-between mb-3">
         <form onSubmit={handleSearch} className="w-full flex items-center">
             <input
+              maxLength={255}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               aria-label="Search files"
