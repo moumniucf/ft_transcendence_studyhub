@@ -18,6 +18,11 @@ export class NoteResDto {
   updatedAt: Date;
 }
 
+export class CommunityNoteAuthorDto {
+  @ApiProperty()
+  fullname: string;
+}
+
 export class CommunityNoteResDto {
   @ApiProperty({ example: "UUID" })
   id: string;
@@ -34,6 +39,9 @@ export class CommunityNoteResDto {
   @ApiProperty({ example: "UUID" })
   ownerId: string
 
+  @ApiProperty({ type: () => CommunityNoteAuthorDto })
+  owner: CommunityNoteAuthorDto
+
   @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
   createdAt: Date;
 }
@@ -43,5 +51,5 @@ export class SearchCommunityNoteResDto {
   data: CommunityNoteResDto[]
 
   @ApiProperty({ example: 10 })
-  hasMore: Number
+  total: Number
 }
