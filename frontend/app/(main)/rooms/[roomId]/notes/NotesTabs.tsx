@@ -4,19 +4,25 @@ import NoteEditor from "@/components/note-editor";
 import { CommunityNotesResponse, Note } from "@/lib/types";
 import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
-import { useRouter, useSearchParams } from "next/navigation";
+import { CreatNote } from "./noteop";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+
 
 export default function NotesTabs(
-    { note, community }: { note?: Note; community?: CommunityNotesResponse }
-){
+  { note, community }: { note?: Note; community?: CommunityNotesResponse }
+) {
 
+  const params = useParams();
+  const roomId = (params.id || params.roomId) as string;
   const router = useRouter();
 
   const searchParams = useSearchParams();
   const tab = searchParams.get("tab");
   const active = tab === "community" ? "community" : "room"
-    return (
-      <div className="flex flex-col gap-4">
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-row items-center justify-between gap-4">
+
         <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
 
           <button
@@ -36,29 +42,33 @@ export default function NotesTabs(
                 : "text-gray-600 hover:bg-gray-300"}
             `}
             onClick={() => router.push("?tab=community")}>
-              Community Notes
+            Community Notes
           </button>
         </div>
-
-
-        {active === "room" && note &&(
-
-          <NoteEditor
-            noteId={note.id}
-            initialContent={note.content}
-            state="static"
-          />
-        )}
-        
-        {active === "community" && community &&(
-
-          <CommunityNotes
-            notes={community.communityNote}
-            total={community.total}
-          />
-        )}
-          
-
+        <CreatNote roomId={roomId} />
       </div>
-    );
+
+
+
+      {active === "room" && note && (
+
+        <NoteEditor
+          noteId={note.id}
+          initialContent={note.content}
+          state="static"
+        />
+      )}
+
+      {active === "community" && community && (
+
+        <CommunityNotes
+          notes={community.communityNote}
+          total={community.total}
+          roomId={roomId}
+        />
+      )}
+
+
+    </div>
+  );
 }

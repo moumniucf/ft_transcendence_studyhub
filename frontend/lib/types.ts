@@ -62,6 +62,7 @@ export type CommunityNote = {
       fullname: string;
     }
     createdAt: string;
+    canDelete: boolean;
 };
 
 export type CommunityNotesResponse = {

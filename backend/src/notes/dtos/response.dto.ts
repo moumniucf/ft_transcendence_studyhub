@@ -20,7 +20,15 @@ export class NoteResDto {
 
 export class CommunityNoteAuthorDto {
   @ApiProperty()
+  id: string;
+
+  @ApiProperty()
   fullname: string;
+}
+
+export class CommunityNoteRoomOwnerDto {
+  @ApiProperty()
+  id: string;
 }
 
 export class CommunityNoteResDto {
@@ -41,6 +49,12 @@ export class CommunityNoteResDto {
 
   @ApiProperty({ type: () => CommunityNoteAuthorDto })
   owner: CommunityNoteAuthorDto
+
+  @ApiProperty({ type: () => CommunityNoteRoomOwnerDto })
+  room: CommunityNoteRoomOwnerDto
+
+  @ApiProperty({example: true})
+  canDelete: boolean;
 
   @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
   createdAt: Date;

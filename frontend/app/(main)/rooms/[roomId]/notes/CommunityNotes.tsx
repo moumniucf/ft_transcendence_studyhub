@@ -8,131 +8,13 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
 import { formatUploadDate } from "@/app/(main)/files/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DeleteNote, UpdateNote } from "./noteop";
+import Button from "@/components/button";
+import { boolean } from "zod";
 
-export default function CommunityNotes({ notes, total }: { notes: CommunityNote[]; total: number; }) {
+export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
-  // const notes = [
-  //   {
-  //     id: "1",
-  //     title: "PostgreSQL Transactions",
-  //     description: "Understanding database transactions.",
-  //     author: "abdessamad",
-  //     createdAt: "2026-12-08",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "FEEEN"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "2",
-  //     title: "NestJS Guards",
-  //     description: "Protecting API endpoints.",
-  //     author: "achraf",
-  //     createdAt: "2026-12-07",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "BEKHIIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "3",
-  //     title: "Prisma Relationships",
-  //     description: "Understanding database relationships.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "4",
-  //     title: "Threads",
-  //     description: "Understanding Threads.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "5",
-  //     title: "reycasting",
-  //     description: "Understanding reycasting.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "6",
-  //     title: "execve",
-  //     description: "Understanding execve syscall.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "7",
-  //     title: "docker",
-  //     description: "Understanding docker containerization.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-
-  // ];
 
   const totalPages = Math.ceil(total / 5);
   const searchParams = useSearchParams();
@@ -268,7 +150,7 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
               : "No community notes yet."}
         </div>
       )}
-    
+
       {notes.map((note) => (
         <div
           key={note.id}
@@ -289,15 +171,17 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
                 {note.title}
               </button>
             </div>
-
-            <button
-              type="button"
-              aria-label="note options"
-              className="text-gray-500 cursor-pointer hover:text-indigo-500"
-            >
-              <FiMoreVertical size={20} />
-            </button>
-
+            <div className="">
+              {note.canDelete && <>
+              <Popover>
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
+                  <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+                    <DeleteNote roomId={roomId} noteId={note.id} />
+                    <UpdateNote roomId={roomId} noteId={note.id} />
+                  </PopoverContent>
+              </Popover>
+            </>}
+            </div>
           </div>
 
           <p className="text-sm text-gray-500">
