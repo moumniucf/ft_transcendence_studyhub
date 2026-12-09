@@ -6,133 +6,17 @@ import { Editor } from "@/components/dynamic-editor";
 import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { CommunityNote } from "@/lib/types";
+import { formatUploadDate } from "@/app/(main)/files/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DeleteNote, UpdateNote } from "./noteop";
+import Button from "@/components/button";
+import { boolean } from "zod";
 
-export default function CommunityNotes() {
+export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
-  const tmpNotes = [
-    {
-      id: "1",
-      title: "PostgreSQL Transactions",
-      description: "Understanding database transactions.",
-      author: "abdessamad",
-      createdAt: "2026-12-08",
-      content: [
-        {
-          type: "heading",
-          content: "FEEEN"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "2",
-      title: "NestJS Guards",
-      description: "Protecting API endpoints.",
-      author: "achraf",
-      createdAt: "2026-12-07",
-      content: [
-        {
-          type: "heading",
-          content: "BEKHIIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "3",
-      title: "Prisma Relationships",
-      description: "Understanding database relationships.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "4",
-      title: "Threads",
-      description: "Understanding Threads.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "5",
-      title: "reycasting",
-      description: "Understanding reycasting.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "6",
-      title: "execve",
-      description: "Understanding execve syscall.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "7",
-      title: "docker",
-      description: "Understanding docker containerization.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
 
-  ];
-
-  const totalPages = 3;
+  const totalPages = Math.ceil(total / 5);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -157,7 +41,7 @@ export default function CommunityNotes() {
   }
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedNote = tmpNotes.find(note => note.id === selectedId);
+  const selectedNote = notes.find(note => note.id === selectedId);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState(query);
 
@@ -216,8 +100,8 @@ export default function CommunityNotes() {
           type="button"
           onClick={() => changeScope(false)}
           className={`px-4 py-2 rounded-md cursor-pointer ${!isMine
-              ? "bg-indigo-500 text-white"
-              : "bg-gray-100 text-gray-600"
+            ? "bg-indigo-500 text-white"
+            : "bg-gray-100 text-gray-600"
             }`}
         >
           All Notes
@@ -227,8 +111,8 @@ export default function CommunityNotes() {
           type="button"
           onClick={() => changeScope(true)}
           className={`px-4 py-2 rounded-md cursor-pointer ${isMine
-              ? "bg-indigo-500 text-white"
-              : "bg-gray-100 text-gray-600"
+            ? "bg-indigo-500 text-white"
+            : "bg-gray-100 text-gray-600"
             }`}
         >
           My Notes
@@ -246,7 +130,7 @@ export default function CommunityNotes() {
           <Editor
             key={selectedNote.id}
             initialContent={selectedNote.content}
-            editable={true}
+            editable={false}
           />
         )}
 
@@ -257,8 +141,17 @@ export default function CommunityNotes() {
           Close
         </button>
       </dialog>
+      {notes.length === 0 && (
+        <div className="text-center text-sm text-gray-500 py-8">
+          {query
+            ? "No matching notes found."
+            : isMine
+              ? "You haven't created any notes yet."
+              : "No community notes yet."}
+        </div>
+      )}
 
-      {tmpNotes.map((note) => (
+      {notes.map((note) => (
         <div
           key={note.id}
           className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-2"
@@ -278,15 +171,17 @@ export default function CommunityNotes() {
                 {note.title}
               </button>
             </div>
-
-            <button
-              type="button"
-              aria-label="note options"
-              className="text-gray-500 cursor-pointer hover:text-indigo-500"
-            >
-              <FiMoreVertical size={20} />
-            </button>
-
+            <div className="">
+              {note.canDelete && <>
+              <Popover>
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
+                  <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+                    <DeleteNote roomId={roomId} noteId={note.id} />
+                    <UpdateNote roomId={roomId} noteId={note.id} />
+                  </PopoverContent>
+              </Popover>
+            </>}
+            </div>
           </div>
 
           <p className="text-sm text-gray-500">
@@ -295,11 +190,11 @@ export default function CommunityNotes() {
 
           <div className="flex items-center justify-between border-t border-gray-200 pt-3">
             <span className="text-sm text-gray-500">
-              {note.author}
+              {note.owner.fullname}
             </span>
 
             <span className="text-sm text-gray-500">
-              {note.createdAt}
+              {formatUploadDate(note.createdAt)}
             </span>
           </div>
         </div>

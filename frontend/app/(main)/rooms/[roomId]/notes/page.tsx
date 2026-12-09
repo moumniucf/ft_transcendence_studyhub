@@ -1,13 +1,41 @@
 import ErrorPage from "@/components/error-page";
-import NoteEditor from "@/components/note-editor";
 import { API } from "@/lib/getAPI";
-import { Note } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import NotesTabs from "./NotesTabs";
+import { Note, CommunityNotesResponse } from "@/lib/types";
 
-export default async function RoomNote({params}: {params: Promise<{ roomId: string }>}) {
+export default async function RoomNote({params, searchParams}: PageProps<'/rooms/[roomId]/notes'>) {
 
   const { roomId } = await params;
+  const query = await searchParams;
+
+  const isCommunity = query.tab === "community";
+
+  const backParams = new URLSearchParams();
+
+  if (typeof query.q === "string")
+    backParams.set("q", query.q);
+  
+  if (typeof query.page === "string")
+    backParams.set("page", query.page);
+  
+  if (typeof query.isMine === "string")
+    backParams.set("isMine", query.isMine);
+
+  if (isCommunity) {
+    let res;
+    try {
+       res = await API<CommunityNotesResponse>(
+        `notes/${roomId}/community?${backParams.toString()}`, "GET");
+    } catch (error) {
+      if (isRedirectError(error)) throw error;
+        return <ErrorPage />
+    }
+    if (!res.ok) 
+      return <ErrorPage />
+      console.log(res);
+    return <NotesTabs community={res.data} />;
+  }
 
   let res;
   try {
@@ -21,7 +49,7 @@ export default async function RoomNote({params}: {params: Promise<{ roomId: stri
   if (!res.ok) {
     return <ErrorPage />
   }
-
+  console.log(res);
   return (
     <NotesTabs note={res.data} />
   )
