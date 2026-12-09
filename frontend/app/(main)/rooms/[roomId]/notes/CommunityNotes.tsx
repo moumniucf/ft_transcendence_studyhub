@@ -11,8 +11,9 @@ import { formatUploadDate } from "@/app/(main)/files/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DeleteNote, UpdateNote } from "./noteop";
 import Button from "@/components/button";
+import { boolean } from "zod";
 
-export default function CommunityNotes({ notes, total , roomId}: { notes: CommunityNote[]; total: number; roomId:string}) {
+export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
 
   const totalPages = Math.ceil(total / 5);
@@ -149,7 +150,7 @@ export default function CommunityNotes({ notes, total , roomId}: { notes: Commun
               : "No community notes yet."}
         </div>
       )}
-    
+
       {notes.map((note) => (
         <div
           key={note.id}
@@ -169,15 +170,19 @@ export default function CommunityNotes({ notes, total , roomId}: { notes: Commun
               >
                 {note.title}
               </button>
-				</div>
-					<Popover>
-						<PopoverTrigger render={<Button className="cursor-pointer">⋮</Button>} />
-						<PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
-							<DeleteNote roomId={roomId} noteId={note.id}/>
-							<UpdateNote roomId={roomId} noteId={note.id} />
-						</PopoverContent>
-					</Popover>
-				</div>
+            </div>
+            <div className="">
+              {note.canDelete && <>
+              <Popover>
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
+                  <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+                    <DeleteNote roomId={roomId} noteId={note.id} />
+                    <UpdateNote roomId={roomId} noteId={note.id} />
+                  </PopoverContent>
+              </Popover>
+            </>}
+            </div>
+          </div>
 
           <p className="text-sm text-gray-500">
             {note.description}

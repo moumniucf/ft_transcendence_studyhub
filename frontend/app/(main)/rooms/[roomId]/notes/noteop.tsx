@@ -49,7 +49,7 @@ function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
     return (
         <>
             <Dialog>
-                <DialogTrigger render={<Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-lg border border-red-500 bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete </Button>} />
+                <DialogTrigger render={<Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} className="w-full rounded-lg border bg-white px-6 py-2 font-medium text-red-600 transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-lg">Delete </Button>} />
                 <DialogContent className="bg-white ring-0! border border-gray-300">
                     <DialogHeader>
                         <DialogTitle className="font-bold text-gray-800 flex justify-center" >Are you sure ?</DialogTitle>
@@ -141,20 +141,6 @@ function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
         </>
     )
 }
-
-
-// function SharNote() {
-//     return (
-//         <>
-//             <Popover>
-//                 <PopoverTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 hover:text-blue-700"> <CiShare1 /> Share </Button>} />
-//                 <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
-//                     copy link
-//                 </PopoverContent>
-//             </Popover>
-//         </>
-//     )
-// }
 
 function CreatNote({ roomId }: { roomId: string }) {
     const router = useRouter();
