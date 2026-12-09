@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsArray, IsBoolean, IsInt, IsJSON, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from "class-validator";
 import { Prisma } from "../../generated/prisma/client.js";
 import { Transform, Type } from "class-transformer";
 
@@ -12,9 +12,9 @@ import { Transform, Type } from "class-transformer";
 //   @IsUUID()
 //   ownerId: string;
 
-//   // @ApiProperty({ example: "UUID" })
-//   // @IsUUID()
-//   // roomId: string;
+//   @ApiProperty({ example: "UUID" })
+//   @IsUUID()
+//   roomId: string;
 // }
 
 export class UpdateNoteDto {
@@ -55,6 +55,7 @@ export class CreateCommunityNoteDto {
 
   @ApiProperty({ example: "[]" })
   @IsArray()
+  @ArrayNotEmpty()
   content: Prisma.InputJsonValue;
 }
 
@@ -93,6 +94,7 @@ export class UpdateCommunityNoteDto {
 
   @ApiPropertyOptional({ example: "[]" })
   @IsArray()
+  @ArrayNotEmpty()
   @IsOptional()
   content: Prisma.InputJsonValue;
 }

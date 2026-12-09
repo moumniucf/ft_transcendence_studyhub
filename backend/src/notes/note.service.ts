@@ -226,7 +226,14 @@ export class NotesService {
           members: { some: { userId } }
         },
       },
-      orderBy: { createdAt: "desc" },
+      include: {
+        owner: {
+          select: {
+            fullname: true,
+          }
+        }
+      },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (query.page - 1) * 5,
       take: 5,
     });
@@ -245,12 +252,9 @@ export class NotesService {
         room: {
           members: { some: { userId } },
         },
-        OR: [
-          { ownerId: userId },
-          { room: { ownerId: userId } },
-        ],
+        ownerId: userId,
       },
-    data: data
+      data: data
     });
 
     return ({ message: "Community Note Updated successfully" })
