@@ -30,7 +30,6 @@ export class ResponseExceptionFilter implements ExceptionFilter {
       message,
       ...(details ? { details } : {})
     });
-    console.log(exception); //!DEBUG SHOULD BE REMOVED
   }
 
   private getErrorCode(status: number): string {
