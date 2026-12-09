@@ -296,7 +296,7 @@ export default function CommunityNotes({ notes, total } : { notes: CommunityNote
 
           <div className="flex items-center justify-between border-t border-gray-200 pt-3">
             <span className="text-sm text-gray-500">
-              {note.author}
+              {note.owner.fullname}
             </span>
 
             <span className="text-sm text-gray-500">
