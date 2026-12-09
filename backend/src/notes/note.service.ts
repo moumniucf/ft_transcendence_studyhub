@@ -233,7 +233,7 @@ export class NotesService {
           }
         }
       },
-      orderBy: { createdAt: "desc", id: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (query.page - 1) * 5,
       take: 5,
     });
