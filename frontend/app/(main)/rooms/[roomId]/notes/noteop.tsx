@@ -18,43 +18,45 @@ import { Editor } from "@/components/dynamic-editor";
 import { PartialBlock } from "@blocknote/core";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { ErrorToaster } from "@/components/Toasts";
+import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
 
 
 
-function DeleteNote({roomId, noteId}: {roomId:string, noteId:string}) {
+function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
+    const [open, setOpen] = useState(false);
+    const [IsLoading, setIsLoading] = useState(false);
+    const router = useRouter();
+
     async function deletenote() {
-        // const [open, setOpen] = useState(false);
-        // const [IsLoading, setIsLoading] = useState(false);
-        // const router = useRouter();
-
-
-
-        async function handleSubmit(e: any) {
-            e.preventDefault();
-            let response;
-            try {
-                response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
-                // setOpen(false);
-                // router.refresh();
-            }
-            catch (error) {
-                if (isRedirectError(error)) throw error;
-                console.log(response?.status)
-                console.log(error)
-                ErrorToaster("Oops! dddddddSomething went wrong");
-                // setOpen(false);
+        let response;
+        try {
+            // response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
+            response = await API<any>(`notes/${roomId}/community/c10010b1-8f2c-48e4-bf6d-c3cb6de7a3ce`, "DELETE");
+            if (!response.ok) {
+                ErrorToaster("Oops! Something went wrong");
+                setOpen(false);
                 return;
             }
-            finally {
-                // setIsLoading(false);
-            }
-            console.log(response)
+            InfoToaster("Note delete !");
+            setOpen(false);
+            router.refresh();
         }
+        catch (error) {
+            if (isRedirectError(error)) throw error;
+            console.log(response?.status)
+            console.log(error)
+            ErrorToaster("Oops! Something went wrong");
+            setOpen(false);
+            return;
+        }
+        finally {
+            // setIsLoading(false);
+        }
+        console.log(response)
     }
     return (
         <>
-            <Dialog>
+            <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 text-red-500"> <MdDelete /> Delete </Button>} />
                 <DialogContent className="ring-0! border border-gray-400" >
                     <DialogHeader>
@@ -161,25 +163,32 @@ function CreatNote({ roomId }: { roomId: string }) {
     const [content, setContent] = useState<PartialBlock[]>([]);
     const [open, setOpen] = useState(false);
     const [IsLoading, setIsLoading] = useState(false);
+    const hasContent = content.some((b) => Array.isArray(b.content) && b.content.length > 0);
 
     function resetStat() {
         setNoteName("");
         setDescription("");
+        setContent([]);
     }
     async function handleSubmit(e: any) {
         e.preventDefault();
+        setIsLoading(true);
         let response;
         try {
-            response = await API<any>(`notes/${roomId}/community`, "POST", { title: NoteName, description, content });
+            response = await API<any>(`notes/${roomId}/community`, "POST", { title: NoteName.trim(), description: description.trim(), content: content });
+            if (!response.ok) {
+                ErrorToaster("Oops! Something went wrong");
+                return;
+
+            }
+            SuccessToaster("Note created successfully");
             resetStat();
             setOpen(false);
             router.refresh();
         }
         catch (error) {
             if (isRedirectError(error)) throw error;
-            console.log(response?.status)
-            console.log(error)
-            ErrorToaster("Oops! dddddddSomething went wrong");
+            ErrorToaster("Oops! Something went wrong");
             resetStat();
             setOpen(false);
             return;
@@ -200,23 +209,23 @@ function CreatNote({ roomId }: { roomId: string }) {
                         </DialogHeader>
                         <div className="space-y-2">
                             <p className="font-semibold text-gray-900">Note name <span className="text-red-500">*</span></p>
-                            <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={NoteName} onChange={(e) => setNoteName(e.target.value)} type="text" placeholder='Note name' />
+                            <Input minLength={3} maxLength={50} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={NoteName} onChange={(e) => setNoteName(e.target.value)} type="text" placeholder='Note name' />
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900" >Description <span className="text-red-500">*</span></p>
-                            <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='Description' />
+                            <Input minLength={3} maxLength={255} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='Description' />
                         </div>
                         <p className="font-semibold text-gray-900" >Content <span className="text-red-500">*</span></p>
                         <div className="h-100 flex-1 bg-white border border-gray-200 rounded-md  overflow-y-auto">
-                            <Editor initialContent={[
+                            <Editor initialContent={content.length > 0 ? content : [
                                 {
-                                    type: "paragraph"
+                                    type: "paragraph",
                                 },
                                 { type: "paragraph", content: [] },
                             ]} editable={true} onChange={(blocks) => { setContent(blocks) }} />
                         </div>
                         <div className="flex justify-center">
-                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || !NoteName.trim() || !content || !description.trim()} type="submit">Create Note</Button>
+                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || NoteName.trim().length < 3 || !hasContent || description.trim().length < 0} type="submit">{IsLoading ? "Create Note..." : "Create Note"}</Button>
                         </div>
                     </form>
                 </DialogContent>

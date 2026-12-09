@@ -16,7 +16,9 @@ export default function NotesTabs(
   const roomId = (params.id || params.roomId) as string;
     return (
       <div className="flex flex-col gap-4">
-        <CreatNote roomId={roomId}/>
+        <div className="flex flex-row items-center justify-between gap-4">
+          <CreatNote roomId={roomId}/>
+        </div>
         <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
 
           <button
