@@ -6,133 +6,134 @@ import { Editor } from "@/components/dynamic-editor";
 import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { CommunityNote } from "@/lib/types";
 
-export default function CommunityNotes() {
+export default function CommunityNotes({ notes, total } : { notes: CommunityNote[]; total: number; }) {
 
-  const tmpNotes = [
-    {
-      id: "1",
-      title: "PostgreSQL Transactions",
-      description: "Understanding database transactions.",
-      author: "abdessamad",
-      createdAt: "2026-12-08",
-      content: [
-        {
-          type: "heading",
-          content: "FEEEN"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "2",
-      title: "NestJS Guards",
-      description: "Protecting API endpoints.",
-      author: "achraf",
-      createdAt: "2026-12-07",
-      content: [
-        {
-          type: "heading",
-          content: "BEKHIIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "3",
-      title: "Prisma Relationships",
-      description: "Understanding database relationships.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "4",
-      title: "Threads",
-      description: "Understanding Threads.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "5",
-      title: "reycasting",
-      description: "Understanding reycasting.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "6",
-      title: "execve",
-      description: "Understanding execve syscall.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
-    {
-      id: "7",
-      title: "docker",
-      description: "Understanding docker containerization.",
-      author: "youssef",
-      createdAt: "2026-12-06",
-      content: [
-        {
-          type: "heading",
-          content: "SAFI SIR"
-        },
-        {
-          type: "paragraph",
-          content: "A transaction groups multiple database operations."
-        }
-      ] as PartialBlock[]
-    },
+  // const notes = [
+  //   {
+  //     id: "1",
+  //     title: "PostgreSQL Transactions",
+  //     description: "Understanding database transactions.",
+  //     author: "abdessamad",
+  //     createdAt: "2026-12-08",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "FEEEN"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "2",
+  //     title: "NestJS Guards",
+  //     description: "Protecting API endpoints.",
+  //     author: "achraf",
+  //     createdAt: "2026-12-07",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "BEKHIIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "3",
+  //     title: "Prisma Relationships",
+  //     description: "Understanding database relationships.",
+  //     author: "youssef",
+  //     createdAt: "2026-12-06",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "SAFI SIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "4",
+  //     title: "Threads",
+  //     description: "Understanding Threads.",
+  //     author: "youssef",
+  //     createdAt: "2026-12-06",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "SAFI SIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "5",
+  //     title: "reycasting",
+  //     description: "Understanding reycasting.",
+  //     author: "youssef",
+  //     createdAt: "2026-12-06",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "SAFI SIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "6",
+  //     title: "execve",
+  //     description: "Understanding execve syscall.",
+  //     author: "youssef",
+  //     createdAt: "2026-12-06",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "SAFI SIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
+  //   {
+  //     id: "7",
+  //     title: "docker",
+  //     description: "Understanding docker containerization.",
+  //     author: "youssef",
+  //     createdAt: "2026-12-06",
+  //     content: [
+  //       {
+  //         type: "heading",
+  //         content: "SAFI SIR"
+  //       },
+  //       {
+  //         type: "paragraph",
+  //         content: "A transaction groups multiple database operations."
+  //       }
+  //     ] as PartialBlock[]
+  //   },
 
-  ];
+  // ];
 
-  const totalPages = 3;
+  const totalPages = Math.ceil(total / 5);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -157,7 +158,7 @@ export default function CommunityNotes() {
   }
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedNote = tmpNotes.find(note => note.id === selectedId);
+  const selectedNote = notes.find(note => note.id === selectedId);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState(query);
 
@@ -258,7 +259,7 @@ export default function CommunityNotes() {
         </button>
       </dialog>
 
-      {tmpNotes.map((note) => (
+      {notes.map((note) => (
         <div
           key={note.id}
           className="bg-white border border-gray-200 rounded-lg p-4 flex flex-col gap-2"

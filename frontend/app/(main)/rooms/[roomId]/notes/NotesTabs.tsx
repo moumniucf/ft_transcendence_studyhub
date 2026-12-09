@@ -1,13 +1,13 @@
 "use client"
 
 import NoteEditor from "@/components/note-editor";
-import { Note } from "@/lib/types";
+import { CommunityNotesResponse, Note } from "@/lib/types";
 import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function NotesTabs(
-    { note }: { note: Note }
+    { note, community }: { note?: Note; community?: CommunityNotesResponse }
 ){
 
   const router = useRouter();
@@ -41,16 +41,24 @@ export default function NotesTabs(
         </div>
 
 
-        {active === "room" ? (
+        {active === "room" && note &&(
 
           <NoteEditor
             noteId={note.id}
             initialContent={note.content}
             state="static"
           />
-        ) : (
-          <CommunityNotes />
         )}
+        
+        {active === "community" && community &&(
+
+          <CommunityNotes
+            notes={community.communityNote}
+            total={community.total}
+          />
+        )}
+          
+
       </div>
     );
 }
