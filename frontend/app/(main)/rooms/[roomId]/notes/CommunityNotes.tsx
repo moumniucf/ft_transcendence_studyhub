@@ -6,7 +6,7 @@ import { Editor } from "@/components/dynamic-editor";
 
 
 import { Button } from '../../../../../@/components/ui/button';
-import {DeleteNote, SharNote, UpdateNote} from "./noteop";
+import { DeleteNote, SharNote, UpdateNote } from "./noteop";
 import {
 	Popover,
 	PopoverContent,
@@ -15,9 +15,29 @@ import {
 	PopoverTitle,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { API } from "@/lib/getAPI";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { ErrorCode } from "@/lib/types";
+import { redirect } from "next/navigation";
+import ErrorPage from "@/components/error-page";
 
-export default function CommunityNotes() {
+export default  function CommunityNotes({roomId}:any) {
+	// let response;
 
+	// try {
+	// 	response = await API<any>(`notes/${roomId}/community`, "GET");
+	// } catch (error) {
+	// 	if (isRedirectError(error)) throw error;
+	// 	return <ErrorPage />;
+	// }
+
+	// if (!response.ok) {
+	// 	if (response.error.code === ErrorCode.NOT_FOUND)
+	// 		redirect("/logout");
+	// 	return <ErrorPage />;
+	// }
+	// const test = response.data;
+	// console.log(test)
 	const tmpNotes = [
 		{
 			id: "1",
@@ -101,7 +121,7 @@ export default function CommunityNotes() {
 						<Popover>
 							<PopoverTrigger render={<Button className="cursor-pointer">⋮</Button>} />
 							<PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
-								<DeleteNote />
+								<DeleteNote roomId={roomId} noteId={note.id}/>
 								<UpdateNote />
 								<SharNote />
 							</PopoverContent>

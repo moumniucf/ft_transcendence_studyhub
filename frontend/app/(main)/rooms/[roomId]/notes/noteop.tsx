@@ -16,12 +16,41 @@ import { MdDelete } from "react-icons/md";
 import { CiShare1 } from "react-icons/ci";
 import { Editor } from "@/components/dynamic-editor";
 import { PartialBlock } from "@blocknote/core";
+import { API } from "@/lib/getAPI";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { ErrorToaster } from "@/components/Toasts";
 
 
 
-function DeleteNote() {
+function DeleteNote({roomId, noteId}: {roomId:string, noteId:string}) {
     async function deletenote() {
-        alert("miki");
+        // const [open, setOpen] = useState(false);
+        // const [IsLoading, setIsLoading] = useState(false);
+        // const router = useRouter();
+
+
+
+        async function handleSubmit(e: any) {
+            e.preventDefault();
+            let response;
+            try {
+                response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
+                // setOpen(false);
+                // router.refresh();
+            }
+            catch (error) {
+                if (isRedirectError(error)) throw error;
+                console.log(response?.status)
+                console.log(error)
+                ErrorToaster("Oops! dddddddSomething went wrong");
+                // setOpen(false);
+                return;
+            }
+            finally {
+                // setIsLoading(false);
+            }
+            console.log(response)
+        }
     }
     return (
         <>
@@ -83,13 +112,14 @@ function UpdateNote() {
                             <DialogTitle className="font-bold text-gray-900">Update your note info</DialogTitle>
                         </DialogHeader>
                         <div className="space-y-2">
-                            <p className="font-semibold text-gray-900">Note name <span className="text-red-500">*</span></p>
+                            <p className="font-semibold text-gray-900">Note name </p>
                             <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={noteName} onChange={(e) => setnoteName(e.target.value)} type="text" placeholder='Note name' />
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900" >Description</p>
                             <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='Description' />
                         </div>
+                        <p className="font-semibold text-gray-900" >Content</p>
                         <div className="h-100 flex-1 bg-white border border-gray-200 rounded-md  overflow-y-auto">
                             <Editor initialContent={[
                                 {
@@ -124,7 +154,7 @@ function SharNote() {
     )
 }
 
-function CreatNote() {
+function CreatNote({ roomId }: { roomId: string }) {
     const router = useRouter();
     const [NoteName, setNoteName] = useState("");
     const [description, setDescription] = useState("");
@@ -136,8 +166,27 @@ function CreatNote() {
         setNoteName("");
         setDescription("");
     }
-    async function handleSubmit() {
-        console.log("nnnnn");
+    async function handleSubmit(e: any) {
+        e.preventDefault();
+        let response;
+        try {
+            response = await API<any>(`notes/${roomId}/community`, "POST", { title: NoteName, description, content });
+            resetStat();
+            setOpen(false);
+            router.refresh();
+        }
+        catch (error) {
+            if (isRedirectError(error)) throw error;
+            console.log(response?.status)
+            console.log(error)
+            ErrorToaster("Oops! dddddddSomething went wrong");
+            resetStat();
+            setOpen(false);
+            return;
+        }
+        finally {
+            setIsLoading(false);
+        }
     }
 
     return (

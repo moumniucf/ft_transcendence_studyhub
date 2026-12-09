@@ -5,16 +5,18 @@ import { Note } from "@/lib/types";
 import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
 import { CreatNote } from "./noteop";
+import { useParams } from "next/navigation";
 
 
 export default function NotesTabs(
-    { note }: { note: Note }
-){
+{ note }: { note: Note }){
 
   const [active, setActive] = useState<"room" | "community">("room");
+  const params = useParams();
+  const roomId = (params.id || params.roomId) as string;
     return (
       <div className="flex flex-col gap-4">
-        <CreatNote></CreatNote>
+        <CreatNote roomId={roomId}/>
         <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
 
           <button
