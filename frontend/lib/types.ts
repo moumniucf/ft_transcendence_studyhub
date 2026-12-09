@@ -58,7 +58,9 @@ export type CommunityNote = {
     description: string;
     content: PartialBlock[];
     ownerId: string;
-    author: string;
+    owner: {
+      fullname: string;
+    }
     createdAt: string;
 };
 
