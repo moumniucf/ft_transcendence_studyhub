@@ -4,13 +4,17 @@ import NoteEditor from "@/components/note-editor";
 import { Note } from "@/lib/types";
 import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
-
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function NotesTabs(
     { note }: { note: Note }
 ){
 
-  const [active, setActive] = useState<"room" | "community">("room");
+  const router = useRouter();
+
+  const searchParams = useSearchParams();
+  const tab = searchParams.get("tab");
+  const active = tab === "community" ? "community" : "room"
     return (
       <div className="flex flex-col gap-4">
         <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
@@ -21,7 +25,7 @@ export default function NotesTabs(
                 ? "bg-indigo-500 text-white"
                 : "text-gray-600 hover:bg-gray-300"}
             `}
-            onClick={() => setActive("room")}>
+            onClick={() => router.push("?tab=room")}>
             Room Note
           </button>
 
@@ -31,7 +35,7 @@ export default function NotesTabs(
                 ? "bg-indigo-500 text-white"
                 : "text-gray-600 hover:bg-gray-300"}
             `}
-            onClick={() => setActive("community")}>
+            onClick={() => router.push("?tab=community")}>
               Community Notes
           </button>
         </div>
