@@ -177,7 +177,7 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
                 <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
                   <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
                     <DeleteNote roomId={roomId} noteId={note.id} />
-                    <UpdateNote roomId={roomId} note={note} />
+                    {note.canEdit && <UpdateNote roomId={roomId} note={note} />}
                   </PopoverContent>
               </Popover>
             </>}

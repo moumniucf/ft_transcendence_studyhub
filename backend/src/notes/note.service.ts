@@ -275,6 +275,7 @@ export class NotesService {
     communityNote = communityNote.map((note) => ({
       ...note,
       canDelete: note.owner?.id === userId || note.room.ownerId === userId,
+      canEdit: note.owner?.id === userId,
     }));
 
     return {

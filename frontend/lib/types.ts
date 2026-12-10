@@ -61,6 +61,7 @@ export type CommunityNote = {
     owner: { id: string; fullname: string } | null;
     createdAt: string;
     canDelete: boolean;
+    canEdit: boolean;
 };
 
 export type CommunityNotesResponse = {
