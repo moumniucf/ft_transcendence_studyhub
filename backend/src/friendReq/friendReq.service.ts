@@ -41,9 +41,6 @@ export class FriendReqService {
 		const allowRole = sender?.role === "USER" ? "USER" : ["USER", "ADMIN"];
 		if (!allowRole.includes(receiver.role)) throw new ForbiddenException({ code: ErrorCode.FORBIDDEN, message: "You cannot send a friend request to this user" });
 
-		// let result = await this.countFriendRequest(receiverId, senderId)
-		// if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
-
 		const isFriend = await this.countFriends(receiverId, senderId);
 		if (isFriend) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
 
@@ -96,7 +93,7 @@ export class FriendReqService {
 		data.sort((a, b) => {
 			return Number(b.receiver.id === id) - Number(a.receiver.id === id);
 		});
-		//const total = await this.prisma.friendRequest.count({ where });
+
 		return { data };
 	}
 

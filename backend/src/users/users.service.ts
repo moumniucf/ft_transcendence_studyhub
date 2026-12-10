@@ -22,7 +22,6 @@ import { unlink, writeFile } from "node:fs/promises";
 import { Prisma } from "../generated/prisma/client.js";
 import { FriendReqService } from "../friendReq/friendReq.service.js";
 import { FilesService } from "../files/files.service.js";
-import { CreatRoomService } from "../rooms/rooms.service.js";
 
 @Injectable()
 export class UsersService {
@@ -390,8 +389,8 @@ export class UsersService {
 
   async getUsersByQuery(q: string | undefined, page: number, id: string) {
     if (!q) return [];
-    if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" }) //!
-    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+    if (page <= 0) throw new BadRequestException({ code: "invalid_queries", message: "Validation failed (must be greater than 0)" })
+    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" })
 
     const me = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
     const n = 12;
@@ -420,7 +419,7 @@ export class UsersService {
 
   async numberOfUsersByQuery(q: string | undefined, id: string) {
     if (!q) return 0;
-    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" }) //!
+    if (typeof q !== 'string') throw new BadRequestException({ code: "invalid_queries", message: "Search query must be a string" })
 
     q = q.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
     const me = await this.prisma.user.findUnique({ where: { id }, select: { role: true } });
@@ -488,7 +487,7 @@ export class UsersService {
       }
       throw error;
     }
-    return { avatarUrl }; // add success message
+    return { avatarUrl };
   }
 
   async resetAvatarBy(userId: string) {
@@ -496,7 +495,7 @@ export class UsersService {
     const user = await this.findById(userId);
     const avatar = user.avatar;
     await this.replaceAvatar(userId, avatar, defaultAvatarUrl);
-    return { defaultAvatarUrl }; // add success message
+    return { defaultAvatarUrl };
   }
 
   async suggestions(userId: string) {
