@@ -2,9 +2,7 @@
 
 
 import { useEffect, useState } from "react";
-import { FriendItem } from "@/components/chat/friends-item";
 import { UserInfoSearch } from "@/lib/types";
-import { HeaderChatWindow } from "@/components/chat/chat-header";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";

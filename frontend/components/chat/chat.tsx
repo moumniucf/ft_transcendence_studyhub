@@ -36,6 +36,23 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const pendingReadRef = useRef<Set<string>>(new Set());
 
 
+	useEffect(() => {
+
+		if (!chatId)
+        	return;
+
+		const handleReconnect = () => {
+			window.location.reload();
+		};
+
+		socket.socket.io.on("reconnect", handleReconnect);
+
+		return () => {
+			socket.socket.io.off("reconnect", handleReconnect);
+		};
+	}, []);
+
+
 	function updateLastMessage(message: MessageDto) {
 		if (!friend)
 			return;
@@ -47,7 +64,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 				const massege: SimpleMessageDto = {
 					id: message.id,
 					text: message.text,
-					chatId: message.chatId,
+					chatId: message.chat.id,
 					createdAt: message.createdAt,
 					senderId: message.sender.id,
 				};
@@ -171,7 +188,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 			if (res.status !== 'sent')
 				return;
 
-			if (res.savedMessage.chatId !== chatId)
+			if (res.savedMessage.chat.id !== chatId)
 				return;
 
 			setMessages(prev => [...prev, res.savedMessage]);

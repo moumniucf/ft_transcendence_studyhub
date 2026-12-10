@@ -175,7 +175,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	async handleDisconnect(client: ISocket, reason?: string) {
 
-			if (this.statusService.activeUsers.has(client.data.userId))
+			if (this.statusService.activeUsers.get(client.data.userId)?.has(client.id))
 			{
 				const userId = client.data.userId;
 				const connectedAt = client.data.connectedAt;
@@ -418,6 +418,18 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					);
 				});
 
+				const sockets = this.statusService.activeUsers.get(client.data.userId);
+
+				for (const socketId of sockets ?? []) {
+					if (socketId !== client.id) {
+						this.server.to(socketId).emit(
+							CHAT_EVENTS.CHAT_MESSAGE,
+							message
+						);
+					}
+				}
+				
+
 				await this.notifyUnreadUpdate(
 					createChat.friendId,
 					createChat.chatId,
@@ -471,6 +483,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				return message;
 
 			try {
+
 				client.to(createChat.chatId).emit(
 					CHAT_EVENTS.CHAT_MESSAGE,
 					message
