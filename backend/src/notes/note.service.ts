@@ -16,10 +16,14 @@ import { Prisma } from "../generated/prisma/client.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { NoteResDto } from "./dtos/response.dto.js";
 import { ErrorCode } from "../common/types.js";
+import { BlockNoteValidator } from "../common/note.validator.js";
 
 @Injectable()
 export class NotesService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly blocknote: BlockNoteValidator
+  ) { }
 
   // async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
   //   try {
@@ -58,6 +62,9 @@ export class NotesService {
   }
 
   async update(noteId: string, userId: string, updateNoteDto: UpdateNoteDto) {
+
+    await this.blocknote.validate(updateNoteDto.content)
+
     try {
       const { count } = await this.prisma.note.updateMany({
         where: {
@@ -115,6 +122,9 @@ export class NotesService {
     userId: string,
     data: Prisma.InputJsonValue,
   ) {
+
+    await this.blocknote.validate(data)
+
     const note = await this.prisma.note.findFirst({
       where: {
         id: noteId,
@@ -165,6 +175,9 @@ export class NotesService {
     userId: string,
     data: CreateCommunityNoteDto,
   ) {
+
+    await this.blocknote.validate(data.content);
+
     try {
       return await this.prisma.$transaction(
         async (tx) => {
@@ -290,7 +303,10 @@ export class NotesService {
     communityNoteId: string,
     data: UpdateCommunityNoteDto,
   ) {
-    const result = await this.prisma.communityNote.update({
+
+    await this.blocknote.validate(data.content);
+
+    await this.prisma.communityNote.update({
       where: {
         id: communityNoteId,
         roomId,
