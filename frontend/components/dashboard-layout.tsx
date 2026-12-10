@@ -4,8 +4,6 @@ import { useContext, useState } from "react";
 import Aside from "./aside";
 import Header from "./header";
 import { CurrentUserContext } from "@/lib/auth-provider";
-// import { InfoToaster } from "./Toasts";
-import Link from "next/link";
 
 export default function DashboardLayout({
   children, totalSize
@@ -16,8 +14,6 @@ export default function DashboardLayout({
   const user = useContext(CurrentUserContext);
   const [isOpen, setIsOpen] = useState(false);
 
-  // if (user?.hasNotification)
-  //   InfoToaster("Don't forget to check friend request");
   return (
     <div className="flex h-dvh w-full text-sm bg-gray-50">
       <Aside isOpen={isOpen} setIsOpen={setIsOpen} role={user?.role ?? "USER"} totalSize={totalSize} />

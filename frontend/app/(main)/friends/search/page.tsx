@@ -9,8 +9,6 @@ import { LuUsersRound } from "react-icons/lu";
 import { NoResult } from "../../../../components/NoResult";
 
 async function Users({ query, page, total }: { query?: string; page: number, total: number }) {
-	// if (!query) return (<div className="max-md:text-[20px] h-50 flex justify-center items-center text-[#8d9ab3] text-3xl text-center">Try searching for users</div>);
-
 	let res;
 	try {
 		res = await API<SearchDto>(`users?q=${encodeURIComponent(query??"")}&page=${page}`, "GET");
@@ -27,7 +25,7 @@ async function Users({ query, page, total }: { query?: string; page: number, tot
 
 	const { data } = res.data;
 
-	if (total && total > (page - 1) * 12 === false) (redirect(`/friends/search?q=${query}&page=1`)); //! redirect throw
+	if (total && total > (page - 1) * 12 === false) (redirect(`/friends/search?q=${query}&page=1`));
 
 	if (!data.length)
 		return (
@@ -70,15 +68,6 @@ async function Suggestions() {
 				title="No suggestions available"
 				desc="We couldn't find people to suggest right now. Try searching for users instead"
 			/>
-			//<div className="flex flex-col items-center justify-center w-full px-10 h-50 gap-2">
-			//	<LuUsersRound size={30} className="text-gray-400 mb-5" />
-			//	<p className="font-medium text-gray-700">
-			//		No suggestions available
-			//	</p>
-			//	<p className="text-xs text-gray-500 text-center">
-			//		We couldn't find people to suggest right now. Try searching for users instead
-			//	</p>
-			//</div>
 		)
 	}
 	return (

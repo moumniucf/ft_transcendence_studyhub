@@ -26,36 +26,11 @@ export default async function FriendsPage({ searchParams }: { searchParams: Prom
   if (!res2.ok && res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
   if (!res1.ok || !res2.ok) return <ErrorPage />;
 
-  //if (!res1.ok) {
-  //  if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-  //  return <ErrorPage />;
-  //}
-
-  //if (!res2.ok) {
-  //  if (res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-  //  return <ErrorPage />;
-  //}
-  //if (!res1.ok) {
-  //	if (res1.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-  //	throw new Error("Oops! Something went wrong")
-  //}
-
   const { data } = res1.data;
-
-  //if (!res2.ok) {
-  //	if (res2.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-
-  //	throw new Error("Oops! Something went wrong")
-  //}
-
   const { total } = res2.data;
 
-  if (total && total > (pageNum - 1) * 12 === false) redirect(`/friends`); //! redirect throw
+  if (total && total > (pageNum - 1) * 12 === false) redirect(`/friends`);
 
-  //if (!data.length) return <NoResult message="You have no friends" />;
   if (!data.length) {
     return (
       <div className="flex flex-col justify-center items-center">
