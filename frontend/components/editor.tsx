@@ -1,5 +1,6 @@
 'use client'
 
+import CharacterCount from '@tiptap/extension-character-count'
 import { Block, filterSuggestionItems, PartialBlock, type BlockNoteEditor } from "@blocknote/core";
 import { BlockNoteView } from "@blocknote/mantine";
 import {
@@ -14,6 +15,7 @@ import {
   SuggestionMenuController,
   TextAlignButton,
   useCreateBlockNote,
+  useEditorState,
   type DefaultReactSuggestionItem,
   type SideMenuProps,
 } from "@blocknote/react";
@@ -65,28 +67,37 @@ export default function Editor({
   editable?: boolean,
   onChange?: (blocks: Block[]) => void
 }) {
-  const editor = useCreateBlockNote({ initialContent });
+  const editor = useCreateBlockNote({ initialContent, _tiptapOptions: { extensions: [CharacterCount.configure({ limit: 50000 })] } });
+  const { characters } = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      characters: editor._tiptapEditor.storage.characterCount.characters(),
+    }),
+  });
 
   return (
-    <div className="min-h-40">
-      <BlockNoteView
-        editor={editor}
-        editable={editable}
-        theme="light"
-        slashMenu={false}
-        sideMenu={false}
-        formattingToolbar={false}
-        onChange={() => onChange?.(editor.document)}
-      >
-        <SuggestionMenuController
-          triggerCharacter="/"
-          getItems={async (query) => filterSuggestionItems(getSlashMenuItems(editor), query)}
-        />
-        <SideMenuController
-          sideMenu={CustomSideMenu}
-        />
-        <FormattingToolbarController formattingToolbar={CustomFormattingToolbar} />
-      </BlockNoteView>
+    <div className="flex flex-col">
+      <div className="relative z-0 min-h-10 max-h-180 overflow-y-auto">
+        <BlockNoteView
+          editor={editor}
+          editable={editable}
+          theme="light"
+          slashMenu={false}
+          sideMenu={false}
+          formattingToolbar={false}
+          onChange={() => onChange?.(editor.document)}
+        >
+          <SuggestionMenuController
+            triggerCharacter="/"
+            getItems={async (query) => filterSuggestionItems(getSlashMenuItems(editor), query)}
+          />
+          <SideMenuController
+            sideMenu={CustomSideMenu}
+          />
+          <FormattingToolbarController formattingToolbar={CustomFormattingToolbar} />
+        </BlockNoteView>
+      </div>
+      {editable && <div className={`text-right ${characters < 50000 ? "text-gray-400" : "text-red-500"} text-gray-400 p-4`}>{characters} / 50000</div>}
     </div>
   );
 }

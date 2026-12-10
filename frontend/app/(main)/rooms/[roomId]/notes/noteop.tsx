@@ -154,7 +154,6 @@ function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
     )
 }
 
-
 function CreatNote({ roomId }: { roomId: string }) {
     const router = useRouter();
     const [NoteName, setNoteName] = useState("");

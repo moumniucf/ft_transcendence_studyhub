@@ -50,7 +50,7 @@ export class FriendsService {
 			user1: { ...row.user1, status: this.statusService.getStatus(row.user1.id) },
 			user2: { ...row.user2, status: this.statusService.getStatus(row.user2.id) },
 		}))
-		//const total = await this.prisma.friends.count({ where });
+
 		return { data };
 	}
 

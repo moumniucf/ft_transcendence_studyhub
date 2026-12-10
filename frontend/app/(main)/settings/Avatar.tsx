@@ -35,7 +35,6 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 		return false;
 	}
 	if (!res.ok) {
-		//console.log("error: ", res.error);
 		if (res.error.code == ErrorCode.NOT_FOUND) ErrorToaster(res.error.message) //! change condition
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
@@ -43,15 +42,6 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 	SuccessToaster("Avatar changed");
 	refresh();
 
-
-
-	//const res = await API(path, method, formData);
-	//if (!res.ok) {
-	//	console.log("error: ", res.error);
-	//	throw new Error("Oops! Something went wrong");
-	//}
-	//SuccessToaster("Avatar changed");
-	//refresh();
 	return true;
 }
 
@@ -71,13 +61,7 @@ async function deleteAvatar(path: string, method: string, { refresh }: { refresh
 	}
 	SuccessToaster("Avatar Deleted");
 	refresh();
-	//const res = await API(path, method);
-	//if (!res.ok) {
-	//	//console.log("error: ", res.error);
-	//	throw new Error("Oops! Something went wrong");
-	//}
-	//SuccessToaster("Avatar Deleted");
-	//refresh();
+
 	return true;
 }
 
