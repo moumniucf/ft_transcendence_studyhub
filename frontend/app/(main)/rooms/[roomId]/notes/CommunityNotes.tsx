@@ -190,7 +190,7 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
 
           <div className="flex items-center justify-between border-t border-gray-200 pt-3">
             <span className="text-sm text-gray-500">
-              {note.owner.fullname}
+              {note.owner?.fullname ?? "Deleted user"}
             </span>
 
             <span className="text-sm text-gray-500">

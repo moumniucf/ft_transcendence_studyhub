@@ -19,7 +19,7 @@ import { ErrorCode } from "../common/types.js";
 
 @Injectable()
 export class NotesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   // async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
   //   try {
@@ -209,7 +209,10 @@ export class NotesService {
         room: {
           members: { some: { userId } },
         },
-        OR: [{ ownerId: userId }, { room: { ownerId: userId } }],
+        OR: [
+          { ownerId: userId, room: { members: { some: { userId } } } },
+          { room: { ownerId: userId } }
+        ],
       },
     });
 
@@ -234,30 +237,23 @@ export class NotesService {
         .replaceAll("%", "\\%")
         .replaceAll("_", "\\_");
 
-    const total = await this.prisma.communityNote.count({
-      where: {
-        roomId: roomId,
-        ...(escapedQuery
-          ? { title: { contains: escapedQuery, mode: "insensitive" } }
-          : {}),
-        ...(query.isMine ? { ownerId: userId } : {}),
-        room: {
-          members: { some: { userId } },
-        },
+    const page = query.page ?? 1;
+
+    const where: Prisma.CommunityNoteWhereInput = {
+      roomId,
+      ...(escapedQuery
+        ? { title: { contains: escapedQuery, mode: "insensitive" } }
+        : {}),
+      ...(query.isMine ? { ownerId: userId } : {}),
+      room: {
+        members: { some: { userId } },
       },
-    });
+    };
+
+    const total = await this.prisma.communityNote.count({ where });
 
     let communityNote = await this.prisma.communityNote.findMany({
-      where: {
-        roomId: roomId,
-        ...(escapedQuery
-          ? { title: { contains: escapedQuery, mode: "insensitive" } }
-          : {}),
-        ...(query.isMine ? { ownerId: userId } : {}),
-        room: {
-          members: { some: { userId } },
-        },
-      },
+      where,
       include: {
         owner: {
           select: {
@@ -278,7 +274,7 @@ export class NotesService {
 
     communityNote = communityNote.map((note) => ({
       ...note,
-      canDelete: note.owner.id === userId || note.room.ownerId === userId,
+      canDelete: note.owner?.id === userId || note.room.ownerId === userId,
     }));
 
     return {
