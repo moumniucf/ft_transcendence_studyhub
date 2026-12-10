@@ -3,12 +3,11 @@
 import { useFriends } from "@/hooks/use-friends";
 import { FriendItem } from "./friends-item";
 import { UserInfoSearch } from "@/lib/types";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { CHAT_EVENTS, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { useSocket } from "@/hooks/use-socket";
 import { sorMap } from "./HelperFunction";
 import { UsersRound } from "lucide-react";
-import { NoResult } from "../NoResult";
 import { ChatEmptyState } from "./chat-empty";
 
 interface FriendsListProps {

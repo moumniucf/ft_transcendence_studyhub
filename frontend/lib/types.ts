@@ -28,6 +28,7 @@ export const errorMessages: Record<string, string> = {
 
 export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number; error: { code: string; message: string; details?: string[] } };
 
+
 export type SearchDto = components["schemas"]["GetUsersResDto"]
 export type UserInfoSearch = components["schemas"]["UserInfo"]
 export type FriendReqDto = components["schemas"]["FriendReqDto"]
@@ -49,3 +50,24 @@ export type RawNoteType = components["schemas"]["NoteResDto"];
 export type Note = Omit<RawNoteType, "content"> & {
   content: PartialBlock[]
 }
+
+//* added by abouhki
+export type CommunityNote = {
+    id: string;
+    title: string;
+    description: string;
+    content: PartialBlock[];
+    ownerId: string;
+    owner: {
+      fullname: string;
+    }
+    createdAt: string;
+    canDelete: boolean;
+};
+
+export type CommunityNotesResponse = {
+    communityNote: CommunityNote[];
+    total: number;
+};
+
+//*

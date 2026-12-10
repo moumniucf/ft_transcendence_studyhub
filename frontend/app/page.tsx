@@ -6,6 +6,8 @@ import Link from "next/link";
 import { FiBookOpen, FiFileText, FiUsers } from "react-icons/fi";
 import { MdOutlineChatBubbleOutline } from "react-icons/md";
 
+export const dynamic = "force-dynamic";
+
 export default function Page() {
   return (
     <main className="flex flex-col min-h-dvh bg-white">

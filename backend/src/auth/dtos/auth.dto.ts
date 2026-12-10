@@ -5,7 +5,6 @@ import { NormalPasswordDto, UserDto } from "../../users/dtos/user.dto.js";
 
 export class RegisterDto extends UserDto {
   @ApiProperty({example: "123456a"})
-  @Transform(({ value }) => (typeof value === "string" ? value.trim() : value))
   @IsString()
   @MinLength(6)
   @MaxLength(64)

@@ -31,13 +31,13 @@ export default function JoinLeave({ room }: any) {
         if (!response.ok) {
             if (response.error.code == "ROOM_IS_FULL") {
                 ErrorToaster("Oops! Room is Full");
-                return;
+                // return;
             }
             else if (response.error.code == "CANT_LEAVE") {
                 ErrorToaster("You are the only member in this room, you must delete it instead.");
-                return;
+                // return;
             }
-            ErrorToaster("Oops! Something went wrong");
+            else ErrorToaster("Oops! Something went wrong");
             return;
         }
         else {
@@ -56,9 +56,9 @@ export default function JoinLeave({ room }: any) {
     return (
         <div className="flex justify-center w-full">
             {isJoined ?
-                (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer border-indigo-500 hover:border-red-500 text-gray-500 hover:text-red-600"> Leave room </Button>)
+                (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer border-(--specific-color) hover:border-red-500 text-gray-500 hover:text-red-600"> Leave room </Button>)
                 :
-                (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer bg-indigo-500 hover:bg-indigo-600 text-white"> Join room </Button>)}
+                (<Button onClick={JoinRoom} className="w-full h-9 cursor-pointer bg-(--specific-color) hover:bg-(--hover-color) text-white"> Join room </Button>)}
         </div>
     )
 }

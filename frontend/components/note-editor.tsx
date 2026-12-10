@@ -5,7 +5,7 @@ import { API } from "@/lib/getAPI";
 import { Message } from "@/lib/types";
 import { PartialBlock } from "@blocknote/core";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ErrorToaster, SuccessToaster } from "./Toasts";
 import { useRouter } from "next/navigation";
 
@@ -22,13 +22,11 @@ export default function NoteEditor({
   editable?: boolean,
   state?: string,
   head?: string,
-  onChange?: (id: string) => void; 
-
+  onChange?: (id: string) => void;
 }) {
-  const [content, setContent] = useState<PartialBlock[]>(initialContent);
+  const latestContent = useRef<PartialBlock[]>(initialContent);
   const [resetKey, setResetKey] = useState(0);
   const router = useRouter();
-
 
   const actions = {
     solve: { label: "Solve", onClick: handleDelete },
@@ -42,7 +40,7 @@ export default function NoteEditor({
     let res;
 
     try {
-      res = await API<Message>(`notes/${noteId}`, "PATCH", { content });
+      res = await API<Message>(`notes/${noteId}`, "PATCH", { content: latestContent.current });
     }
     catch (error) {
       if (isRedirectError(error)) throw error;
@@ -63,7 +61,7 @@ export default function NoteEditor({
     let res;
 
     try {
-      res = await API<Message>(`notes/send-edits/${noteId}`, "POST", { content });
+      res = await API<Message>(`notes/send-edits/${noteId}`, "POST", { content: latestContent.current });
     }
     catch (error) {
       if (isRedirectError(error)) throw error;
@@ -77,12 +75,12 @@ export default function NoteEditor({
     }
 
     SuccessToaster(res.data.message)
-    setContent([
+    latestContent.current = [
       {
         type: "paragraph",
         content: "Add your edit here the room owner will review it, if it accepted it will show in the notes page soon (don't forget o remove this line)"
       },
-    ])
+    ]
     setResetKey((k) => k + 1);
   }
 
@@ -121,14 +119,13 @@ export default function NoteEditor({
         <div className="flex-1 bg-white border border-gray-200 rounded-md">
           <Editor
             key={resetKey}
-            initialContent={content}
+            initialContent={latestContent.current}
             editable={editable}
             onChange={(blocks) => {
-              setContent(blocks)
+              latestContent.current = blocks;
             }}
           />
         </div>
-        <div className="w-full h-6 sm:hidden"></div>
       </div>
     </>
   )

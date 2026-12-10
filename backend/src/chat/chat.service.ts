@@ -3,7 +3,6 @@ import { ChatType, Message } from '../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
-import { dmmfToRuntimeDataModel } from '@prisma/client/runtime/client';
 
 
 @Injectable()

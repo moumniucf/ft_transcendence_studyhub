@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsArray, IsInt, IsJSON, IsOptional, IsUUID, Max, Min } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from "class-validator";
 import { Prisma } from "../../generated/prisma/client.js";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 
 // export class CreateNoteDto {
 //   @ApiProperty({ example: "[]" })
@@ -12,9 +12,9 @@ import { Type } from "class-transformer";
 //   @IsUUID()
 //   ownerId: string;
 
-//   // @ApiProperty({ example: "UUID" })
-//   // @IsUUID()
-//   // roomId: string;
+//   @ApiProperty({ example: "UUID" })
+//   @IsUUID()
+//   roomId: string;
 // }
 
 export class UpdateNoteDto {
@@ -36,4 +36,65 @@ export class EditsPaginationDto {
   @Min(1)
   @Max(50)
   limit: number = 10;
+}
+
+// -------------------------------
+
+export class CreateCommunityNoteDto {
+  @ApiProperty({ example: 'Exam preparation tips' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(50)
+  title: string;
+
+  @ApiProperty({ example: 'A quick summary of the study plan' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(255)
+  description: string;
+
+  @ApiProperty({ example: "[]" })
+  @IsArray()
+  @ArrayNotEmpty()
+  content: Prisma.InputJsonValue;
+}
+
+export class SearchCommunityNoteDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  q?: string
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page: number = 1
+
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isMine: boolean = false;
+}
+
+export class UpdateCommunityNoteDto {
+  @ApiPropertyOptional({ example: 'Exam preparation tips' })
+  @IsString()
+  @IsOptional()
+  @MinLength(3)
+  @MaxLength(50)
+  title: string;
+
+  @ApiPropertyOptional({ example: 'A quick summary of the study plan' })
+  @IsString()
+  @IsOptional()
+  @MinLength(3)
+  @MaxLength(255)
+  description: string;
+
+  @ApiPropertyOptional({ example: "[]" })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsOptional()
+  content: Prisma.InputJsonValue;
 }

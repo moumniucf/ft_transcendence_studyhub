@@ -12,22 +12,21 @@ export default function StudyHoursChart({ dashboard }: { dashboard: DashboardDto
   const percentage = Math.round((studying / dailyGoal) * 100);
 
   const pieData =
-    studying === 0
-      ? [{ name: "Remaining", value: dailyGoal, color: "#f4f4f5" }]
-      : [
-          { name: "Study hours", value: studying, color: "#615fff" },
-          { name: "Remaining", value: remaining, color: "#f4f4f5" },
-        ];
+    studying === 0 ? [{ name: "Remaining", value: dailyGoal, color: "#f4f4f5" }] : 
+    [
+      { name: "Study hours", value: studying, color: "#615fff" },
+      { name: "Remaining", value: remaining, color: "#f4f4f5" },
+    ];
 
   return (
-    <Card className="w-full h-full rounded-3xl border border-gray-200 shadow-sm bg-white flex flex-col justify-between">
+    <Card className="w-full h-full rounded-3xl ring-0! border border-gray-300! shadow-sm bg-white flex flex-col justify-between">
       <CardHeader className="pb-0">
         <h3 className="text-lg sm:text-xl font-semibold text-gray-900">Daily Logtime</h3>
         <p className="text-sm text-gray-500">Hours studying out of {dailyGoal}h</p>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-6 pt-4">
-        <div className="relative w-full h-[220px] sm:h-[260px]">
+        <div className="relative w-full h-55 sm:h-65">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -42,8 +41,7 @@ export default function StudyHoursChart({ dashboard }: { dashboard: DashboardDto
                 cornerRadius={8}
                 startAngle={90}
                 endAngle={-270}
-                stroke="none"
-              >
+                stroke="none">
                 {pieData.map((item) => (
                   <Cell key={item.name} fill={item.color} />
                 ))}
