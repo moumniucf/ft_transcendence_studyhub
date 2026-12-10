@@ -1,13 +1,8 @@
 "use client";
 
-import React, { Dispatch, SetStateAction, useContext, useState } from "react";
+import React, { Dispatch, SetStateAction, useState } from "react";
 import { SendMessagePayload } from "./types.chat";
-import { CurrentUserContext } from "@/lib/auth-provider";
-import { toast } from "sonner";
-import { ErrorToaster } from "../Toasts";
 import './RoomChat.css';
-import { Send } from "lucide-react";
-import { IoSend } from "react-icons/io5";
 
 
 interface InputChat {
