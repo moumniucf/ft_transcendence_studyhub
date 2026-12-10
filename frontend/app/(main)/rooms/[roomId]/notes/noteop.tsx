@@ -19,6 +19,7 @@ import { PartialBlock } from "@blocknote/core";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
+import { boolean } from "zod";
 
 
 
@@ -62,40 +63,47 @@ function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
 }
 
 
-
-function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
+function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
     const router = useRouter();
-    const [noteName, setnoteName] = useState("");
-    const [description, setDescription] = useState("");
-    const [content, setContent] = useState<PartialBlock[]>([]);
+    const [noteName, setnoteName] = useState(note.title || "");
+    const [description, setDescription] = useState(note.description || "");
+    const [content, setContent] = useState<PartialBlock[]>(note.content || []);
     const [open, setOpen] = useState(false);
+    const [contentChanged, setContentChanged] = useState(false);
     const [IsLoading, setIsLoading] = useState(false);
-    const hasContent = content.some((b) => Array.isArray(b.content) && b.content.length > 0);
 
-    function resetStat() {
-        setnoteName("");
-        setDescription("");
-        setContent([]);
+    function handleOpenChange(val: boolean){
+        setOpen(val);
+        if (val)
+        {
+            setnoteName(note.title || "");
+            setDescription(note.description || "");
+            setContent(note.content || []);
+            setContentChanged(false);
+        }
     }
 
     async function handleSubmit(e: any) {
         e.preventDefault();
         const payload: any = {};
-        if (noteName.trim()) payload.name = noteName.trim();
+        if (noteName.trim()) payload.title = noteName.trim();
         if (description.trim()) payload.description = description.trim();
+        if (contentChanged){
+            payload.content = content;
+        }
         if (IsLoading || Object.keys(payload).length === 0) return;
         setIsLoading(true)
         let response
         try {
-            response = await API<any>(`notes/${roomId}/community/${noteId}`, "PATCH", payload)
+            response = await API<any>(`notes/${roomId}/community/${note.id}`, "PATCH", payload);
+            
             if (!response.ok) {
-                console.log(response);
                 ErrorToaster("Oops! You are not room owner");
-                router.refresh();
                 return;
             }
             else {
                 InfoToaster("Note update Successfully");
+                setOpen(false);
                 router.refresh();
             }
         }
@@ -103,11 +111,15 @@ function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
             if (isRedirectError(error)) throw error;
             ErrorToaster("Oops! Something went wrong");
         }
+        finally
+        {
+            setIsLoading(false);
+        }
     }
     return (
         <>
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 hover:text-indigo-700"> <Pencil /> Edite</Button>} />
+            <Dialog open={open} onOpenChange={handleOpenChange}>
+                <DialogTrigger render={<Button className="w-full cursor-pointer hover:bg-gray-100 hover:text-indigo-700"> <Pencil /> Edit </Button>} />
                 <DialogContent className="sm:max-w-3xl bg-white ring-0! border border-gray-300!">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <DialogHeader>
@@ -115,25 +127,25 @@ function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
                         </DialogHeader>
                         <div className="space-y-2">
                             <p className="font-semibold text-gray-900">Note name </p>
-                            <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={noteName} onChange={(e) => setnoteName(e.target.value)} type="text" placeholder='Note name' />
+                            <Input maxLength={50} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={noteName} onChange={(e) => setnoteName(e.target.value)} type="text" placeholder='Note name' />
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900" >Description</p>
-                            <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='Description' />
+                            <Input maxLength={255} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='Description' />
                         </div>
                         <p className="font-semibold text-gray-900" >Content</p>
                         <div className="h-100 flex-1 bg-white border border-gray-200 rounded-md  overflow-y-auto">
-                            <Editor initialContent={[
+                            <Editor key={note.id} initialContent={ Array.isArray(note.content) && note.content.length > 0 ? note.content :  [
                                 {
                                     type: "paragraph",
                                     content:
                                         "No notes added yet, try click on edit notes to add some",
                                 },
                                 { type: "paragraph", content: [] },
-                            ]} editable={true} />
+                            ]} editable={true} onChange={(blocks) => {setContent(blocks); setContentChanged(true)}} />
                         </div>
                         <div className="flex justify-center">
-                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit" disabled={IsLoading} >Update</Button>
+                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit" disabled={IsLoading || !noteName.trim() || !description.trim()} >Update</Button>
                         </div>
                     </form>
                 </DialogContent>
@@ -141,6 +153,7 @@ function UpdateNote({ roomId, noteId }: { roomId: string, noteId: string }) {
         </>
     )
 }
+
 
 function CreatNote({ roomId }: { roomId: string }) {
     const router = useRouter();
