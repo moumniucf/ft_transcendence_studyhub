@@ -34,9 +34,12 @@ export interface SendMessagePayload {
 export interface MessageDto {
     id: string;
     text: string;
-    chatId: string;
+    
     createdAt: string;
-
+    chat: {
+        id: string,
+        type: 'DIRECT' | 'ROOM',
+    }
     sender: {
         id: string;
         fullname: string;

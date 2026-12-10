@@ -91,7 +91,7 @@ model Room {
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   chatId     String @unique
-  chat       Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat       Chat   @relation(fields: [chatId], references: [id])
   maxMembers Int    @default(20)
 
   members Members[]
@@ -211,13 +211,16 @@ model Chat {
 
   createdAt DateTime @default(now())
 
-  room Room[]
+  room Room?
 
   lastMessageId String?  @unique
   lastMessage   Message? @relation("LastMessageRelation", fields: [lastMessageId], references: [id])
 
-  messages     Message[]         @relation("ChatMessagesRelation")
+  messages     Message[]
   participants ChatParticipant[]
+
+  pairKey String? @unique
+
 }
 
 model Message {
@@ -226,7 +229,7 @@ model Message {
   createdAt DateTime @default(now())
 
   chatId String
-  chat   Chat   @relation("ChatMessagesRelation", fields: [chatId], references: [id], onDelete: Cascade)
+  chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   senderId String
   sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)

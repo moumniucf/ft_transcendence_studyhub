@@ -3,7 +3,7 @@ import { ChatType, Message } from '../generated/prisma/client.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
-import { PrismaClient } from '@prisma/client/extension';
+import { dmmfToRuntimeDataModel } from '@prisma/client/runtime/client';
 
 
 @Injectable()
@@ -35,15 +35,19 @@ export class MessagesService
 		if (directChat)
         	return directChat;
 
+		const PairKey = [userOneId, userTwoId].sort().join(':');
+
 		return this.prisma.chat.create({
 			data: {
 				type: 'DIRECT',
 				participants: {
 					create: [
 						{ userId: userOneId },
-						{ userId: userTwoId }
+						{ userId: userTwoId },
+						
 					]
-				}
+				},
+				pairKey: PairKey
 			},
 
 			select: {
@@ -150,7 +154,7 @@ export class MessagesService
 		while (retries < MAX_RETRIES)
 		{
 			try {
-				return this.prisma.$transaction(async (transaction) => {
+				return await this.prisma.$transaction(async (transaction) => {
 					
 					const Message = await transaction.message.create({
 
@@ -160,6 +164,12 @@ export class MessagesService
 							senderId: senderId,
 						},
 						select: {
+							chat: {
+								 select: {
+									id: true,
+									type: true,
+								}
+							},
 							sender: {
 								select: {
 									id: true,
@@ -171,7 +181,6 @@ export class MessagesService
 							id: true,
 							text: true,
 							createdAt: true,
-							chatId: true,
 						}
 					});
 					
@@ -188,13 +197,17 @@ export class MessagesService
 					isolationLevel: Prisma.TransactionIsolationLevel.Serializable
 				});
 			}
-			catch(error) {
-				
-				if (error instanceof Prisma.PrismaClientKnownRequestError &&
-    				error.code === "P2034" ) {
+			catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError &&
+					error.code === "P2034"
+				) {
 					retries++;
-					continue;
+
+					if (retries < MAX_RETRIES)
+						continue;
 				}
+
 				throw error;
 			}
 		}
@@ -211,19 +224,6 @@ export class MessagesService
 	}
 
 	async getChatHistory(chatId: string, limit: number, cursor?: string) {
-		
-		// TODO: Fix cursor pagination ordering.
-		//
-		// Ordering by createdAt alone is not deterministic when
-		// multiple messages have the same timestamp.
-		//
-		// Fix:
-		// - Order by createdAt DESC and id DESC.
-		// - Keep the message ID as the pagination cursor.
-		// - Validate that the cursor belongs to the requested chat.
-		// - Validate and limit the requested page size.
-		// - Consider adding a composite index on chatId, createdAt, and id.
-
 
 		const chatHistory = await this.prisma.message.findMany({
 			where: { chatId },
@@ -452,6 +452,16 @@ export class MessagesService
 			},
 		});
 	}
-
 	
 }
+
+
+
+
+
+
+
+
+
+
+

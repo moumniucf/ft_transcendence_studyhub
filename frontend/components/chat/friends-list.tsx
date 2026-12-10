@@ -41,7 +41,11 @@ export function FriendsList({ onSelect }: FriendsListProps) {
 
         const updateLastMessage = (message: MessageResponse) =>
         {
+
             if (message.status !== 'sent')
+                return ;
+
+            if (message.savedMessage.chat.type !== 'DIRECT')
                 return ;
 
             if (message.savedMessage.sender.id !== undefined)
@@ -57,7 +61,7 @@ export function FriendsList({ onSelect }: FriendsListProps) {
                     const massege: SimpleMessageDto = {
                         id: message.savedMessage.id,
                         text: message.savedMessage.text,
-                        chatId: message.savedMessage.chatId,
+                        chatId: message.savedMessage.chat.id,
                         createdAt: message.savedMessage.createdAt,
                         senderId: message.savedMessage.sender.id,
                     };
