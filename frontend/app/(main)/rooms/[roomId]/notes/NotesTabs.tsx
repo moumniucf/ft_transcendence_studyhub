@@ -2,7 +2,6 @@
 
 import NoteEditor from "@/components/note-editor";
 import { CommunityNotesResponse, Note } from "@/lib/types";
-import { useActionState, useState } from "react";
 import CommunityNotes from "./CommunityNotes";
 import { CreatNote } from "./noteop";
 import { useParams, useRouter, useSearchParams } from "next/navigation";

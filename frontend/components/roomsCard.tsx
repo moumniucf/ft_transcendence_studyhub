@@ -8,10 +8,16 @@ import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';
 import UpdateRoomData from './UpdateRoomData';
 import { formatDistanceToNowStrict } from 'date-fns';
+import { useEffect, useState } from 'react';
 
 export default function RoomCard({ room }: any) {
     const isJoined = room.members.length > 0;
     const isOwner = room.isOwner;
+    const [timeAgo, setTimeAgo] = useState<string>("");
+    useEffect(() => {
+        setTimeAgo(formatDistanceToNowStrict(new Date(room.createdAt), { addSuffix: true }));
+    }), [room.createdAt];
+    // setTimeAgo(formatDistanceToNowStrict(new Date(room.createdAt), { addSuffix: true }));
 
     const route = useRouter();
     return (
@@ -43,7 +49,8 @@ export default function RoomCard({ room }: any) {
                     </div>
                     <div className="flex items-center gap-1.5">
                         <Clock className="h-4 w-4 text-gray-400" strokeWidth={1.5} />
-                        <span>{formatDistanceToNowStrict(new Date(room.createdAt), { addSuffix: true })}</span>
+                        {/* <span>{formatDistanceToNowStrict(new Date(room.createdAt), { addSuffix: true })}</span> */}
+                        <span>{timeAgo}</span>
                     </div>
                 </div>
                 <div onClick={(e) => e.stopPropagation()} className="h-24 flex flex-col justify-center">

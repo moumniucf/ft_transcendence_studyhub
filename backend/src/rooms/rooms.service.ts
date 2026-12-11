@@ -11,7 +11,6 @@ import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
 import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
-import { Prisma } from "../generated/prisma/client.js";
 
 
 @Injectable()

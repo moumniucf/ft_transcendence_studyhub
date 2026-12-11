@@ -6,7 +6,7 @@ import StaticCard from "../../../components/staticCard";
 import StudyHoursChart from "../../../components/pieChartX";
 import { DashboardDto } from "@/lib/types";
 import Link from "next/link";
-import { LuCompass, LuPlus, LuUpload, LuUserPlus } from "react-icons/lu";
+import { LuCompass, LuUpload, LuUserPlus } from "react-icons/lu";
 
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -110,14 +110,14 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
                     dataKey="day"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#71717a", fontSize: 13 }}
+                    tick={{ fill: "gray", fontSize: 13 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     domain={[0, 24]}
                     ticks={[0, 6, 12, 18, 24]}
-                    tick={{ fill: "#71717a", fontSize: 13 }}
+                    tick={{ fill: "gray", fontSize: 13 }}
                   />
                   <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#615fff", strokeDasharray: 4 }} />
                   <Area
@@ -126,8 +126,8 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
                     stroke="#615fff"
                     strokeWidth={2.5}
                     fill="url(#studyGradient)"
-                    dot={{ r: 3, fill: "#fff", stroke: "#615fff", strokeWidth: 2 }}
-                    activeDot={{ r: 6, fill: "#615fff", stroke: "#fff", strokeWidth: 2 }}
+                    dot={{ r: 3, fill: "#fff", stroke: "#615fff", strokeWidth: 2}}
+                    activeDot={{ r: 6, fill: "#615fff", stroke: "#fff", strokeWidth: 2}}
                   />
                 </AreaChart>
               </ResponsiveContainer>

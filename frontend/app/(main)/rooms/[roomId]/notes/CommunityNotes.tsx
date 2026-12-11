@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useRef } from "react";
-import { FiFileText, FiMoreVertical, FiSearch } from "react-icons/fi";
+import { FiFileText, FiSearch } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
-import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
@@ -11,7 +10,6 @@ import { formatUploadDate } from "@/app/(main)/files/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DeleteNote, UpdateNote } from "./noteop";
 import Button from "@/components/button";
-import { boolean } from "zod";
 
 export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
