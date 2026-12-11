@@ -17,28 +17,47 @@ export class ChatController {
 		@Query('limit') limit?: string,
 		@Query('cursor') cursor?: string,
 	) {
+		if (
+			limit !== undefined &&
+			(
+				typeof limit !== 'string' ||
+				!/^[0-9]+$/.test(limit)
+			)
+		) {
+			throw new BadRequestException(
+				"Limit must be an integer"
+			);
+		}
 
-		const take = limit ? parseInt(limit, 10) : 50;
+		const take = limit === undefined ? 50 : Number(limit);
 
 		if (
 			!Number.isInteger(take) ||
 			take < 1 ||
 			take > 100
-		)
-		{
+		) {
 			throw new BadRequestException(
 				"Limit must be between 1 and 100"
 			);
 		}
-		
-		const access = await this.messagesService.validateParticipant(userId, chatId);
+
+		const access =
+			await this.messagesService.validateParticipant(
+				userId,
+				chatId
+			);
+
 		if (!access) {
 			throw new ForbiddenException(
 				'You do not have access to this chat'
 			);
 		}
 
-		return await this.messagesService.getChatHistory(chatId, take, cursor);
+		return await this.messagesService.getChatHistory(
+			chatId,
+			take,
+			cursor
+		);
 	}
 	
 	@Post('direct/:targetUserId')

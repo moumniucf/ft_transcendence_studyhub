@@ -10,50 +10,58 @@ export class MessagesService
 {
 	constructor (private readonly prisma: PrismaService) { }
 
-	async getOrCreateDirectChat(userOneId: string, userTwoId: string)
-	{
+	
+	async getOrCreateDirectChat(
+		userOneId: string,
+		userTwoId: string
+	) {
+			const pairKey = [userOneId, userTwoId]
+				.sort()
+				.join(':');
 
-		let directChat = await this.prisma.chat.findFirst({
-			where: {
-				type: 'DIRECT',
-				participants: {
-					every : {
-						userId: { in: [userOneId, userTwoId] }
+			const directChat = await this.prisma.chat.findUnique({
+				where: { pairKey },
+				select: { id: true }
+			});
+
+			if (directChat)
+				return directChat;
+
+			try {
+				return await this.prisma.chat.create({
+					data: {
+						type: 'DIRECT',
+						pairKey,
+						participants: {
+							create: [
+								{ userId: userOneId },
+								{ userId: userTwoId }
+							]
+						}
+					},
+					select: {
+						id: true
 					}
-				},
-				AND: [
-					{ participants: {some: { userId: userOneId } } },
-					{ participants: {some: { userId: userTwoId } } }
-				],
-			},
-			select: {
-				id: true
+				});
+			} catch (error) {
+
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError &&
+				error.code === 'P2002'
+			) {
+				const existingChat =
+					await this.prisma.chat.findUnique({
+						where: { pairKey },
+						select: { id: true }
+					});
+
+				if (existingChat)
+					return existingChat;
 			}
-		});
 
-		if (directChat)
-        	return directChat;
-
-		const PairKey = [userOneId, userTwoId].sort().join(':');
-
-		return this.prisma.chat.create({
-			data: {
-				type: 'DIRECT',
-				participants: {
-					create: [
-						{ userId: userOneId },
-						{ userId: userTwoId },
-						
-					]
-				},
-				pairKey: PairKey
-			},
-
-			select: {
-				id: true
-			}
-		});
-	}
+			throw error;
+		}
+	}	
 
 	async getLastMessagesUsers(
 		currentUserId: string,
@@ -144,74 +152,103 @@ export class MessagesService
 		return (participant !== null);
 	}
 
-	async saveMessage(chatId: string, senderId: string, text: string)
-	{	
+	async saveMessage(
+	chatId: string,
+	senderId: string,
+	text: string
+) {
+	const MAX_RETRIES = 5;
 
-		const MAX_RETRIES = 5;
-		let retries = 0;
+	for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+		try {
+			return await this.prisma.$transaction(
+				async (transaction) => {
 
-		while (retries < MAX_RETRIES)
-		{
-			try {
-				return await this.prisma.$transaction(async (transaction) => {
-					
-					const Message = await transaction.message.create({
+					// Lock the chat before inserting the message
+					const chat = await transaction.$queryRaw<
+						{ id: string }[]
+					>`
+						SELECT id
+						FROM "Chat"
+						WHERE id = ${chatId}
+						FOR UPDATE
+					`;
 
-						data: {
-							text: text,
-							chatId: chatId,
-							senderId: senderId,
-						},
-						select: {
-							chat: {
-								 select: {
-									id: true,
-									type: true,
-								}
+					if (!chat.length)
+						throw new NotFoundException(
+							"Chat not found"
+					);
+
+					const message =
+						await transaction.message.create({
+							data: {
+								text,
+								chatId,
+								senderId,
 							},
-							sender: {
-								select: {
-									id: true,
-									fullname: true,
-									username: true,
-									avatar: true,
-								}
-							},
-							id: true,
-							text: true,
-							createdAt: true,
-						}
-					});
-					
+							select: {
+								chat: {
+									select: {
+										id: true,
+										type: true,
+									}
+								},
+								sender: {
+									select: {
+										id: true,
+										fullname: true,
+										username: true,
+										avatar: true,
+									}
+								},
+								id: true,
+								text: true,
+								createdAt: true,
+							}
+						});
 
 					await transaction.chat.update({
-						where: { id: chatId},
-						data: { lastMessageId: Message.id}
+						where: { id: chatId },
+						data: {
+							lastMessageId: message.id
+						}
 					});
 
-					return Message;
-
+					return message;
 				},
 				{
-					isolationLevel: Prisma.TransactionIsolationLevel.Serializable
-				});
-			}
-			catch (error) {
-				if (
-					error instanceof Prisma.PrismaClientKnownRequestError &&
-					error.code === "P2034"
-				) {
-					retries++;
-
-					if (retries < MAX_RETRIES)
-						continue;
+					isolationLevel:
+						Prisma.TransactionIsolationLevel.ReadCommitted
 				}
+			);
 
-				throw error;
+		} catch (error) {
+
+			if (
+				error instanceof
+					Prisma.PrismaClientKnownRequestError &&
+				error.code === "P2034" &&
+				attempt < MAX_RETRIES
+			) {
+
+				console.log("code: %d , Message: %s", error.code, error.message);
+
+				await new Promise(resolve =>
+					setTimeout(
+						resolve,
+						50 * attempt + Math.random() * 50
+					)
+				);
+
+				continue;
 			}
+
+			throw error;
 		}
-		
 	}
+
+	throw new Error("Failed to save message after retries");
+}
 
 	async getLastMessage(chatId: string): Promise<Message | null> {
 		const lastMessage = await this.prisma.chat.findUnique({
@@ -300,7 +337,7 @@ export class MessagesService
 		});
 
 		if (!dataMessages)
-    		throw new ForbiddenException("Not a chat participant");
+			throw new ForbiddenException("Not a chat participant");
 
 		const readFrom = dataMessages.lastReadAt ?? dataMessages.joinedAt;
 
@@ -311,71 +348,71 @@ export class MessagesService
 	async getAllUnreadCounts(userId: string)
 	{
 		const participants =
-        await this.prisma.chatParticipant.findMany({
-            where: {
-                userId,
-                chat: {
-                    OR: [
-                        {
-                            type: 'DIRECT',
-                            participants: {
-                                some: {
-                                    userId: { not: userId },
-                                    user: {
-                                        OR: [
-                                            {
-                                                user1: {
-                                                    some: {
-                                                        user2Id: userId
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                user2: {
-                                                    some: {
-                                                        user1Id: userId
-                                                    }
-                                                }
-                                            }
-                                        ]
-                                    }
-                                }
-                            }
-                        },
-                        {
-                            type: 'ROOM'
-                        }
-                    ]
-                }
-            },
-            select: {
-                chatId: true,
-                lastReadAt: true,
-                joinedAt: true,
-                chat: {
-                    select: {
-                        type: true,
-                    }
-                }
-            }
-        });
+		await this.prisma.chatParticipant.findMany({
+			where: {
+				userId,
+				chat: {
+					OR: [
+						{
+							type: 'DIRECT',
+							participants: {
+								some: {
+									userId: { not: userId },
+									user: {
+										OR: [
+											{
+												user1: {
+													some: {
+														user2Id: userId
+													}
+												}
+											},
+											{
+												user2: {
+													some: {
+														user1Id: userId
+													}
+												}
+											}
+										]
+									}
+								}
+							}
+						},
+						{
+							type: 'ROOM'
+						}
+					]
+				}
+			},
+			select: {
+				chatId: true,
+				lastReadAt: true,
+				joinedAt: true,
+				chat: {
+					select: {
+						type: true,
+					}
+				}
+			}
+		});
 
-    return Promise.all(
-        participants.map(async participant => {
-            const readFrom =
-                participant.lastReadAt ?? participant.joinedAt;
+	return Promise.all(
+		participants.map(async participant => {
+			const readFrom =
+				participant.lastReadAt ?? participant.joinedAt;
 
-            return {
-                chatId: participant.chatId,
-                chatType: participant.chat.type,
-                unreadCount: await this.countUnreadMessages(
-                    userId,
-                    participant.chatId,
-                    readFrom
-                )
-            };
-        })
-    );
+			return {
+				chatId: participant.chatId,
+				chatType: participant.chat.type,
+				unreadCount: await this.countUnreadMessages(
+					userId,
+					participant.chatId,
+					readFrom
+				)
+			};
+		})
+	);
 }
 
 	async markAsRead(
