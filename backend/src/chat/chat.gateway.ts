@@ -282,7 +282,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				};
 			}
 			if (!client.rooms.has(chatId)) {
-				await client.join(chatId);
+				this.statusService.activeUsers.get(client.data.userId)?.forEach((id) => {
+					this.server.to(id).socketsJoin(chatId);
+				}); 
 			}
 
 			return { status: 'ok' };
