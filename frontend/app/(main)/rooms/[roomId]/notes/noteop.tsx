@@ -1,25 +1,14 @@
-import {
-    Popover,
-    PopoverContent,
-    PopoverDescription,
-    PopoverHeader,
-    PopoverTitle,
-    PopoverTrigger,
-} from "@/components/ui/popover";
 import { Button } from '../../../../../@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/@/components/ui/dialog';
 import { Input } from "@/@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Pencil } from "lucide-react"
-import { MdDelete } from "react-icons/md";
-import { CiShare1 } from "react-icons/ci";
 import { Editor } from "@/components/dynamic-editor";
 import { PartialBlock } from "@blocknote/core";
 import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
-import { boolean } from "zod";
 
 
 
@@ -103,8 +92,8 @@ function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
             }
             else {
                 InfoToaster("Note update Successfully");
-                setOpen(false);
                 router.refresh();
+                setOpen(false);
             }
         }
         catch (error) {
@@ -199,7 +188,9 @@ function CreatNote({ roomId }: { roomId: string }) {
     return (
         <>
             <Dialog open={open} onOpenChange={setOpen} >
-                <DialogTrigger render={<Button className="h-10 shrink-0 rounded-lg bg-(--specific-color) hover:bg-(--hover-color) px-4 text-sm font-medium text-white sm:h-11 sm:px-6">+ New Note</Button>} />
+                <DialogTrigger render={<Button className="h-10 w-10 shrink-0 rounded-lg bg-(--specific-color) hover:bg-(--hover-color) px-4 text-sm font-medium text-white sm:h-11 sm:px-6 sm:w-auto">
+                    + <span className="hidden sm:inline" >New Note</span>
+                </Button>} />
                 <DialogContent className="sm:max-w-3xl bg-white ring-0! border border-gray-300!">
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <DialogHeader>
@@ -223,7 +214,7 @@ function CreatNote({ roomId }: { roomId: string }) {
                             ]} editable={true} onChange={(blocks) => { setContent(blocks) }} />
                         </div>
                         <div className="flex justify-center">
-                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || NoteName.trim().length < 3 || !hasContent || description.trim().length < 0} type="submit">{IsLoading ? "Create Note..." : "Create Note"}</Button>
+                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || !NoteName.trim() || !hasContent || !description.trim()} type="submit">{IsLoading ? "Create Note..." : "Create Note"}</Button>
                         </div>
                     </form>
                 </DialogContent>

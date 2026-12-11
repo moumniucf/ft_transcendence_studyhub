@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Shield } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -29,131 +27,186 @@ export default function PrivacyPolicyPage() {
               1. Introduction
             </h2>
             <p>
-              Welcome to <strong>StudyHub</strong>, a collaborative study rooms platform designed
-              for real-time messaging, shared notes, and file sharing. This Privacy Policy explains
-              how we collect, use, store, and protect your personal information when you use our
-              application.
+              StudyHub is a student-built platform for sharing educational materials and studying
+              together. This policy explains what happens to information when you create an
+              account, use your personal workspace or contribute to a room.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              2. Information We Collect
-            </h2>
-            <p>We collect only the information needed to operate StudyHub and provide its features:</p>
-            <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>
-                <strong>Account & Profile Information:</strong> Your full name, username, email
-                address, encrypted password, and any profile picture you choose to upload.
-              </li>
-              <li>
-                <strong>Google Authentication Data:</strong> If you sign in using Google OAuth, we
-                receive your basic profile details (name, email address, and profile avatar) from
-                Google to create or authenticate your account.
-              </li>
-              <li>
-                <strong>Messages & Collaborative Content:</strong> Private direct messages sent
-                to other users, group chat messages within study rooms, and shared notes created or
-                edited with friends.
-              </li>
-              <li>
-                <strong>Uploaded Files:</strong> Documents and media (such as PDFs and images) that
-                you upload either to your personal space or inside shared study rooms.
-              </li>
-              <li>
-                <strong>Authentication & Session Data:</strong> JSON Web Tokens (JWT) and
-                real-time connection identifiers required to keep you signed in and synchronize
-                live updates.
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              3. How We Use Your Information
-            </h2>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Create, verify, and manage your StudyHub account.</li>
-              <li>
-                Deliver real-time private chats, room group discussions, and live collaborative
-                note updates.
-              </li>
-              <li>Store, organize, and serve your uploaded files to authorized recipients.</li>
-              <li>Enforce room membership, ownership rules, and platform security.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              4. Data Sharing & Visibility
+              2. Your account and profile
             </h2>
             <p>
-              We do not sell, rent, or trade your personal information. Your content is shared
-              strictly based on how you use StudyHub:
+              When you register with email, you provide a full name, username, email address and
+              password. StudyHub stores a salted password hash to verify future sign-ins. Your
+              account also has an internal identifier, creation and update dates, a role and an
+              account status. You can edit your profile and biography, upload an avatar or return
+              to the default avatar in Settings.
             </p>
-            <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>
-                <strong>Private Chats & Personal Files:</strong> Accessible only to you and the
-                specific user you communicate or share files with.
-              </li>
-              <li>
-                <strong>Study Rooms:</strong> Room messages, shared notes, and room files are
-                visible only to active members who have joined that room.
-              </li>
-              <li>
-                <strong>Third-Party Authentication:</strong> Google OAuth is used solely for sign-in
-                authentication; we do not share your StudyHub messages, notes, or files back with
-                Google.
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              5. Data Storage & Security
-            </h2>
-            <p>
-              Application data and uploaded files are hosted on our server infrastructure. We apply
-              technical safeguards including password hashing, signed JWT authentication, and
-              role-based access checks to protect accounts, private conversations, and files from
-              unauthorized access.
+            <p className="mt-2">
+              Other signed-in users can see your name, username, email address, biography, profile
+              image and joining date on your profile. A person with the URL of an avatar can view
+              that image without signing in. Consider this visibility when choosing an image or
+              writing about yourself.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              6. Data Retention & Deletion
+              3. Google sign-in and cookies
             </h2>
             <p>
-              You retain full control over your data on StudyHub:
+              If you choose Google, your browser visits Google to authorize sign-in. StudyHub
+              exchanges the returned code and verifies Google&apos;s identity token. It uses your
+              Google account identifier, verified email and available name information to
+              recognize you or create a profile and username. A new profile starts with the
+              StudyHub default avatar. If a different StudyHub account already uses your email,
+              Google sign-in does not automatically link the accounts.
             </p>
-            <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>
-                <strong>Deleting Files:</strong> You can delete any file you have uploaded at any
-                time, removing it from our storage.
-              </li>
-              <li>
-                <strong>Deleting Rooms:</strong> When a room owner deletes a study room, all
-                associated room chat messages, shared notes, member records, and uploaded room
-                files are permanently deleted.
-              </li>
-              <li>
-                <strong>Deleting Your Account:</strong> You may permanently delete your StudyHub
-                account, which removes your personal profile information and associated account
-                data.
-              </li>
-            </ul>
+            <p className="mt-2">
+              StudyHub uses an HTTP-only cookie containing a signed token to identify your session
+              and authorize requests and real-time connections. The production cookie requires
+              HTTPS. Email sign-in sets a browser session cookie. Google sign-in sets a temporary
+              verification cookie for up to five minutes and a sign-in cookie for up to seven
+              days. The signed token also has its own configured expiration. Logging out removes
+              the sign-in cookie from that browser. You can set a local password in Settings if
+              your Google-created account has none.
+            </p>
           </section>
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              7. Your Rights & Inquiries
+              4. Personal files and shared rooms
             </h2>
             <p>
-              You have the right to access, update your profile details or avatar, and delete your
-              files, rooms, or account directly within the application. If you have any questions
-              regarding this Privacy Policy or how your data is handled, you can reach out to our
-              support team through the email address provided on our Support page.
+              Your personal file space is tied to your account. StudyHub stores file contents and
+              information such as the filename, type, size, upload time, category and any
+              description you supply. Personal file controls let you organize, preview and remove
+              your files. An upload can also put the original filename in your activity history.
+            </p>
+            <p className="mt-2">
+              Other signed-in users can discover rooms and see information such as their names,
+              descriptions, categories and member counts. Within a room, members can see its
+              member list, including names and email addresses, and can read its chat and notes.
+              Uploading a room file lets members see its filename and uploader information and
+              preview or download it. While a member, you can remove a file you uploaded there.
+              The room owner can also remove room files.
+            </p>
+            <p className="mt-2">
+              The room owner maintains the official note. Members can send proposed edits for the
+              owner to review. Community Notes store the title, description, rich-text content,
+              author link and dates. Members can read and create them, authors can edit their own,
+              and the author or room owner can remove them while in the room. Other members may
+              keep copies of resources they receive.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              5. Friends, messages and presence
+            </h2>
+            <p>
+              StudyHub records friendship requests, friendships, chat participants, messages, send
+              times and read positions to deliver conversations and show unread counts and
+              notifications. Direct conversations are intended for their participants. Starting a
+              direct chat and sending new direct messages require friendship. Removing a friend
+              leaves the existing conversation history in storage. Room conversations are shared
+              with participants in the room.
+            </p>
+            <p className="mt-2">
+              While you are connected, StudyHub maintains connection identifiers and an online
+              status. Connected accounts can receive presence updates. Presence is visible beyond
+              your friend list. Treat messages as information stored by the service and available
+              to the people who receive them.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              6. Activity and study statistics
+            </h2>
+            <p>
+              StudyHub records actions such as accepting a friend request, creating or joining a
+              room and uploading a personal file. These entries can include a username, room name
+              or filename. You can view recent entries. Administrators and the platform owner can
+              view another user&apos;s recent activity. Other ordinary accounts do not have that
+              activity view.
+            </p>
+            <p className="mt-2">
+              The dashboard estimates study time from how long your account stays connected. An
+              idle connection can count. It displays daily and weekly figures, cumulative hours
+              and counts of personal files, friends and rooms you own.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              7. Storage, administration and external services
+            </h2>
+            <p>
+              Account records, file metadata, social connections, messages, notes and activity
+              records are stored in PostgreSQL. Uploaded file contents and avatars are stored
+              separately on the server. The application uses HTTPS at its public proxy, password
+              hashing and account, membership and role checks. People who operate the database,
+              file storage or logging systems may have access to information held there.
+            </p>
+            <p className="mt-2">
+              Administrators can review ordinary account records and restrict or restore access.
+              The platform owner also manages administrator accounts and roles and can delete
+              non-owner accounts. Account-management data can include profile and sign-in provider
+              identifiers. The administrative interface focuses on accounts and recent activity.
+            </p>
+            <p className="mt-2">
+              The proxy and application can record technical information such as the connecting IP
+              address, requested URL, time, browser details and errors. URLs may include Google
+              callback parameters. The current application can also write room-note data to server
+              logs when notes are viewed. The application specifies no fixed retention period for
+              these logs or backups.
+            </p>
+            <p className="mt-2">
+              Google handles requests when you choose Google sign-in. StudyHub serves its
+              application font from the site. Links contributed by users can take you to other
+              services. If you contact the team using Support, the form prepares a message in your
+              email application. Your email provider handles the message when you send it.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              8. Your choices and deletion
+            </h2>
+            <p>
+              You can edit your profile, reset your avatar, manage personal files, remove a
+              friendship or leave a room. Leaving a room does not erase contributions there.
+              Deleting a room removes its records, including its notes, membership and room
+              conversation, and triggers cleanup of uploaded room files.
+            </p>
+            <p className="mt-2">
+              From Settings, a user or administrator can delete their own account. The
+              platform-owner account is protected. Account deletion removes the profile, personal
+              file records, categories, memberships, social links, dashboard and associated
+              activity entries, authored proposals and messages sent by that account. It also
+              removes rooms the account still owns. The service attempts to remove the associated
+              personal files, owned-room uploads and custom avatar from disk.
+            </p>
+            <p className="mt-2">
+              Room files and Community Notes you contributed to someone else&apos;s surviving room
+              can remain with their author or uploader link cleared. Text already incorporated
+              into an official note, other participants&apos; messages, chat identifiers,
+              references to you in other people&apos;s records and copies they saved can remain.
+              Removing a database record and cleaning up files are separate steps. Logs, backups
+              if present and files left by cleanup failures may outlast deletion. StudyHub does
+              not specify a common expiry date for all stored content.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+              9. Questions and policy changes
+            </h2>
+            <p>
+              Use the <Link href="/support" className="text-indigo-600 hover:text-indigo-500">StudyHub support form</Link> to prepare a privacy question or ask about information you cannot manage in Settings. Check the recipient in your email application before sending. The current policy is available on this page. Please revisit it when StudyHub changes the way a feature handles information. The <Link href="/terms" className="text-indigo-600 hover:text-indigo-500">StudyHub Terms of Service</Link> explain the rules for using the platform.
             </p>
           </section>
         </div>

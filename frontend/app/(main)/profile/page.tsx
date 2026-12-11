@@ -7,7 +7,6 @@ import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { redirect } from "next/navigation";
-import { RecentFiles } from "@/components/RecentFiles";
 
 export default async function MyProfile() {
   let res;
@@ -16,22 +15,24 @@ export default async function MyProfile() {
   }
   catch (error) {
     if (isRedirectError(error)) throw error;
-    return <ErrorPage/>
+    return <ErrorPage />
   }
   if (!res.ok) {
     if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
-    else return <ErrorPage/>;
+    else return <ErrorPage />;
   }
+  const totalSeconds = res.data.week.reduce((sum, d) => sum + d.hours, 0);
+  const total = totalSeconds / 3600;
   return (
     <div className="flex flex-col gap-4 max-w-4xl mx-auto pb-4">
       <ProfileCard />
       <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StateBox icon={FiBookOpen} title="Rooms" total={res.data.rooms.toString()} />
         <StateBox icon={FiUsers} title="Friends" total={res.data.friends.toString()} />
-        <StateBox icon={FiClock} title="Hours" total={res.data.totalHours.toString()} />
+        <StateBox icon={FiClock} title="Hours" total={`${Math.floor(total)}`} />
         <StateBox icon={FiFileText} title="Files" total={res.data.files.toString()} />
       </div>
-      <Activities path="activity-logs"/>
+      <Activities path="activity-logs" />
     </div>
   );
 }

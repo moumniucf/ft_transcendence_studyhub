@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useRef } from "react";
-import { FiFileText, FiMoreVertical, FiSearch } from "react-icons/fi";
+import { FiFileText, FiSearch } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
-import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
@@ -11,7 +10,6 @@ import { formatUploadDate } from "@/app/(main)/files/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DeleteNote, UpdateNote } from "./noteop";
 import Button from "@/components/button";
-import { boolean } from "zod";
 
 export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
@@ -171,11 +169,11 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
                 {note.title}
               </button>
             </div>
-            <div className="">
+            <div >
               {note.canDelete && <>
-              <Popover>
+              <Popover >
                 <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
-                  <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+                  <PopoverContent align="end" alignOffset={5} className="w-35 ring-0! border border-gray-300! bg-white">
                     <DeleteNote roomId={roomId} noteId={note.id} />
                     {note.canEdit && <UpdateNote roomId={roomId} note={note} />}
                   </PopoverContent>

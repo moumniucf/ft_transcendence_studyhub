@@ -6,7 +6,7 @@ import StaticCard from "../../../components/staticCard";
 import StudyHoursChart from "../../../components/pieChartX";
 import { DashboardDto } from "@/lib/types";
 import Link from "next/link";
-import { LuCompass, LuPlus, LuUpload, LuUserPlus } from "react-icons/lu";
+import { LuCompass, LuUpload, LuUserPlus } from "react-icons/lu";
 
 
 function CustomTooltip({ active, payload, label }: any) {
@@ -63,8 +63,13 @@ function QuickActions() {
 }
 
 export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
-  const total = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
-  const average = Math.round(total / dashboard.week.length);
+
+  const totalSeconds = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
+  const total = totalSeconds / 3600;
+  const average = total / dashboard.week.length;
+  const chartData = dashboard.week.map(d => ({ day: d.day, hours: Math.floor(d.hours / 3600) }));
+
+  console.log("->", Math.floor(total));
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-8">
@@ -74,7 +79,7 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
       <section className="w-full">
         <StaticCard dashboard={dashboard} />
       </section>
-      <QuickActions/>
+      <QuickActions />
       <section className="grid w-full grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-3">
         <Card className="w-full rounded-3xl ring-0! border border-gray-300! bg-white shadow-sm xl:col-span-2">
           <CardContent className="flex h-full flex-col gap-6 p-4 sm:p-6">
@@ -87,18 +92,18 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
               <div className="flex gap-3">
                 <div className="rounded-2xl bg-indigo-50 px-4 py-2">
                   <p className="text-xs text-indigo-400">Total</p>
-                  <p className="text-base font-semibold text-indigo-700">{total}h</p>
+                  <p className="text-base font-semibold text-indigo-700">{Math.floor(total)}h</p>
                 </div>
                 <div className="rounded-2xl bg-gray-50 px-4 py-2">
                   <p className="text-xs text-gray-400">Daily avg</p>
-                  <p className="text-base font-semibold text-gray-700">{average}h</p>
+                  <p className="text-base font-semibold text-gray-700">{Math.round(average)}h</p>
                 </div>
               </div>
             </div>
 
             <div className="h-60 w-full sm:h-80 lg:h-95">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={dashboard.week} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="studyGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#615fff" stopOpacity={0.35} />
@@ -110,14 +115,14 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
                     dataKey="day"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#71717a", fontSize: 13 }}
+                    tick={{ fill: "gray", fontSize: 13 }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     domain={[0, 24]}
                     ticks={[0, 6, 12, 18, 24]}
-                    tick={{ fill: "#71717a", fontSize: 13 }}
+                    tick={{ fill: "gray", fontSize: 13 }}
                   />
                   <Tooltip content={<CustomTooltip />} cursor={{ stroke: "#615fff", strokeDasharray: 4 }} />
                   <Area
