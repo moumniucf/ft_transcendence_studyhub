@@ -16,10 +16,14 @@ import { Prisma } from "../generated/prisma/client.js";
 import { MessageResDto } from "../common/response.dto.js";
 import { NoteResDto } from "./dtos/response.dto.js";
 import { ErrorCode } from "../common/types.js";
+import { BlockNoteValidator } from "../common/note.validator.js";
 
 @Injectable()
 export class NotesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly blocknote: BlockNoteValidator
+  ) { }
 
   // async create(createNoteDto: CreateNoteDto): Promise<MessageResDto> {
   //   try {
@@ -58,6 +62,9 @@ export class NotesService {
   }
 
   async update(noteId: string, userId: string, updateNoteDto: UpdateNoteDto) {
+
+    await this.blocknote.validate(updateNoteDto.content)
+
     try {
       const { count } = await this.prisma.note.updateMany({
         where: {
@@ -115,6 +122,9 @@ export class NotesService {
     userId: string,
     data: Prisma.InputJsonValue,
   ) {
+
+    await this.blocknote.validate(data)
+
     const note = await this.prisma.note.findFirst({
       where: {
         id: noteId,
@@ -165,6 +175,9 @@ export class NotesService {
     userId: string,
     data: CreateCommunityNoteDto,
   ) {
+
+    await this.blocknote.validate(data.content);
+
     try {
       return await this.prisma.$transaction(
         async (tx) => {
@@ -209,7 +222,10 @@ export class NotesService {
         room: {
           members: { some: { userId } },
         },
-        OR: [{ ownerId: userId }, { room: { ownerId: userId } }],
+        OR: [
+          { ownerId: userId, room: { members: { some: { userId } } } },
+          { room: { ownerId: userId } }
+        ],
       },
     });
 
@@ -234,30 +250,23 @@ export class NotesService {
         .replaceAll("%", "\\%")
         .replaceAll("_", "\\_");
 
-    const total = await this.prisma.communityNote.count({
-      where: {
-        roomId: roomId,
-        ...(escapedQuery
-          ? { title: { contains: escapedQuery, mode: "insensitive" } }
-          : {}),
-        ...(query.isMine ? { ownerId: userId } : {}),
-        room: {
-          members: { some: { userId } },
-        },
+    const page = query.page ?? 1;
+
+    const where: Prisma.CommunityNoteWhereInput = {
+      roomId,
+      ...(escapedQuery
+        ? { title: { contains: escapedQuery, mode: "insensitive" } }
+        : {}),
+      ...(query.isMine ? { ownerId: userId } : {}),
+      room: {
+        members: { some: { userId } },
       },
-    });
+    };
+
+    const total = await this.prisma.communityNote.count({ where });
 
     let communityNote = await this.prisma.communityNote.findMany({
-      where: {
-        roomId: roomId,
-        ...(escapedQuery
-          ? { title: { contains: escapedQuery, mode: "insensitive" } }
-          : {}),
-        ...(query.isMine ? { ownerId: userId } : {}),
-        room: {
-          members: { some: { userId } },
-        },
-      },
+      where,
       include: {
         owner: {
           select: {
@@ -278,7 +287,8 @@ export class NotesService {
 
     communityNote = communityNote.map((note) => ({
       ...note,
-      canDelete: note.owner.id === userId || note.room.ownerId === userId,
+      canDelete: note.owner?.id === userId || note.room.ownerId === userId,
+      canEdit: note.owner?.id === userId,
     }));
 
     return {
@@ -293,7 +303,10 @@ export class NotesService {
     communityNoteId: string,
     data: UpdateCommunityNoteDto,
   ) {
-    const result = await this.prisma.communityNote.update({
+
+    await this.blocknote.validate(data.content);
+
+    await this.prisma.communityNote.update({
       where: {
         id: communityNoteId,
         roomId,

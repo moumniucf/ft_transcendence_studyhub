@@ -56,6 +56,9 @@ export class CommunityNoteResDto {
   @ApiProperty({example: true})
   canDelete: boolean;
 
+  @ApiProperty({example: true})
+  canEdit: boolean;
+
   @ApiProperty({ example: "2026-11-01T20:00:00.000Z" })
   createdAt: Date;
 }

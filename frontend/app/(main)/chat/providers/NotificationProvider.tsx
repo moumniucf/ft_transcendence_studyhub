@@ -1,6 +1,6 @@
 'use client';
 
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { NotificationContext, UnreadUpdatePayload } from "../contexts/NotificationContext";
 import { API } from "@/lib/getAPI";
 import { useSocket } from "@/hooks/use-socket";

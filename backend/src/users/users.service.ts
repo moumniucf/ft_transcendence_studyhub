@@ -345,13 +345,13 @@ export class UsersService {
 
         const keys = roomFiles.map((file) => file.storageKey);
 
-        if (chatIds.length > 0)
-          await tx.chat.deleteMany({ where: { id: { in: chatIds } } });
-
         const user = await tx.user.delete({
           where: { id, role: { not: "OWNER" } },
           select: { avatar: true }
         })
+
+        if (chatIds.length > 0)
+          await tx.chat.deleteMany({ where: { id: { in: chatIds } } });
 
         return {
           avatar: user.avatar,
@@ -367,6 +367,7 @@ export class UsersService {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
         throw new NotFoundException("User not found");
       }
+      console.log(error)
       throw error;
     }
 
@@ -380,6 +381,8 @@ export class UsersService {
         this.logger.error(`Failed to delete avatar: ${basename(avatar)}`, error);
       }
     }
+
+
 
     return { message: "User deleted" };
   }
