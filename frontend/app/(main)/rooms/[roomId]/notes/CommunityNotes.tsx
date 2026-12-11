@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react";
-import { FiFileText, FiSearch, FiX } from "react-icons/fi";
+import { FiFileText, FiSearch, FiX, FiMoreVertical } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
@@ -127,13 +127,14 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
         </button>
       </div>
       <dialog
+        onClose={() => setSelectedId(null)}
         ref={dialogRef}
         className="m-auto w-[95%] max-w-3xl p-4 max-h-[90%] bg-white rounded-lg backdrop:bg-black/50"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-3">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 pb-3">
 
-          <div>
-            <h2 className=" text-lg font-semibold text-gray-900 break-all">
+          <div className="min-w-0">
+            <h2 className=" text-lg font-semibold text-gray-900 truncate">
               {selectedNote?.title}
             </h2>
             <p className="text-xs text-gray-500 mt-1 break-all">
@@ -184,11 +185,11 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
         >
           <div className="flex items-center justify-between">
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <FiFileText className="text-indigo-500" size={20} />
               <button
                 type="button"
-                className="text-lg font-semibold text-gray-900 cursor-pointer text-left"
+                className="text-lg font-semibold text-gray-900 cursor-pointer text-left truncate"
                 onClick={() => {
                   setSelectedId(note.id)
                   dialogRef.current?.showModal()
@@ -200,7 +201,7 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
             <div >
               {note.canDelete && <>
               <Popover >
-                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer"><FiMoreVertical size={17}/></Button>} />
                   <PopoverContent align="end" alignOffset={5} className="w-35 ring-0! border border-gray-300! bg-white">
                     <DeleteNote roomId={roomId} noteId={note.id} />
                     {note.canEdit && <UpdateNote roomId={roomId} note={note} />}
@@ -210,7 +211,7 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
             </div>
           </div>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 truncate">
             {note.description}
           </p>
 
