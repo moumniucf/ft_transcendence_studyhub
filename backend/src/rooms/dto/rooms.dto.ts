@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsString, IsNotEmpty, IsOptional, Length, IsIn } from "class-validator";
+import { IsString, IsNotEmpty, IsOptional, Length, IsIn, Matches } from "class-validator";
 
 
 export const CATEGORIES = [
@@ -37,6 +37,7 @@ export class CreatRoomDto{
     @IsString()
     @IsNotEmpty()
     @Length(3, 15)
+    @Matches(/\S/)
     name: string;
 
   @IsString()
