@@ -24,13 +24,6 @@ async function deleteAcc(path: string, method: string, { refresh }: { refresh: (
     }
     refresh();
     return true;
-    //const res = await API(path, method);
-
-    //if (!res.ok) {
-    //    if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-    //    else throw new Error("Oops! Something went wrong");
-    //}
-    //return true;
 }
 
 export function DeleteAccount({ router, role }: { role: string, router: AppRouterInstance }) {

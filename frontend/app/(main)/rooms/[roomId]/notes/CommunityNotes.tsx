@@ -1,14 +1,19 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react";
-import { FiFileText, FiMoreVertical, FiSearch, FiX } from "react-icons/fi";
+import { FiFileText, FiSearch, FiX } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
 import { formatUploadDate } from "@/app/(main)/files/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DeleteNote, UpdateNote } from "./noteop";
+import Button from "@/components/button";
 
-export default function CommunityNotes({ notes, total }: { notes: CommunityNote[]; total: number; }) {
+export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
+
+
   const totalPages = Math.ceil(total / 5);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -132,7 +137,7 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
               {selectedNote?.title}
             </h2>
             <p className="text-xs text-gray-500 mt-1 break-all">
-              {selectedNote?.owner.fullname} · {selectedNote && formatUploadDate(selectedNote.createdAt)}
+              {selectedNote?.owner?.fullname ?? "Deleted user"} · {selectedNote && formatUploadDate(selectedNote.createdAt)}
             </p>
           </div>
           <button
@@ -192,15 +197,17 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
                 {note.title}
               </button>
             </div>
-
-            <button
-              type="button"
-              aria-label="note options"
-              className="text-gray-500 cursor-pointer hover:text-indigo-500"
-            >
-              <FiMoreVertical size={20} />
-            </button>
-
+            <div >
+              {note.canDelete && <>
+              <Popover >
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
+                  <PopoverContent align="end" alignOffset={5} className="w-35 ring-0! border border-gray-300! bg-white">
+                    <DeleteNote roomId={roomId} noteId={note.id} />
+                    {note.canEdit && <UpdateNote roomId={roomId} note={note} />}
+                  </PopoverContent>
+              </Popover>
+            </>}
+            </div>
           </div>
 
           <p className="text-sm text-gray-500">
@@ -209,7 +216,7 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
 
           <div className="flex items-center justify-between border-t border-gray-200 pt-3">
             <span className="text-sm text-gray-500">
-              {note.owner.fullname}
+              {note.owner?.fullname ?? "Deleted user"}
             </span>
 
             <span className="text-sm text-gray-500">

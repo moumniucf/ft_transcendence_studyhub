@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseUUIDPipe } from "@nestjs/common";
+import { Controller, Get, Param } from "@nestjs/common";
 import { ActivityLogsService } from "./activityLogs.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { ActivityLogsDto } from "./dtos/activity-logs.dto.js";

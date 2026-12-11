@@ -1,17 +1,9 @@
 'use client'
 
-import Link from "next/link";
-import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
-import { useRouter } from "next/navigation";
-import { ErrorCode, FriendReqDto, Message, SearchDto } from "@/lib/types";
-import { useContext, useState } from "react";
+import { FriendReqDto } from "@/lib/types";
+import { useContext } from "react";
 import { CurrentUserContext } from "@/lib/auth-provider";
-import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { Picture } from "@/components/Picture";
 import { UserInfo } from "../UserInfo";
-import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { API } from "@/lib/getAPI";
-import { Loading } from "@/components/loading";
 import { useEffect } from "react";
 import { useFriendReq } from "@/hooks/use-friendReq";
 import { AcceptRejectButton } from "@/components/AcceptRejectButton";
@@ -25,69 +17,6 @@ export default function ClearFriendReqNotification() {
 
 	return null;
 }
-
-//async function handleFriendRequest(path: string, method: string) {
-//	let res;
-//	try {
-//		res = await API<Message>(path, method);
-//	} catch (error) {
-//		if (isRedirectError(error)) throw error;
-//		ErrorToaster("Oops! Something went wrong");
-//		return false;
-//	}
-//	if (!res.ok) {
-
-//		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-//		else ErrorToaster("Oops! Something went wrong");
-//		return false;
-//	}
-//	//const res = await API(path, method);
-
-//	//if (!res.ok) {
-//	//	if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-//	//	else throw new Error("Oops! Something went wrong");
-//	//}
-//	SuccessToaster(res.data.message);
-//	return true;
-//}
-
-//async function acceptFriend(path: string, method: string) {
-//	try {
-//		const res = await API<Message>(path, method);
-//		SuccessToaster(res.message);
-//	} catch (error) {
-//		if (isRedirectError(error)) throw error;
-//		if (error instanceof ApiError) {
-//			if (error.code === ErrorCode.NOT_FOUND) ErrorToaster(error.message)
-//		}
-//		ErrorToaster("Oops! Something went wrong");
-//	}
-//	//const res = await API(path, method);
-
-//	//if (!res.ok) {
-//	//	if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-//	//	else throw new Error("Oops! Something went wrong");
-//	//}
-//}
-
-//async function rejectFriend(path: string, method: string) {
-//	try {
-//		const res = await API<Message>(path, method);
-//		SuccessToaster(res.message);
-//	} catch (error) {
-//		if (isRedirectError(error)) throw error;
-//		if (error instanceof ApiError) {
-//			if (error.code === ErrorCode.NOT_FOUND) ErrorToaster(error.message)
-//		}
-//		ErrorToaster("Oops! Something went wrong");
-//	}
-//	//const res = await API(path, method);
-
-//	//if (!res.ok) {
-//	//	if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
-//	//	else throw new Error("Oops! Something went wrong");
-//	//}
-//}
 
 function Receiver({ item }: { item: FriendReqDto }) {
 	return (
@@ -109,12 +38,7 @@ function Sender({ item }: { item: FriendReqDto }) {
 
 export function FriendReqCard({ item }: { item: FriendReqDto }) {
 	const user = useContext(CurrentUserContext);
-
 	if (!user) throw new Error("Oops! Something went wrong")
 
-	//if (item.sender.isBlocked) {
-	//	handleFriendRequest(`reject/${item.id}`, "DELETE");
-	//	return null;
-	//}
 	return user.id === item.receiver.id ? <Receiver item={item} /> : <Sender item={item} />;
 }

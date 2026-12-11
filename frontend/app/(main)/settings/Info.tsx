@@ -42,20 +42,7 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
 	}
 	SuccessToaster(res.data.message);
 	refresh();
-	//const res = await API(path, method, body);
 
-	//if (!res.ok) {
-	//	// console.log("error: ", res.error)
-	//	if (res.error.code === ErrorCode.USERNAME_EXISTS ||
-	//		res.error.code === ErrorCode.EMAIL_EXISTS ||
-	//		res.error.code === ErrorCode.BAD_REQUEST) {
-	//		ErrorToaster(res.error.message)
-	//		return false;
-	//	}
-	//	else throw new Error("Oops! Something went wrong");
-	//}
-	//SuccessToaster("Informations changed");
-	//refresh();
 	return true;
 }
 

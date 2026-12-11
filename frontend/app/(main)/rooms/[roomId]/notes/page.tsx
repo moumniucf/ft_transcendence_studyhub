@@ -60,7 +60,7 @@ export default async function RoomNote({params, searchParams}: PageProps<'/rooms
   if (!res.ok) {
     return <ErrorPage />
   }
-
+  console.log(res);
   return (
     <NotesTabs note={res.data} />
   )

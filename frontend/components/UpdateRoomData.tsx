@@ -111,11 +111,11 @@ export default function UpdateRoomData({ room }: any) {
                         </DialogHeader>
                         <div className="space-y-2">
                             <p className="font-semibold text-gray-900">Room name <span className="text-red-500">*</span></p>
-                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='New Room Name' />
+                            <Input maxLength={15} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={roomName} onChange={(e) => setRoomName(e.target.value)} type="text" placeholder='New Room Name' />
                         </div>
                         <div>
                             <p className="font-semibold text-gray-900" >Description</p>
-                            <Input className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='New Room Description' />
+                            <Input maxLength={80} className="rounded-lg h-11 border-2 border-gray-300 placeholder:text-gray-400 focus-visible:ring-0 focus-visible:border-(--specific-color)" value={description} onChange={e => setDescription(e.target.value)} type="text" placeholder='New Room Description' />
                         </div>
                         <p className="font-semibold text-gray-900">Category <span className="text-red-500">*</span></p>
                         <Select value={category} onValueChange={(value) => setCategory(value)}>

@@ -5,7 +5,6 @@ import { ErrorToaster, SuccessToaster } from './Toasts';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
 import { useSocket } from '@/hooks/use-socket';
-import { SocketContext } from '@/app/(main)/chat/contexts/socket-context';
 import { CHAT_EVENTS } from './chat/types.chat';
 
 
@@ -31,13 +30,13 @@ export default function JoinLeave({ room }: any) {
         if (!response.ok) {
             if (response.error.code == "ROOM_IS_FULL") {
                 ErrorToaster("Oops! Room is Full");
-                return;
+                // return;
             }
             else if (response.error.code == "CANT_LEAVE") {
                 ErrorToaster("You are the only member in this room, you must delete it instead.");
-                return;
+                // return;
             }
-            ErrorToaster("Oops! Something went wrong");
+            else ErrorToaster("Oops! Something went wrong");
             return;
         }
         else {

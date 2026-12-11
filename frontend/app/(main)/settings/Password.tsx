@@ -52,19 +52,7 @@ async function updatePassword(param: ParamType, { refresh }: { refresh: () => vo
 	}
 	SuccessToaster(res.data.message);
 	refresh();
-	//const res = await API(param.path, param.method, body);
 
-	//if (!res.ok) {
-	//	// console.log("error: ", res.error)
-	//	if (res.error.code === ErrorCode.UNAUTHORIZED ||
-	//		res.error.code === ErrorCode.BAD_REQUEST) {
-	//		ErrorToaster(res.error.message)
-	//		return false;
-	//	}
-	//	else throw new Error("Oops! Something went wrong");
-	//}
-	//SuccessToaster("Password changed");
-	//refresh();
 	return true;
 }
 

@@ -1,20 +1,14 @@
 'use client'
 
-import Link from "next/link";
-import { MdClear } from "react-icons/md";
 import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ConfirmToaster, ErrorToaster, SuccessToaster } from "@/components/Toasts";
-import { ErrorCode, FriendsDto, Message, UserInfoSearch } from "@/lib/types";
+import { ConfirmToaster, ErrorToaster } from "@/components/Toasts";
+import { ErrorCode, FriendsDto, Message } from "@/lib/types";
 import { CurrentUserContext } from "@/lib/auth-provider";
-//import { GetAvatarPath } from "@/app/getAvatarPath";
-import { Picture } from "@/components/Picture";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { API } from "@/lib/getAPI";
 import { UserInfo } from "./UserInfo";
 import { HiDotsHorizontal } from "react-icons/hi";
-import { PiChatBold } from "react-icons/pi";
 import { ChatButton } from "@/components/ChatButton";
 
 async function deleteFriend(path: string, method: string, { refresh }: { refresh: () => void }) {
@@ -33,13 +27,6 @@ async function deleteFriend(path: string, method: string, { refresh }: { refresh
 		else ErrorToaster("Oops! Something went wrong");
 		CTRL = false;
 	}
-	//if (!res.ok) {
-	//	if (res.error.code === ErrorCode.NOT_FOUND) {
-	//		ErrorToaster(res.error.message);
-	//		CTRL = false;
-	//	}
-	//	else throw new Error("Oops! Something went wrong");
-	//}
 	refresh();
 	return CTRL;
 }
@@ -51,17 +38,8 @@ export function FriendCard({ item }: { item: FriendsDto }) {
 
 	const router = useRouter();
 	const friend = item.user1.id === user.id ? item.user2 : item.user1
-
-	//if (item.user1.isBlocked || item.user2.isBlocked) {
-	//	deleteFriend(`delete-friend/${item.id}`, "DELETE", router)
-	//	return null;
-	//}
-
-	//const status = item.user1.id === user.id ? item.user2.status : item.user1.status;
-	//const username = item.user1.id === user.id ? item.user2.username : item.user1.username;
-	//const fullname = item.user1.id === user.id ? item.user2.fullname : item.user1.fullname;
-	//const avatar = item.user1.id === user.id ? item.user2.avatar : item.user1.avatar;
 	const [open, setOpen] = useState(false);
+
 	return (
 		<li
 			className="bg-white relative max-md:flex-col max-md:gap-5 max-md:w-9/10 w-full border-2 border-solid border-[#C1D1FA] rounded-[10px] duration-200 hover:shadow-[6px_6px_6px_#afbcdb] shadow-[6px_6px_3px_#afbcdb] flex justify-between items-center p-3 max-md:px-4"

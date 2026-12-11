@@ -10,119 +10,134 @@ import { ErrorCode, JwtPayload } from "../../common/types.js";
 import { IS_OWNER } from "../decorator/owner.decorator.js";
 import { Socket } from "socket.io";
 import { WsException } from "@nestjs/websockets";
+import { parseCookie } from "cookie";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(
-    private readonly configService: ConfigService,
-    private readonly jwtService: JwtService,
-    private readonly userService: UsersService,
-    private readonly reflactor: Reflector
-  ) { }
+	constructor(
+		private readonly configService: ConfigService,
+		private readonly jwtService: JwtService,
+		private readonly userService: UsersService,
+		private readonly reflactor: Reflector
+	) { }
 
 
-  async websocket(context: ExecutionContext): Promise<boolean> {
-      const client = context.switchToWs().getClient<Socket>();
-      const userId = client.data.userId;
+	async canActivate(context: ExecutionContext): Promise<boolean> {
 
-      if (!userId)
-          throw new WsException("Unauthorized");
+		const isPublic = this.reflactor.getAllAndOverride(
+			IS_PUBLIC,
+			[context.getHandler(), context.getClass()]
+		);
 
-      const user = await this.userService.findByIdToAuth(userId);
+		if (isPublic)
+			return true;
 
-      if (!user)
-          throw new WsException("Account no longer exists");
+		const isWs = context.getType() === "ws";
 
-      if (user.isBlocked)
-          throw new WsException("Your account is blocked");
+		const client = isWs
+			? context.switchToWs().getClient<Socket>()
+			: undefined;
 
-      const isOwner = this.reflactor.getAllAndOverride(
-          IS_OWNER, [context.getHandler(), context.getClass()]
-      );
+		const request = !isWs
+			? context.switchToHttp().getRequest()
+			: undefined;
 
-      if (isOwner && user.role !== Role.OWNER)
-          throw new WsException("Access denied");
+		let token: string | undefined;
 
-      const isAdmin = this.reflactor.getAllAndOverride(
-          IS_ADMIN, [context.getHandler(), context.getClass()]
-      );
+		if (client) {
+			const cookies = parseCookie(
+				client.handshake.headers.cookie ?? ""
+			);
 
-      if (isAdmin && user.role !== Role.ADMIN && user.role !== Role.OWNER)
-          throw new WsException("Access denied");
+			token = cookies["token"];
+		}
+		else {
+			const [type, value] =
+				request.headers.authorization?.split(" ") ?? [];
 
-      client.data.role = user.role;
+			if (type === "Bearer")
+				token = value;
+		}
 
-      return true;
-  }
+		if (!token) {
+			throw isWs
+				? new WsException("Missing token")
+				: new UnauthorizedException({
+					code: ErrorCode.INVALID_TOKEN,
+					message: "Missing token"
+				});
+		}
 
-  async canActivate(context: ExecutionContext) {
-    const isPublic = this.reflactor.getAllAndOverride(
-      IS_PUBLIC, [context.getHandler(), context.getClass()]
-    )
+		let payload: JwtPayload;
 
-    if (isPublic)
-      return true;
+		const secret =
+			this.configService.getOrThrow<string>("JWT_SECRET");
 
-    if (context.getType() === "ws")
-      return this.websocket(context);
+		try {
+			payload = await this.jwtService.verifyAsync<JwtPayload>(
+				token,
+				{ secret }
+			);
+		}
+		catch (error) {
+			throw isWs
+				? new WsException("Invalid token")
+				: new UnauthorizedException({
+					code: ErrorCode.INVALID_TOKEN,
+					message: "Invalid token"
+				});
+		}
 
-    const request = context.switchToHttp().getRequest();
-    const authHeader = request.headers.authorization;
-    if (!authHeader)
-      throw new UnauthorizedException({
-        code: ErrorCode.INVALID_TOKEN,
-        message: "access denied, Missing token"
-      });
+		const user = await this.userService.findByIdToAuth(
+			payload.id
+		);
 
-    const [type, token] = authHeader.split(" ");
-    if (!token || type !== "Bearer")
-      throw new UnauthorizedException({
-        code: ErrorCode.INVALID_TOKEN,
-        message: "access denied, Missing token"
-      });
+		if (!user) {
+			throw isWs
+				? new WsException("Account no longer exists")
+				: new UnauthorizedException({
+					code: ErrorCode.INVALID_TOKEN,
+					message: "Account no longer exists"
+				});
+		}
 
-    let payload: JwtPayload;
+		if (user.isBlocked) {
+			throw isWs
+				? new WsException("Your account is blocked")
+				: new ForbiddenException({
+					code: ErrorCode.ACCOUNT_BLOCKED,
+					message: "Your account is blocked"
+				});
+		}
 
-    try {
-      payload = await this.jwtService.verifyAsync(
-        token,
-        { secret: this.configService.getOrThrow<string>("JWT_SECRET") }
-      )
-    } catch (error) {
-      throw new UnauthorizedException({
-        code: ErrorCode.INVALID_TOKEN,
-        message: "access denied, invalid token"
-      });
-    }
+		const isOwner = this.reflactor.getAllAndOverride(
+			IS_OWNER,
+			[context.getHandler(), context.getClass()]
+		);
 
-    const user = await this.userService.findByIdToAuth(payload.id);
+		const isAdmin = this.reflactor.getAllAndOverride(
+			IS_ADMIN,
+			[context.getHandler(), context.getClass()]
+		);
 
-    if (!user) throw new UnauthorizedException({
-      code: ErrorCode.INVALID_TOKEN,
-      message: "account no longer exists"
-    })
+		if (
+			(isOwner && user.role !== Role.OWNER) ||
+			(isAdmin && user.role !== Role.ADMIN &&
+						user.role !== Role.OWNER)
+		) {
+			throw isWs
+				? new WsException("Access denied")
+				: new ForbiddenException("Access denied");
+		}
 
-    if (user.isBlocked) throw new ForbiddenException({
-      code: ErrorCode.ACCOUNT_BLOCKED,
-      message: "your account is blocked"
-    })
+		if (client) {
+			client.data.userId = payload.id;
+			client.data.role = user.role;
+		}
+		else {
+			request.user = { ...payload, role: user.role };
+		}
 
-    const isOwner = this.reflactor.getAllAndOverride(
-      IS_OWNER, [context.getHandler(), context.getClass()]
-    )
-
-    if (isOwner && user.role !== Role.OWNER)
-      throw new ForbiddenException("access denied");
-
-    const isAdmin = this.reflactor.getAllAndOverride(
-      IS_ADMIN, [context.getHandler(), context.getClass()]
-    )
-
-    if (isAdmin && user.role !== Role.ADMIN && user.role !== Role.OWNER)
-      throw new ForbiddenException("access denied");
-
-    request.user = { ...payload, role: user.role };
-
-    return true;
-  }
+		return true;
+	}
 }

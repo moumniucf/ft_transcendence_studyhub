@@ -41,9 +41,6 @@ export class FriendReqService {
 		const allowRole = sender?.role === "USER" ? "USER" : ["USER", "ADMIN"];
 		if (!allowRole.includes(receiver.role)) throw new ForbiddenException({ code: ErrorCode.FORBIDDEN, message: "You cannot send a friend request to this user" });
 
-		// let result = await this.countFriendRequest(receiverId, senderId)
-		// if (result) throw new BadRequestException({ code: "request_exist", message: "You can't send same request" })
-
 		const isFriend = await this.countFriends(receiverId, senderId);
 		if (isFriend) throw new BadRequestException({ code: "request_exist", message: "You are already friends" });
 
@@ -96,7 +93,7 @@ export class FriendReqService {
 		data.sort((a, b) => {
 			return Number(b.receiver.id === id) - Number(a.receiver.id === id);
 		});
-		//const total = await this.prisma.friendRequest.count({ where });
+
 		return { data };
 	}
 
@@ -118,13 +115,26 @@ export class FriendReqService {
 		if (!r) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "Friend request not found" });
 		if (r.receiverId !== currentID) throw new ForbiddenException("You can't accept this request")
 
+		const pairKey = [r.senderId, currentID].sort().join(":");
+
+		try {
+			await this.prisma.$transaction([
+				this.prisma.friendRequest.delete({ where: { id } }),
+				this.prisma.friends.create({ data: { user1Id: r.senderId, user2Id: currentID, pairKey } }),
+			]);
+		} catch (error) {
+			if (error instanceof Prisma.PrismaClientKnownRequestError) {
+				if (error.code === "P2002") throw new ConflictException({ code: "request_exist", message: "You are already friends" });
+				if (error.code === "P2025") throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "Friend request no longer exists" });
+			}
+
+			throw error;
+		}
 		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId } }))?.username;
 		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID } }))?.username;
 
 		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${senderName}`, currentID)
 		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${receiverName}`, r.senderId)
-		await this.prisma.friends.create({ data: { user1Id: r.senderId, user2Id: currentID } });
-		await this.prisma.friendRequest.delete({ where: { id } });
 
 		return { message: "friend request accepted" };
 	}

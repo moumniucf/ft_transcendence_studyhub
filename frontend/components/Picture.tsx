@@ -15,7 +15,7 @@ export function Picture({ size, path, shadow }: PictureParamsType) {
 				fill
 				sizes="200px"
 				className="object-cover"
-				unoptimized //!boha: for bahmaz line added
+				unoptimized
 				preload
 			/>
 		</div>

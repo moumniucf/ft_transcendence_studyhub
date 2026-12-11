@@ -3,9 +3,9 @@ import { ConnectedSocket,
 	SubscribeMessage,
 	WebSocketGateway,
 	WebSocketServer,
-	Ack, 
-	OnGatewayInit, 
-	OnGatewayConnection, 
+	Ack,
+	OnGatewayInit,
+	OnGatewayConnection,
 	OnGatewayDisconnect,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
@@ -175,7 +175,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	async handleDisconnect(client: ISocket, reason?: string) {
 
-			if (this.statusService.activeUsers.has(client.data.userId))
+			if (this.statusService.activeUsers.get(client.data.userId)?.has(client.id))
 			{
 				const userId = client.data.userId;
 				const connectedAt = client.data.connectedAt;
@@ -183,7 +183,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				if (this.statusService.activeUsers.get(userId)?.size === 1)
 				{
 					const leftedAt = new Date();
-					
+
 					this.statusService.activeUsers.delete(userId);
 					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 						userId: userId,
@@ -202,7 +202,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					}
 				}
 				else
-				{	
+				{
 					this.statusService.activeUsers.get(userId)?.delete(client.id);
 					if (connectedAt !== undefined)
 					{
@@ -223,7 +223,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	handleStatusUsers(client: ISocket)
 	{
-		
+
 		if (this.statusService.activeUsers.has(client.data.userId))
 		{
 			this.statusService.activeUsers.get(client.data.userId)?.add(client.id);
@@ -241,7 +241,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
-	
+
 		try {
 
 			const chatIds = await this.creatRoomService.getUserJoinedChatIds(client.data.userId);
@@ -282,7 +282,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				};
 			}
 			if (!client.rooms.has(chatId)) {
-				await client.join(chatId);
+				this.statusService.activeUsers.get(client.data.userId)?.forEach((id) => {
+					this.server.to(id).socketsJoin(chatId);
+				});
 			}
 
 			return { status: 'ok' };
@@ -418,6 +420,18 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					);
 				});
 
+				const sockets = this.statusService.activeUsers.get(client.data.userId);
+
+				for (const socketId of sockets ?? []) {
+					if (socketId !== client.id) {
+						this.server.to(socketId).emit(
+							CHAT_EVENTS.CHAT_MESSAGE,
+							message
+						);
+					}
+				}
+
+
 				await this.notifyUnreadUpdate(
 					createChat.friendId,
 					createChat.chatId,
@@ -471,6 +485,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				return message;
 
 			try {
+
 				client.to(createChat.chatId).emit(
 					CHAT_EVENTS.CHAT_MESSAGE,
 					message
@@ -626,4 +641,3 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 }
-

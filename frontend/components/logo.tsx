@@ -1,3 +1,5 @@
+'use client'
+
 import { HiOutlineLightningBolt } from "react-icons/hi";
 
 export default function Logo({ icon = false, dark = false, big = false }: { icon?: boolean; dark?: boolean; big?:boolean }) {
