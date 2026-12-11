@@ -61,7 +61,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	const [getData, setGetData] = useState(true);
 	const { setFriends } = useFriends();
 	const {handleUpdateNotification} = useNotifications();
-	
+
 	const lastReadMessageRef = useRef<string | null>(null);
 
 	const pendingReadRef = useRef<Set<string>>(new Set());
@@ -72,7 +72,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 		messagesRef.current = messages;
 	}, [messages]);
 
-	
+
 	useEffect(() => {
 
 		if (!chatId)
@@ -154,7 +154,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 				}
 
 			} catch (error) {
-				
+
 
 			} finally {
 				recovering = false;
@@ -354,7 +354,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 			);
 
 			if (!response.ok) {
-				
+
 
 				ErrorToaster(response.error.message);
 				return;
@@ -381,7 +381,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 	if (chatId) {
 		return (
 			<>
-				
+
 				<div className="flex flex-col min-h-0 h-full ">
 					<HeaderChatWindow friend={friend} handleBack={handleBack} />
 					{getData && messages.length === 0 ? (

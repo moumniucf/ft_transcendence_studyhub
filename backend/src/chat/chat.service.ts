@@ -10,7 +10,7 @@ export class MessagesService
 {
 	constructor (private readonly prisma: PrismaService) { }
 
-	
+
 	async getOrCreateDirectChat(
 		userOneId: string,
 		userTwoId: string
@@ -61,7 +61,7 @@ export class MessagesService
 
 			throw error;
 		}
-	}	
+	}
 
 	async getLastMessagesUsers(
 		currentUserId: string,
@@ -488,16 +488,5 @@ export class MessagesService
 			},
 		});
 	}
-	
+
 }
-
-
-
-
-
-
-
-
-
-
-

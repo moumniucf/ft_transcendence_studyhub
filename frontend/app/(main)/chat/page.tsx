@@ -71,7 +71,7 @@ export default function ChatPage() {
 							setSelectedFriend(friend);
 							setChatId(res.data.id);
 							router.replace(pathname, { scroll: false });
-							
+
 						} catch (error) {
 							console.error(error);
 						}
@@ -85,7 +85,7 @@ export default function ChatPage() {
 					return <ErrorPage />
 				}
 
-				
+
 			}
 			catch (error) {
 					if (isRedirectError(error)) throw error;
@@ -94,12 +94,12 @@ export default function ChatPage() {
 		}
 
 		SetDataFriends();
-	
+
 	}, [setFriends]);
 
 
 	const handleSelectFriend = async (friend: UserInfoSearch) => {
-	
+
 		try {
 				const res = await API<Id>(
 					`chats/direct/${friend.id}`,
@@ -123,7 +123,7 @@ export default function ChatPage() {
 		}
 
 	}
-	
+
 	const handleBack = () => {
 		setSelectedFriend(null);
 		setChatId(null);

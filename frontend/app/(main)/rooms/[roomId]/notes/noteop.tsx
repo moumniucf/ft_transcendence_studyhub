@@ -85,7 +85,7 @@ function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
         let response
         try {
             response = await API<any>(`notes/${roomId}/community/${note.id}`, "PATCH", payload);
-            
+
             if (!response.ok) {
                 ErrorToaster("Oops! You are not room owner");
                 return;

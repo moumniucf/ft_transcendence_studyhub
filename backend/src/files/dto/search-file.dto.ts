@@ -21,7 +21,7 @@ export class SearchFileDto {
     @Type(() => Number)
     @IsInt()
     @Min(1)
-    @Max(100)
+    @Max(1_000_000)
     page: number = 1
 
 
