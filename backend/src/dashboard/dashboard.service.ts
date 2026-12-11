@@ -5,8 +5,6 @@ import { PrismaService } from "../prisma/prisma.service.js";
 export class DashboardService {
 	constructor(private prisma: PrismaService) { }
 
-	private toHours = (sec: number) => Math.floor(sec / 3600);
-
 	private getStartOfWeek() {
 		const date = new Date();
 
@@ -23,8 +21,6 @@ export class DashboardService {
 		const weekStart = this.getStartOfWeek();
 		const weekEnd = new Date(weekStart);
 		weekEnd.setUTCDate(weekStart.getUTCDate() + 7);
-
-		console.log("JoinedAt: ", joinedAt);
 
 		const current = new Date(joinedAt);
 		const endTime = new Date(leftedAt);
@@ -88,13 +84,13 @@ export class DashboardService {
 		const isCurrent = dashboard && dashboard.weekStart >= weekStart;
 		const data = isCurrent ? dashboard : { Sun: 0, Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0 };
 		const today = dayNames[new Date().getUTCDay()];
-		const week = displayOrder.map(day => ({ day, hours: this.toHours(data[day]) }));
+		const week = displayOrder.map(day => ({ day, hours: data[day] }));
 		const rooms = await this.prisma.room.count({where:{ownerId: userID}})
 
 		return {
 			week,
-			studying: this.toHours(data[today]),
-			totalHours: !dashboard ? 0 : this.toHours(dashboard.totalSeconds),
+			studying: data[today],
+			totalHours: !dashboard ? 0 : dashboard.totalSeconds,
 			files,
 			friends,
 			rooms,
