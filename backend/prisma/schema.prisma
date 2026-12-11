@@ -70,6 +70,7 @@ model Friends {
   user2Id String
   user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
   user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+  pairKey String @unique
 }
 
 model ActivityLogs {

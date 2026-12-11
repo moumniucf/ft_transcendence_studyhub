@@ -4,7 +4,7 @@ import { LuUserRoundCheck, LuUserRoundX } from "react-icons/lu";
 import { useRouter } from "next/navigation";
 import { ErrorCode, Message } from "@/lib/types";
 import { useState } from "react";
-import { ErrorToaster, SuccessToaster } from "@/components/Toasts";
+import { ErrorToaster, InfoToaster, SuccessToaster } from "@/components/Toasts";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { API } from "@/lib/getAPI";
 import { Loading } from "@/components/loading";
@@ -20,7 +20,8 @@ async function handleFriendRequest(path: string, method: string) {
 	}
 	if (!res.ok) {
 
-		if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
+		if (res.error.code === ErrorCode.REQUEST_EXIST) InfoToaster(res.error.message)
+		else if (res.error.code === ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}

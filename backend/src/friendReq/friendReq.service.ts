@@ -115,13 +115,26 @@ export class FriendReqService {
 		if (!r) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "Friend request not found" });
 		if (r.receiverId !== currentID) throw new ForbiddenException("You can't accept this request")
 
+		const pairKey = [r.senderId, currentID].sort().join(":");
+
+		try {
+			await this.prisma.$transaction([
+				this.prisma.friendRequest.delete({ where: { id } }),
+				this.prisma.friends.create({ data: { user1Id: r.senderId, user2Id: currentID, pairKey } }),
+			]);
+		} catch (error) {
+			if (error instanceof Prisma.PrismaClientKnownRequestError) {
+				if (error.code === "P2002") throw new ConflictException({ code: "request_exist", message: "You are already friends" });
+				if (error.code === "P2025") throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "Friend request no longer exists" });
+			}
+
+			throw error;
+		}
 		const senderName = (await this.prisma.user.findUnique({ where: { id: r.senderId } }))?.username;
 		const receiverName = (await this.prisma.user.findUnique({ where: { id: currentID } }))?.username;
 
 		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${senderName}`, currentID)
 		await this.activity.createActivityLog(Actions.ACCEPT_FRIEND, `You are now friends with @${receiverName}`, r.senderId)
-		await this.prisma.friends.create({ data: { user1Id: r.senderId, user2Id: currentID } });
-		await this.prisma.friendRequest.delete({ where: { id } });
 
 		return { message: "friend request accepted" };
 	}
