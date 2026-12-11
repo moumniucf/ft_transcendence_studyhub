@@ -1,139 +1,14 @@
 "use client"
 
-import { useState, useRef } from "react";
-import { FiFileText, FiMoreVertical, FiSearch } from "react-icons/fi";
+import { useState, useRef, useEffect } from "react";
+import { FiFileText, FiMoreVertical, FiSearch, FiX } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
-import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
 import { formatUploadDate } from "@/app/(main)/files/utils";
 
 export default function CommunityNotes({ notes, total }: { notes: CommunityNote[]; total: number; }) {
-
-  // const notes = [
-  //   {
-  //     id: "1",
-  //     title: "PostgreSQL Transactions",
-  //     description: "Understanding database transactions.",
-  //     author: "abdessamad",
-  //     createdAt: "2026-12-08",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "FEEEN"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "2",
-  //     title: "NestJS Guards",
-  //     description: "Protecting API endpoints.",
-  //     author: "achraf",
-  //     createdAt: "2026-12-07",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "BEKHIIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "3",
-  //     title: "Prisma Relationships",
-  //     description: "Understanding database relationships.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "4",
-  //     title: "Threads",
-  //     description: "Understanding Threads.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "5",
-  //     title: "reycasting",
-  //     description: "Understanding reycasting.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "6",
-  //     title: "execve",
-  //     description: "Understanding execve syscall.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-  //   {
-  //     id: "7",
-  //     title: "docker",
-  //     description: "Understanding docker containerization.",
-  //     author: "youssef",
-  //     createdAt: "2026-12-06",
-  //     content: [
-  //       {
-  //         type: "heading",
-  //         content: "SAFI SIR"
-  //       },
-  //       {
-  //         type: "paragraph",
-  //         content: "A transaction groups multiple database operations."
-  //       }
-  //     ] as PartialBlock[]
-  //   },
-
-  // ];
-
   const totalPages = Math.ceil(total / 5);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -186,9 +61,19 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
     event.preventDefault();
     changeSearch(search);
   }
+
+
+  useEffect(() => {
+    if (currentPage > (totalPages || 1))
+      changePage(totalPages || 1);
+  }, [currentPage, totalPages, changePage])
+
+  useEffect(() => {
+    setSearch(query)
+  }, [query])
+
   return (
     <div className="flex flex-col gap-4">
-      <p>Community Notes</p>
 
       <form
         onSubmit={handleSearch}
@@ -213,13 +98,13 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
         </button>
       </form>
 
-      <div className="flex gap-2">
+      <div className="flex gap-6 border-b border-gray-200">
         <button
           type="button"
           onClick={() => changeScope(false)}
-          className={`px-4 py-2 rounded-md cursor-pointer ${!isMine
-            ? "bg-indigo-500 text-white"
-            : "bg-gray-100 text-gray-600"
+          className={`pb-2 text-sm font-medium cursor-pointer border-b-2 ${!isMine
+            ? "border-indigo-500 text-indigo-500"
+            : "border-transparent text-gray-500 hover:text-indigo-500"
             }`}
         >
           All Notes
@@ -228,9 +113,9 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
         <button
           type="button"
           onClick={() => changeScope(true)}
-          className={`px-4 py-2 rounded-md cursor-pointer ${isMine
-            ? "bg-indigo-500 text-white"
-            : "bg-gray-100 text-gray-600"
+          className={`pb-2 text-sm font-medium cursor-pointer border-b-2 ${isMine
+            ? "border-indigo-500 text-indigo-500"
+            : "border-transparent text-gray-500 hover:text-indigo-500"
             }`}
         >
           My Notes
@@ -238,18 +123,36 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
       </div>
       <dialog
         ref={dialogRef}
-        className="m-auto w-full max-w-3xl p-4 bg-white rounded-lg backdrop:bg-black/50"
+        className="m-auto w-[95%] max-w-3xl p-4 max-h-[90%] bg-white rounded-lg backdrop:bg-black/50"
       >
-        <h2 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-3">
-          {selectedNote?.title}
-        </h2>
+        <div className="flex items-center justify-between gap-3 border-b border-gray-200 pb-3">
+
+          <div>
+            <h2 className=" text-lg font-semibold text-gray-900 break-all">
+              {selectedNote?.title}
+            </h2>
+            <p className="text-xs text-gray-500 mt-1 break-all">
+              {selectedNote?.owner.fullname} · {selectedNote && formatUploadDate(selectedNote.createdAt)}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="close note"
+            className="p-2 rounded-md text-gray-500 hover:bg-gray-100 cursor-pointer"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <FiX size={20} />
+          </button>
+        </div>
         {selectedNote && (
 
-          <Editor
-            key={selectedNote.id}
-            initialContent={selectedNote.content}
-            editable={false}
-          />
+          <div className="overflow-y-scroll max-h-150">
+            <Editor
+              key={selectedNote.id}
+              initialContent={selectedNote.content}
+              editable={false}
+            />
+          </div>
         )}
 
         <button
@@ -268,7 +171,7 @@ export default function CommunityNotes({ notes, total }: { notes: CommunityNote[
               : "No community notes yet."}
         </div>
       )}
-    
+
       {notes.map((note) => (
         <div
           key={note.id}
