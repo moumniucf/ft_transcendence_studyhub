@@ -70,6 +70,7 @@ model Friends {
   user2Id String
   user1   User   @relation("User1", fields: [user1Id], references: [id], onDelete: Cascade)
   user2   User   @relation("User2", fields: [user2Id], references: [id], onDelete: Cascade)
+  pairKey String @unique
 }
 
 model ActivityLogs {
@@ -152,8 +153,8 @@ model CommunityNote {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  ownerId String
-  owner   User   @relation(fields: [ownerId], references: [id])
+  ownerId String?
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: SetNull)
 
   roomId String
   room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
