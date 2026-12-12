@@ -342,6 +342,35 @@ Final module validation is subject to evaluation.
 ## Individual Contributions
 
 
+### `youmoumn` — Developer & Product Owner / Rooms, Dashboard & Community Notes
+
+#### Contributions
+
+**Public Study Rooms**
+- Designed and implemented the Public Study Rooms module using React, Next.js, Tailwind CSS and shadcn/ui.
+- Implemented room creation, browsing, joining and leaving through REST API integration.
+- Enforced a maximum capacity of 25 members per study room.
+- Implemented room owner controls for updating room information and deleting rooms.
+- Developed dynamic participant lists, capacity indicators and role-based controls for room owners and members.
+
+**Dashboard & Community Notes**
+- Developed the main dashboard interface, providing access to study rooms, user statistics and platform navigation.
+- Implemented creation, editing and deletion workflows for Community Notes, allowing users to share and manage study resources.
+- Built reusable and responsive UI components to maintain a consistent experience across desktop and mobile devices.
+
+**Product Ownership & Project Vision**
+- Defined the initial project concept and overall vision for StudyHub.
+- Collaborated with team members to align feature development and ensure consistency between the different modules.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+| :--- | :--- |
+| Concurrent room join requests | Implemented backend capacity enforcement, frontend error handling and automatic UI refresh to prevent rooms from exceeding their maximum capacity. |
+| Preventing rooms from being left without an owner | Implemented ownership and departure rules in both the frontend and backend, requiring the last remaining owner to delete the room instead of leaving it. |
+| Keeping room information synchronized | Implemented API data revalidation after join, leave, update and delete operations to keep participant lists, member counts and owner controls up to date. |
+| Maintaining UI consistency | Developed reusable components using shadcn/ui and Tailwind CSS, with consistent validation and error handling across forms and dialogs. |
+
 ### acchairo — Technical Lead / Architect
 
 #### Contributions
@@ -525,32 +554,3 @@ Final module validation is subject to evaluation.
 | Securing real-time communication. | Integrated authentication and conversation-level authorization checks. |
 | Managing message history efficiently. | Implemented cursor-based pagination to retrieve messages incrementally. |
 | Tracking unread messages. | Implemented persistent read-state management and notification updates across the chat interface. |
-
-### `youmoumn` — Developer & PO / Rooms, Dashboard & Community Notes
-
-#### Contributions
-
-**Public Study Rooms System**
-- Designed and implemented the Public Study Rooms module using **React**, **Next.js**, **Tailwind CSS**, and **shadcn/ui**.
-- Built full room lifecycle management allowing users to create, browse, join, and leave public study sessions via REST API integration.
-- Implemented capacity enforcement capping each study room at a strict maximum of **25 active members**.
-- Developed room owner privileges and controls, enabling owners to edit room settings/metadata or permanently delete the room.
-- Built dynamic participant lists, capacity indicators (e.g., `24/25`), and role-based UI controls distinguishing room owners from regular members.
-
-**Dashboard & Community Notes**
-- Developed the main user **Dashboard** interface, providing quick access to active study rooms, user stats, and platform navigation.
-- Implemented complete **CUD** (Create, Update, Delete) operations and UI workflows for **Community Notes**, allowing users to share and manage study resources.
-- Created reusable, responsive UI components with **shadcn/ui** and **Tailwind CSS** to ensure a consistent user experience across desktop and mobile devices.
-
-**Product Ownership & Project Vision**
-- Initiated the core project concept and overall vision for the platform.
-- Collaborated with team members to align individual modules and ensure all core features fit together coherently.
-
-#### Technical Challenges and Solutions
-
-| Challenge | Solution |
-| :--- | :--- |
-| **Concurrent join requests on the last available spot (25/25 capacity)** | Handled race conditions during room joins by pairing backend capacity validation with frontend error handling and automatic UI state refresh, ensuring only the first request succeeds while the second displays immediate feedback that the room is full. |
-| **Preventing orphaned rooms when the sole owner tries to leave** | Enforced role-based exit rules in both UI and API logic: disabled/restricted the standard "Leave Room" action for the last remaining owner, requiring them to explicitly delete the room instead. |
-| **Keeping room state and member counts accurate after user actions** | Implemented clean state management and API data revalidation after every join, leave, edit, or delete request so participant lists, capacity badges, and owner controls stay up to date. |
-| **Maintaining UI consistency across Dashboard, Rooms, and Notes** | Built a modular component architecture using **shadcn/ui** primitives and standardized validation and error-handling patterns across all forms and CUD modals. |
