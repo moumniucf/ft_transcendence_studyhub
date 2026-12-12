@@ -17,9 +17,7 @@ enum Actions {
   ACCEPT_FRIEND
   CREATE_ROOM
   JOIN_ROOM
-  SHARE_NOTE
   UPLOAD_FILE
-  // more in future
 }
 
 model User {

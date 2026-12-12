@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 import { LuActivity, LuUsersRound } from "react-icons/lu";
 import { IoAddCircleOutline } from "react-icons/io5";
 import { RxEnter } from "react-icons/rx";
-import { TbNotes } from "react-icons/tb";
 import { isToday, format, isYesterday, differenceInCalendarDays } from "date-fns";
 import { NoResult } from "./NoResult";
 import { TfiLock } from "react-icons/tfi";
@@ -22,9 +21,6 @@ function getActionIcon(action: string) {
 
 		case "JOIN_ROOM":
 			return <RxEnter size={20} color="#0891B2" />;
-
-		case "SHARE_NOTE":
-			return <TbNotes size={20} color="#D97706" />;
 
 		case "UPLOAD_FILE":
 			return <FiUpload size={20} color="#059669" />;
