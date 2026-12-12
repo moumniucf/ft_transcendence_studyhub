@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Privacy Policy</h1>
         </div>
-        <p className="text-sm text-gray-500 mb-8">Last updated: December 5, 2026</p>
+        <p className="text-sm text-gray-500 mb-8">Last updated: December 12, 2026</p>
 
         <div className="space-y-6 text-gray-700 leading-relaxed text-sm sm:text-base">
           <section>
@@ -160,8 +160,7 @@ export default function PrivacyPolicyPage() {
             <p className="mt-2">
               The proxy and application can record technical information such as the connecting IP
               address, requested URL, time, browser details and errors. URLs may include Google
-              callback parameters. The current application can also write room-note data to server
-              logs when notes are viewed. The application specifies no fixed retention period for
+              callback parameters. The application specifies no fixed retention period for
               these logs or backups.
             </p>
             <p className="mt-2">
