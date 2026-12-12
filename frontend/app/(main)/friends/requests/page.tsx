@@ -30,7 +30,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
 	const { data } = res1.data;
 	const { total } = res2.data;
 
-	if (total && total > (pageNum - 1) * 12 === false) (redirect(`/friends/requests`)); //! redirect throw
+	if (total && total > (pageNum - 1) * 12 === false) (redirect(`/friends/requests`));
 
 	if (!data.length) {
 		return (
