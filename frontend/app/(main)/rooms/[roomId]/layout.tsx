@@ -1,6 +1,5 @@
 import ErrorPage from "@/components/error-page";
 import RoomLayout from "@/components/room-layout";
-import { ErrorToaster } from "@/components/Toasts";
 import { API } from "@/lib/getAPI";
 import { CurrentRoomProvider, type Room } from "@/lib/room-provider";
 import { isRedirectError } from "next/dist/client/components/redirect-error";

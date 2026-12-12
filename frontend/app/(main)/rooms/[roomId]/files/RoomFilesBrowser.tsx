@@ -6,7 +6,6 @@ import type { RoomFile } from "./page"
 import { getFileAppearance } from "@/app/(main)/files/fileAppearance"
 import { formatUploadDate, formatFileSize } from "@/app/(main)/files/utils"
 import { useRef, useState } from "react"
-import { FiUpload } from "react-icons/fi"
 import RoomFileOptions from "./RoomFileOptions"
 
 export default function FileList({ files, roomId }: { files: RoomFile[], roomId: string }) {
@@ -38,12 +37,6 @@ export default function FileList({ files, roomId }: { files: RoomFile[], roomId:
           className="w-full max-w-100 bg-white outline-none border border-[#d4d4d8] py-2.5 px-3 rounded-md"
         />
         <UploadFile roomId={roomId} />
-        {/* <button
-        className="flex items-center gap-2.5 bg-indigo-500 hover:bg-indigo-600 border border-[#d4d4d8] text-white px-3 py-2 rounded-md cursor-pointer"
-      >
-        <FiUpload />
-        Upload file
-      </button> */}
       </div>
       <div className="flex flex-col gap-2">
         {message ? (

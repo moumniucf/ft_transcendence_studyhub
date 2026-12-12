@@ -58,7 +58,7 @@ export function AcceptRejectButton({ id }: { id: string }) {
 				disabled={isLoading !== 0}
 				title="Accept Friend"
 				onClick={handleAccept}
-				className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 hover:bg-(--hover-color) bg-(--specific-color) text-[#fdfdfd]">
+				className="max-md:px-6 rounded-md max-md:flex-1 w-15 h-12 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 hover:bg-(--hover-color) bg-(--specific-color) text-[#fdfdfd]">
 				{isLoading === 1 ? (
 					<Loading justIcon={true} />
 				) : (
@@ -69,7 +69,7 @@ export function AcceptRejectButton({ id }: { id: string }) {
 				disabled={isLoading !== 0}
 				title="Reject Friend"
 				onClick={handleReject}
-				className="max-md:px-6 rounded-md max-md:flex-1 py-3 px-5 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
+				className="max-md:px-6 rounded-md max-md:flex-1 w-15 h-12 cursor-pointer duration-200 flex justify-center items-center hover:scale-95 bg-[#F6F8FE] border-2 border-solid border-[#afbcdb] text-[#687690]">
 				{isLoading === 2 ? (
 					<Loading justIcon={true} />
 				) : (

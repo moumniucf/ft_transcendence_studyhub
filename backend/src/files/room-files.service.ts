@@ -1,17 +1,12 @@
 
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { FilesService } from "./files.service.js";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
-import {
-    MAX_ROOM_FILES,
-    MAX_ROOM_USER_FILES,
-} from "./files.constants.js";
 
 @Injectable()
 export class RoomFilesService {
-    private readonly logger = new Logger(FilesService.name)
     constructor(
         private readonly prisma: PrismaService,
         private readonly filesService: FilesService,
@@ -69,23 +64,7 @@ export class RoomFilesService {
     async uploadRoomFile(file: Express.Multer.File, roomId: string, userId: string) {
         try {
             await this.checkRoomMembership(roomId, userId);
-            const count = await this.prisma.roomFile.count({
-                where: { roomId },
-            });
 
-            if (count >= MAX_ROOM_FILES)
-              throw new BadRequestException(
-                `File limit reached. A room can contain up to ${MAX_ROOM_FILES} files.`);
-
-            const userCount = await this.prisma.roomFile.count({
-                where: { roomId, uploaderId: userId },
-            });
-
-            if (userCount >= MAX_ROOM_USER_FILES)
-                throw new BadRequestException(
-                    `You can upload up to ${MAX_ROOM_USER_FILES} files per room.`);
-
-            await this.filesService.checkUserStorage(userId, file.size);
 
             const { extension, mimeType } = await this.filesService.validateUploadedFile(file);
 

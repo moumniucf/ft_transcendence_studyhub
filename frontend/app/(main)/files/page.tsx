@@ -7,7 +7,6 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import ErrorPage from "@/components/error-page";
 import { UploadFile } from "./UploadFile";
 import Link from "next/link";
-// import { Toaster } from "sonner";
 
 
 export default async function Files({ searchParams }: PageProps<'/files'> )
@@ -65,7 +64,6 @@ export default async function Files({ searchParams }: PageProps<'/files'> )
   }
 
   const categories = categoryRes.data;
-  // const files = res.data;
   const files = searchRes.data.files
   const totalPages = searchRes.data.totalPages
   const { fileCount , totalSize } = statsRes.data;
@@ -79,12 +77,6 @@ export default async function Files({ searchParams }: PageProps<'/files'> )
             {fileCount} files | {formatFileSize(totalSize)} total
           </p>
         </div>
-      {/* <Toaster
-        id="fileSuccess"
-        position="bottom-right"
-        richColors
-        duration={4000}
-      /> */}
       <UploadFile categories={categories} />
       </div>
       <FilesBrowser

@@ -34,7 +34,7 @@ export interface SendMessagePayload {
 export interface MessageDto {
     id: string;
     text: string;
-    
+
     createdAt: string;
     chat: {
         id: string,

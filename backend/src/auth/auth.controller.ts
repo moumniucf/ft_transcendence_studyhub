@@ -1,9 +1,9 @@
-import { Body, Controller, Cookies, Get, HttpException, Post, Query, Redirect, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, Cookies, Get, HttpException, Post, Query, Redirect, Res, UnauthorizedException } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { Public } from "./decorator/public.decorator.js";
 import { RegisterDto, LoginDto } from "./dtos/auth.dto.js";
 import { ConfigService } from "@nestjs/config";
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { ApiResponse } from "@nestjs/swagger";
 import { AuthResDto } from "./dtos/response.dto.js";
 import { HttpAdapterHost } from "@nestjs/core";

@@ -3,6 +3,7 @@ import { API } from "@/lib/getAPI";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import NotesTabs from "./NotesTabs";
 import { Note, CommunityNotesResponse } from "@/lib/types";
+import Link from "next/link";
 
 export default async function RoomNote({params, searchParams}: PageProps<'/rooms/[roomId]/notes'>) {
 
@@ -31,9 +32,19 @@ export default async function RoomNote({params, searchParams}: PageProps<'/rooms
       if (isRedirectError(error)) throw error;
         return <ErrorPage />
     }
-    if (!res.ok) 
+    if (!res.ok){
+      if (res.status === 400){
+        return (
+          <div className="text-center py-10">
+            <p className="text-[#71717a]">Invalid search parameters.</p>
+            <Link href="?tab=community" className="text-indigo-600 hover:underline">
+                Reset filters
+            </Link>
+          </div>
+        );
+      }
       return <ErrorPage />
-      console.log(res);
+    }
     return <NotesTabs community={res.data} />;
   }
 
@@ -49,7 +60,6 @@ export default async function RoomNote({params, searchParams}: PageProps<'/rooms
   if (!res.ok) {
     return <ErrorPage />
   }
-  console.log(res);
   return (
     <NotesTabs note={res.data} />
   )

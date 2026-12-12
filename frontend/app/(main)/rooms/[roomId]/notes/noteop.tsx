@@ -20,7 +20,6 @@ function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
         try {
             response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
             if (!response.ok) {
-                console.log(response);
                 ErrorToaster("Oops! You are not room owner");
                 router.refresh();
                 return;
@@ -84,7 +83,7 @@ function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
         let response
         try {
             response = await API<any>(`notes/${roomId}/community/${note.id}`, "PATCH", payload);
-            
+
             if (!response.ok) {
                 ErrorToaster("Oops! You are not room owner");
                 return;

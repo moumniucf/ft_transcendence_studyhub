@@ -63,7 +63,7 @@ export class CreatRoomService {
 			`You created this room: ${dto.name}`,
 			userId,
 		);
-		const chatParticipant = await this.prisma.chatParticipant.create({
+		await this.prisma.chatParticipant.create({
 			data: {
 				chatId: room.chatId,
 				userId: userId,
@@ -75,9 +75,9 @@ export class CreatRoomService {
 
 	async joinRoom(roomId: string, userId: string) {
 		try
-		{	
+		{
 			return await this.prisma.$transaction(async tx => {
-				const memberSelect = 
+				const memberSelect =
 				{
 					userId: true,
 					isJoined: true,
@@ -99,7 +99,7 @@ export class CreatRoomService {
 						message: "Room Is Full",
 						code: "ROOM_IS_FULL",
 					});
-				
+
 				const data = await tx.members.create({
 					data: {
 						roomId,
@@ -121,7 +121,7 @@ export class CreatRoomService {
 				);
 				return data;
 			}, {isolationLevel: "Serializable"})
-			
+
 		}
 		catch(error)
 		{

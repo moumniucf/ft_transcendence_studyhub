@@ -3,9 +3,8 @@ import { ConnectedSocket,
 	SubscribeMessage,
 	WebSocketGateway,
 	WebSocketServer,
-	Ack, 
-	OnGatewayInit, 
-	OnGatewayConnection, 
+	OnGatewayInit,
+	OnGatewayConnection,
 	OnGatewayDisconnect,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
@@ -173,7 +172,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		});
 	}
 
-	async handleDisconnect(client: ISocket, reason?: string) {
+	async handleDisconnect(client: ISocket) {
 
 			if (this.statusService.activeUsers.get(client.data.userId)?.has(client.id))
 			{
@@ -183,7 +182,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				if (this.statusService.activeUsers.get(userId)?.size === 1)
 				{
 					const leftedAt = new Date();
-					
+
 					this.statusService.activeUsers.delete(userId);
 					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 						userId: userId,
@@ -202,7 +201,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					}
 				}
 				else
-				{	
+				{
 					this.statusService.activeUsers.get(userId)?.delete(client.id);
 					if (connectedAt !== undefined)
 					{
@@ -223,7 +222,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	handleStatusUsers(client: ISocket)
 	{
-		
+
 		if (this.statusService.activeUsers.has(client.data.userId))
 		{
 			this.statusService.activeUsers.get(client.data.userId)?.add(client.id);
@@ -241,7 +240,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
-	
+
 		try {
 
 			const chatIds = await this.creatRoomService.getUserJoinedChatIds(client.data.userId);
@@ -258,7 +257,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 			this.handleStatusUsers(client);
 		}
-		catch (error) {
+		catch {
 			this.logger.warn(`Socket ${client.id}: Authentication faild`);
 			client.disconnect(true);
 		}
@@ -282,7 +281,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				};
 			}
 			if (!client.rooms.has(chatId)) {
-				await client.join(chatId);
+				this.statusService.activeUsers.get(client.data.userId)?.forEach((id) => {
+					this.server.to(id).socketsJoin(chatId);
+				});
 			}
 
 			return { status: 'ok' };
@@ -302,13 +303,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	async leaveRoom(
 		@ConnectedSocket() client: ISocket,
 		@MessageBody() chatId: string,
-		@MessageBody() typeChat: string,
 	) {
 		try {
 
-			const socketIds = this.statusService.activeUsers.get(
-				client.data.userId
-			);
 				this.statusService.activeUsers.get(client.data.userId)?.forEach(async (clientId) => {
 				this.server.in(clientId).socketsLeave(chatId);
 			});
@@ -355,8 +352,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			);
 
 			return { status: 'sent', savedMessage };
-		} catch (error) {
-			console.error(error);
+		} catch {
 			return {status: 'error', message: 'Failed to save message'};
 		}
 	}
@@ -428,7 +424,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 						);
 					}
 				}
-				
+
 
 				await this.notifyUnreadUpdate(
 					createChat.friendId,
@@ -639,4 +635,3 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 }
-
