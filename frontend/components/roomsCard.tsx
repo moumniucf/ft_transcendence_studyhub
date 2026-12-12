@@ -2,7 +2,7 @@
 import { Card, CardHeader, CardContent } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import JoinLeave from '@/components/joinLeave'
-import { BookOpen, Globe } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { Users, Clock } from 'lucide-react'
 import DeleteRoomDialog from './DeleteRoom';
 import { useRouter } from 'next/navigation';

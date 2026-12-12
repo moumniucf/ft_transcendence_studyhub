@@ -1,5 +1,4 @@
-import { ApiProperty, IntersectionType, OmitType, PickType } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
+import { ApiProperty, IntersectionType, PickType } from "@nestjs/swagger";
 import { IsString, Matches, MaxLength, MinLength } from "class-validator";
 import { NormalPasswordDto, UserDto } from "../../users/dtos/user.dto.js";
 

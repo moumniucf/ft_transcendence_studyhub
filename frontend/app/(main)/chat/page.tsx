@@ -72,8 +72,7 @@ export default function ChatPage() {
 							setChatId(res.data.id);
 							router.replace(pathname, { scroll: false });
 
-						} catch (error) {
-							console.error(error);
+						} catch {
 						}
 					};
 

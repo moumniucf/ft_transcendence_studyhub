@@ -231,8 +231,6 @@ export class MessagesService
 				attempt < MAX_RETRIES
 			) {
 
-				console.log("code: %d , Message: %s", error.code, error.message);
-
 				await new Promise(resolve =>
 					setTimeout(
 						resolve,

@@ -153,9 +153,7 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
 
     const xhr = new XMLHttpRequest();
 
-    //* reusing component
     const uploadUrl = isRoom ? `/upload-file?roomId=${roomId}` : '/upload-file'
-    //*
 
     xhr.open("POST", uploadUrl);
 
@@ -244,13 +242,6 @@ export function UploadFile({ categories = [], roomId }: { categories?: Category[
         <FiUpload />
         Upload file
       </button>
-      {/* <Toaster
-        position='bottom-right'
-        id='uploadSuccess'
-        richColors
-        visibleToasts={4}
-        duration={4000}
-      /> */}
       <dialog
         onClose={() => toast.dismiss("upload-file-feedback")}
         onCancel={handleEsc}

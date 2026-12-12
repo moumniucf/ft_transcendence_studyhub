@@ -3,7 +3,6 @@ import { ConnectedSocket,
 	SubscribeMessage,
 	WebSocketGateway,
 	WebSocketServer,
-	Ack,
 	OnGatewayInit,
 	OnGatewayConnection,
 	OnGatewayDisconnect,
@@ -173,7 +172,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 		});
 	}
 
-	async handleDisconnect(client: ISocket, reason?: string) {
+	async handleDisconnect(client: ISocket) {
 
 			if (this.statusService.activeUsers.get(client.data.userId)?.has(client.id))
 			{
@@ -258,7 +257,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 			this.handleStatusUsers(client);
 		}
-		catch (error) {
+		catch {
 			this.logger.warn(`Socket ${client.id}: Authentication faild`);
 			client.disconnect(true);
 		}
@@ -304,13 +303,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	async leaveRoom(
 		@ConnectedSocket() client: ISocket,
 		@MessageBody() chatId: string,
-		@MessageBody() typeChat: string,
 	) {
 		try {
 
-			const socketIds = this.statusService.activeUsers.get(
-				client.data.userId
-			);
 				this.statusService.activeUsers.get(client.data.userId)?.forEach(async (clientId) => {
 				this.server.in(clientId).socketsLeave(chatId);
 			});
@@ -357,8 +352,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 			);
 
 			return { status: 'sent', savedMessage };
-		} catch (error) {
-			console.error(error);
+		} catch {
 			return {status: 'error', message: 'Failed to save message'};
 		}
 	}
