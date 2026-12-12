@@ -7,12 +7,9 @@ import { API } from "@/lib/getAPI";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 import { ErrorCode, UserProfile } from "@/lib/types";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AiOutlineUserAdd } from "react-icons/ai";
 import { CiCalendar } from "react-icons/ci";
 import { HiOutlineMail } from "react-icons/hi";
-import { PiChatBold } from "react-icons/pi";
 
 export default async function PublicProfile({ params }: { params: Promise<{ username: string }> }) {
 

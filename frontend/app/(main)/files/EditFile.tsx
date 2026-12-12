@@ -211,15 +211,6 @@ export default function EditFile({
             placeholder="Optional description..."
             className="resize-none focus:border-indigo-500 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
           />
-          {/* <input
-            maxLength={500}
-            id="description"
-            name="description"
-            defaultValue={`${selectedFile?.description ?? ""}`}
-            placeholder="Optional description..."
-            className="focus:border-indigo-500 border border-[#d4d4d8] outline-none w-full rounded-md p-2.5"
-            type="text"
-          /> */}
           <p className="text-xs text-[#6a7282]">
             Optional · 2 - 500 characters
           </p>

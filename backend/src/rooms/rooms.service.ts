@@ -63,7 +63,7 @@ export class CreatRoomService {
 			`You created this room: ${dto.name}`,
 			userId,
 		);
-		const chatParticipant = await this.prisma.chatParticipant.create({
+		await this.prisma.chatParticipant.create({
 			data: {
 				chatId: room.chatId,
 				userId: userId,

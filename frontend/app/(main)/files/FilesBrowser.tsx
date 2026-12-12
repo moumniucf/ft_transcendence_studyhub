@@ -123,7 +123,7 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
   useEffect(() => {
     if (currentPage > (totalPages || 1))
       changePage(totalPages || 1);
-  }, [currentPage, totalPages, changePage])//changePage no need but for the exhaustive-deps
+  }, [currentPage, totalPages, changePage])
 
   useEffect(() => {
     setSearch(query)
@@ -189,7 +189,6 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
             ${selected === null ? "bg-indigo-500 text-white" : "bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#3f3f46]"}
             px-4 py-2 mr-2 rounded-md cursor-pointer
           `}
-            // onClick={() => setSelected(null)}
             onClick={() => changeCategory(null)}
           >
             All
@@ -203,7 +202,6 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
                   px-4 py-2 rounded-md cursor-pointer text-nowrap
                 `}
                 type="button"
-                // onClick={() => setSelected(category.id)}
                 onClick={() => changeCategory(category.id)}
               >
                 {category.name}
@@ -231,7 +229,6 @@ export default function FilesBrowser({ files, categories, totalPages, fileCount 
           />
 
         </div>
-{/*  */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mt-3">
           <div className="">
             <button

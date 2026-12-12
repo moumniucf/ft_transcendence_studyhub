@@ -13,7 +13,7 @@ export class ActivityLogsService {
 	}
 
 
-	async getActivityByUsername(username: string, currentId: string) {
+	async getActivityByUsername(username: string) {
 		let user = await this.prisma.user.findUnique({ where: { username }, select: { id: true } });
 		if (!user) throw new NotFoundException({ code: ErrorCode.NOT_FOUND, message: "User not found" });
 

@@ -51,7 +51,6 @@ export type Note = Omit<RawNoteType, "content"> & {
   content: PartialBlock[]
 }
 
-//* added by abouhki
 export type CommunityNote = {
     id: string;
     title: string;
@@ -68,5 +67,3 @@ export type CommunityNotesResponse = {
     communityNote: CommunityNote[];
     total: number;
 };
-
-//*

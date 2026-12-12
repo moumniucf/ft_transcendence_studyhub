@@ -1,20 +1,18 @@
 'use client'
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHAT_EVENTS, MessageDto, SendMessagePayload, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { HeaderChatWindow } from "./chat-header";
 import { ChatWindow } from "./chat-window";
 import { InputChat } from "./chat-input";
 import { API } from "@/lib/getAPI";
 import { toast } from "sonner";
-import { CurrentUserContext } from "@/lib/auth-provider";
 import { ErrorToaster } from "../Toasts";
 import { useSocket } from "@/hooks/use-socket";
-import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
 import { ChatEmptyState } from "./chat-empty";
-import { LoaderCircle, MessageCirclePlus, MessagesSquare, Type } from "lucide-react";
+import { LoaderCircle, MessageCirclePlus, MessagesSquare } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
 import { UnreadUpdatePayload } from "@/app/(main)/chat/contexts/NotificationContext";
 
@@ -153,7 +151,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					);
 				}
 
-			} catch (error) {
+			} catch {
 
 
 			} finally {
@@ -244,8 +242,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					hasMore.current = false;
 				}
 
-			} catch (error) {
-				console.error(error);
+			} catch {
 			} finally {
 				isLoadingRef.current = false;
 				setGetData(false);
@@ -371,8 +368,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 			handleUpdateNotification(payload);
 
-		} catch (error) {
-			console.error(error);
+		} catch {
 		} finally {
 			pendingReadRef.current.delete(messageId);
 		}
