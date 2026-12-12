@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Put, Param, Query, Req, BadRequestException, UnauthorizedException, ForbiddenException, Patch, Body } from "@nestjs/common";
+import { Controller, Get, Post, Param, Query, BadRequestException, UnauthorizedException, ForbiddenException, Patch, Body } from "@nestjs/common";
 import { MessagesService } from "./chat.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { FriendReqService } from '../friendReq/friendReq.service.js'
@@ -62,7 +62,6 @@ export class ChatController {
 	
 	@Post('direct/:targetUserId')
 	async startDirectChat(
-		@Req() req: any,
 		@User('id') userId: string,
 		@Param('targetUserId') targetUserId: string,
 	) {

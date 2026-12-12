@@ -69,8 +69,6 @@ export default function Dashboard({ dashboard }: { dashboard: DashboardDto }) {
   const average = total / dashboard.week.length;
   const chartData = dashboard.week.map(d => ({ day: d.day, hours: Math.floor(d.hours / 3600) }));
 
-  console.log("->", Math.floor(total));
-
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 sm:gap-6 sm:p-6 lg:p-8">
       <div>

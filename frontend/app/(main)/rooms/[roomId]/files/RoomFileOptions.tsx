@@ -146,7 +146,6 @@ export default function RoomFileOptions(
             Delete
           </button>
         )}
-        {/* <div> */}
 
           <button
             onClick={() => window.open(
@@ -168,7 +167,6 @@ export default function RoomFileOptions(
           >
             Download
           </button>
-        {/* </div> */}
 
 
       </div>

@@ -71,9 +71,8 @@ export default function ChatPage() {
 							setSelectedFriend(friend);
 							setChatId(res.data.id);
 							router.replace(pathname, { scroll: false });
-							
-						} catch (error) {
-							console.error(error);
+
+						} catch {
 						}
 					};
 

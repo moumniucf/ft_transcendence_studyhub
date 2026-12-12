@@ -18,7 +18,7 @@ The platform offers the following main features:
 - Advanced search, filtering, sorting and pagination.
 - Friend requests and social interactions.
 - User profiles and study activity tracking.
-- User authentication with Google OAuth and two-factor authentication.
+- Email and password authentication with Google OAuth support.
 - User notifications.
 - Administration and user moderation tools.
 
@@ -85,7 +85,19 @@ The following variables must be configured before starting the application:
 - `OWNER_EMAIL`
 - `OWNER_PASSWORD`
 
-Use strong credentials, replace the default JWT secret and never commit the `.env` file to the repository.
+Use strong credentials, generate a secure JWT secret and never commit the `.env` file to the repository.
+
+### Browser Compatibility
+
+StudyHub has been tested on the following browsers:
+
+- Google Chrome
+- Brave
+- Mozilla Firefox
+
+Cross-browser testing covered authentication, navigation,
+file search and filtering, note previews, real-time messaging,
+administration and responsive layouts.
 
 
 ### Running the Application
@@ -98,7 +110,13 @@ make start
 
 This command:
 
-- Generates a self-signed SSL certificate if needed
+- Generates a self-signed SSL certificate if needed.
+- Builds and starts the application containers.
+- Initializes the database schema.
+
+Once the application is running, open:
+
+https://localhost:8443
 
 
 ## Resources
@@ -300,7 +318,7 @@ models, fields, data types, constraints and relationships.
 | Server-side rendering      | Next.js renders pages and fetches data on the server, allowing initial page content to be delivered as HTML.                      | All members                       |      1 |
 | Custom-made design system  | Reusable components, consistent typography, icons and a common color palette provide a unified interface.                         | All members                       |      1 |
 | Notification system        | Action feedback and real-time notifications inform users about application events and operation results.                          | All members                       |      1 |
-| Advanced search            | Advanced filename search with category, file type, date and size filters, sorting and server-side pagination                      | `abouhki`                         |      1 |
+| Advanced search            | Advanced filename search with category, file type filters, sorting by upload date and file size, and server-side pagination.                      | `abouhki`                         |      1 |
 | Remote authentication      | Google OAuth 2.0 provides an alternative authentication method through Google accounts.                                           | `acchairo`                        |      1 |
 | File upload and management | Personal and room file management with type and size validation, access control, upload progress, preview, download and deletion. | `abouhki`                         |      1 |
 | Activity analytics         | Dashboard statistics, activity logs and weekly study time tracking help students monitor their activity.                          | `youmoumn`, `ybahmaz`, `mjaouchi` |      1 |
@@ -323,6 +341,49 @@ Final module validation is subject to evaluation.
 
 ## Individual Contributions
 
+
+### acchairo — Technical Lead / Architect
+
+#### Contributions
+
+**Application Architecture**
+
+- Selected the project's technical stack.
+- Defined the overall frontend and backend architecture.
+- Established a consistent structure for communication between the frontend and backend.
+- Defined the application layout and common architectural conventions.
+
+**Authentication**
+
+- Implemented email and password authentication.
+- Implemented Google OAuth 2.0 authentication.
+
+**Authorization and Permissions**
+
+- Designed and implemented the application's role-based permission system.
+- Defined how user roles and permissions are stored and verified.
+- Integrated permission checks into backend requests.
+- Made permission information available to the frontend to support role-based interfaces and actions.
+
+**API Communication**
+
+- Designed a consistent, typed API response structure.
+- Implemented centralized backend response formatting.
+- Established common conventions for handling successful responses and errors across the application.
+
+**Notes Editor**
+
+- Integrated and configured the rich-text notes editor.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Establishing a consistent application architecture. | Selected the technical stack and defined common structures for frontend and backend development. |
+| Maintaining predictable API responses. | Defined a typed response structure containing a status field, a data object for successful operations and an error object for failed operations. |
+| Handling backend responses consistently. | Implemented centralized response formatting so the frontend could process successful and failed requests consistently. |
+| Coordinating authorization between frontend and backend. | Designed a shared permission structure with backend authorization checks and permission information available to frontend components. |
+
 ### abouhki — Project Manager / Resources and Infrastructure Developer
 
 #### Contributions
@@ -343,7 +404,7 @@ Final module validation is subject to evaluation.
 - Implemented file category management.
 - Created reusable file upload components with progress indicators.
 - Implemented client-side and server-side file validation.
-- Implemented file access control, storage limits and storage usage tracking.
+- Implemented file access control and individual file size restrictions.
 
 **Advanced Search**
 
@@ -378,12 +439,118 @@ Final module validation is subject to evaluation.
 | Challenge                                                          | Solution                                                                                                                                      |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Managing multiple application services.                            | Used Docker Compose to coordinate containers, internal networking, environment variables and startup dependencies.                            |
-| Preserving data across container recreation.                       | Used Docker named volumes for the database, uploaded files and avatars.                                                                       |
+| Preserving data across container recreation.                       | Used Docker named volumes for the database, uploaded files and avatars.                                                                      |
 | Configuring secure communication.                                  | Configured Nginx with HTTPS termination and WebSocket forwarding.                                                                             |
 | Preventing unauthorized file access.                               | Implemented backend authorization checks based on file ownership, room membership and room ownership.                                         |
 | Handling invalid file uploads.                                     | Combined frontend validation with backend checks for file size, type and format.                                                              |
-| Managing user storage consumption.                                 | Implemented storage usage calculations and upload limits across personal and room files.                                                      |
 | Combining multiple search criteria.                                | Built dynamic Prisma queries combining search, filters, sorting and pagination.                                                               |
 | Maintaining consistency between database records and stored files. | Implemented file cleanup operations when resources, rooms or accounts are deleted.                                                            |
 | Integrating Community Notes without affecting existing room notes. | Separated both note interfaces using dedicated tabs and API integration while preserving the existing reference note workflow.                |
 | Maintaining a consistent development workflow across the team.     | Used dedicated Git branches, commit conventions, task deadlines and regular team communication.                                               |
+
+
+### ybahmaz — Developer / Social Features and Activity Analytics
+
+#### Contributions
+
+**Friends System**
+
+- Implemented sending, accepting and rejecting friend requests.
+- Implemented friendship removal and friend lists.
+- Developed user search, friend suggestions and pagination.
+- Contributed to displaying friends' online and offline status.
+
+**Notification System**
+
+- Implemented reusable toast notifications for application actions.
+- Developed success and error feedback for operations such as friend requests and room creation.
+
+**Activity Tracking and Dashboard**
+
+- Implemented user activity logging and recent activity visualization.
+- Developed dashboard statistics for study time, friendships, created rooms and uploaded files.
+- Implemented session duration calculation and daily and weekly study time tracking.
+
+**Room Discovery**
+
+- Implemented room search, suggestions and pagination.
+- Developed separate views for created and joined rooms.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Preventing duplicate friend requests. | Improved backend validation and introduced database uniqueness constraints. |
+| Calculating study time accurately. | Handled sessions spanning multiple days and weekly boundaries, using seconds for more precise calculations. |
+| Managing multiple browser tabs. | Handled overlapping sessions to avoid counting the same study time multiple times. |
+| Maintaining notification consistency. | Ensured success notifications are displayed only after successful operations. |
+| Handling search and pagination. | Managed invalid page numbers, empty results and pagination changes when search criteria are updated. |
+
+### mjaouchi — Developer / Chat and Real-Time Communication
+
+#### Contributions
+
+**Messaging System**
+
+- Designed and implemented private and room messaging across the frontend and backend.
+- Integrated Socket.IO for real-time message delivery.
+- Implemented persistent message history with cursor-based pagination.
+- Developed unread message tracking and chat notifications.
+
+**Real-Time Connection Management**
+
+- Implemented online and offline user presence.
+- Managed multiple socket connections belonging to the same user.
+- Implemented connection, disconnection and reconnection handling.
+
+**Security and Data Management**
+
+- Integrated authentication and authorization into the chat system.
+- Implemented access control for private and room conversations.
+- Designed database relationships for conversations, participants and messages.
+- Used database transactions to maintain consistency during messaging operations.
+
+**Frontend Interface**
+
+- Developed a responsive chat interface.
+- Created reusable components for conversations, messages and user interactions.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+|---|---|
+| Managing multiple connections per user. | Implemented socket connection management to support multiple active sessions. |
+| Maintaining database consistency. | Used database transactions to coordinate related operations and handle concurrent requests. |
+| Handling connection interruptions. | Implemented reconnection handling and message history recovery. |
+| Securing real-time communication. | Integrated authentication and conversation-level authorization checks. |
+| Managing message history efficiently. | Implemented cursor-based pagination to retrieve messages incrementally. |
+| Tracking unread messages. | Implemented persistent read-state management and notification updates across the chat interface. |
+
+### `youmoumn` — Developer & PO / Rooms, Dashboard & Community Notes
+
+#### Contributions
+
+**Public Study Rooms System**
+- Designed and implemented the Public Study Rooms module using **React**, **Next.js**, **Tailwind CSS**, and **shadcn/ui**.
+- Built full room lifecycle management allowing users to create, browse, join, and leave public study sessions via REST API integration.
+- Implemented capacity enforcement capping each study room at a strict maximum of **25 active members**.
+- Developed room owner privileges and controls, enabling owners to edit room settings/metadata or permanently delete the room.
+- Built dynamic participant lists, capacity indicators (e.g., `24/25`), and role-based UI controls distinguishing room owners from regular members.
+
+**Dashboard & Community Notes**
+- Developed the main user **Dashboard** interface, providing quick access to active study rooms, user stats, and platform navigation.
+- Implemented complete **CUD** (Create, Update, Delete) operations and UI workflows for **Community Notes**, allowing users to share and manage study resources.
+- Created reusable, responsive UI components with **shadcn/ui** and **Tailwind CSS** to ensure a consistent user experience across desktop and mobile devices.
+
+**Product Ownership & Project Vision**
+- Initiated the core project concept and overall vision for the platform.
+- Collaborated with team members to align individual modules and ensure all core features fit together coherently.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+| :--- | :--- |
+| **Concurrent join requests on the last available spot (25/25 capacity)** | Handled race conditions during room joins by pairing backend capacity validation with frontend error handling and automatic UI state refresh, ensuring only the first request succeeds while the second displays immediate feedback that the room is full. |
+| **Preventing orphaned rooms when the sole owner tries to leave** | Enforced role-based exit rules in both UI and API logic: disabled/restricted the standard "Leave Room" action for the last remaining owner, requiring them to explicitly delete the room instead. |
+| **Keeping room state and member counts accurate after user actions** | Implemented clean state management and API data revalidation after every join, leave, edit, or delete request so participant lists, capacity badges, and owner controls stay up to date. |
+| **Maintaining UI consistency across Dashboard, Rooms, and Notes** | Built a modular component architecture using **shadcn/ui** primitives and standardized validation and error-handling patterns across all forms and CUD modals. |

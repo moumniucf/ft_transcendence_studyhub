@@ -99,5 +99,3 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 		</div>
 	);
 }
-
-//ayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayoubayou@gmail.com

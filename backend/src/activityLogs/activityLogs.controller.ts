@@ -18,7 +18,7 @@ export class ActivityLogsController {
 	@Admin()
 	@Get(':username')
 	@ApiResponse({ type: ActivityLogsDto })
-	getActivityByUsername(@Param('username') username: string, @User("id") currentId: string) {
-		return this.activityLogs.getActivityByUsername(username, currentId);
+	getActivityByUsername(@Param('username') username: string) {
+		return this.activityLogs.getActivityByUsername(username);
 	}
 }

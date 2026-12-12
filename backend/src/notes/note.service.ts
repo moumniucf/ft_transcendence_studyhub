@@ -1,5 +1,4 @@
 import {
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -13,9 +12,7 @@ import {
   UpdateNoteDto,
 } from "./dtos/notes.dto.js";
 import { Prisma } from "../generated/prisma/client.js";
-import { MessageResDto } from "../common/response.dto.js";
 import { NoteResDto } from "./dtos/response.dto.js";
-import { ErrorCode } from "../common/types.js";
 import { BlockNoteValidator } from "../common/note.validator.js";
 
 @Injectable()
@@ -250,7 +247,6 @@ export class NotesService {
         .replaceAll("%", "\\%")
         .replaceAll("_", "\\_");
 
-    const page = query.page ?? 1;
 
     const where: Prisma.CommunityNoteWhereInput = {
       roomId,
@@ -304,9 +300,10 @@ export class NotesService {
     data: UpdateCommunityNoteDto,
   ) {
 
-    await this.blocknote.validate(data.content);
+    if (data.content)
+      await this.blocknote.validate(data.content);
 
-    await this.prisma.communityNote.update({
+    const result = await this.prisma.communityNote.updateMany({
       where: {
         id: communityNoteId,
         roomId,
@@ -317,6 +314,9 @@ export class NotesService {
       },
       data: data,
     });
+
+    if (result.count === 0)
+      throw new ForbiddenException('Community note not found or not editable');
 
     return { message: "Community Note Updated successfully" };
   }

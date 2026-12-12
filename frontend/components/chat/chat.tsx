@@ -12,7 +12,7 @@ import { useSocket } from "@/hooks/use-socket";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
 import { ChatEmptyState } from "./chat-empty";
-import { LoaderCircle, MessageCirclePlus, MessagesSquare, Type } from "lucide-react";
+import { LoaderCircle, MessageCirclePlus, MessagesSquare } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
 import { UnreadUpdatePayload } from "@/app/(main)/chat/contexts/NotificationContext";
 
@@ -21,30 +21,30 @@ const LIMIT_MESSAGE = 50;
 
 
 function mergeMessages(
-    current: MessageDto[],
-    incoming: MessageDto[]
+	current: MessageDto[],
+	incoming: MessageDto[]
 ): MessageDto[] {
 
-    const merged = new Map<string, MessageDto>();
+	const merged = new Map<string, MessageDto>();
 
-    for (const message of current) {
-        merged.set(message.id, message);
-    }
+	for (const message of current) {
+		merged.set(message.id, message);
+	}
 
-    for (const message of incoming) {
-        merged.set(message.id, message);
-    }
+	for (const message of incoming) {
+		merged.set(message.id, message);
+	}
 
-    return Array.from(merged.values()).sort(
-        (a, b) => {
-            const difference =
-                new Date(a.createdAt).getTime() -
-                new Date(b.createdAt).getTime();
+	return Array.from(merged.values()).sort(
+		(a, b) => {
+			const difference =
+				new Date(a.createdAt).getTime() -
+				new Date(b.createdAt).getTime();
 
-            return difference ||
-                a.id.localeCompare(b.id);
-        }
-    );
+			return difference ||
+				a.id.localeCompare(b.id);
+		}
+	);
 }
 
 
@@ -151,8 +151,8 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					);
 				}
 
-			} catch (error) {
-				
+			} catch {
+
 
 			} finally {
 				recovering = false;
@@ -242,8 +242,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					hasMore.current = false;
 				}
 
-			} catch (error) {
-				console.error(error);
+			} catch {
 			} finally {
 				isLoadingRef.current = false;
 				setGetData(false);
@@ -369,8 +368,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 
 			handleUpdateNotification(payload);
 
-		} catch (error) {
-			console.error(error);
+		} catch {
 		} finally {
 			pendingReadRef.current.delete(messageId);
 		}

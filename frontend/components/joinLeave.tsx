@@ -30,11 +30,9 @@ export default function JoinLeave({ room }: any) {
         if (!response.ok) {
             if (response.error.code == "ROOM_IS_FULL") {
                 ErrorToaster("Oops! Room is Full");
-                // return;
             }
             else if (response.error.code == "CANT_LEAVE") {
                 ErrorToaster("You are the only member in this room, you must delete it instead.");
-                // return;
             }
             else ErrorToaster("Oops! Something went wrong");
             return;

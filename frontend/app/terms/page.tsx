@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, Shield } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default function TermsOfServicePage() {
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -19,7 +21,7 @@ export default function TermsOfServicePage() {
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Terms of Service</h1>
         </div>
-        <p className="text-sm text-gray-500 mb-8">Last updated: December 5, 2026</p>
+        <p className="text-sm text-gray-500 mb-8">Last updated: December 12, 2026</p>
 
         <div className="space-y-6 text-gray-700 leading-relaxed text-sm sm:text-base">
           <section>
@@ -71,7 +73,7 @@ export default function TermsOfServicePage() {
               <li>
                 Do not upload malicious files, distribute harmful content, access someone
                 else&apos;s account or attempt to bypass authentication, membership checks or
-                storage limits.
+                file upload restrictions.
               </li>
               <li>
                 Do not disrupt the service, overload its storage or infrastructure, or interfere
@@ -91,10 +93,11 @@ export default function TermsOfServicePage() {
               not by itself give you permission to republish it elsewhere.
             </p>
             <p className="mt-2">
-              Personal files are organized in your own workspace. Upload a file to a room when you
-              intend its members to view or download it. File types, individual file size, number
-              of uploads and total storage are limited. Keep your own copies of important
-              materials, especially if you intend to leave or delete a room.
+              Personal files are stored in your private workspace, where you can organize,
+              preview where applicable, download and delete them. Files uploaded to a room
+              are available to its members. Uploads are subject to supported file types and
+              individual file size restrictions. Keep your own copies of important materials,
+              especially if you intend to leave or delete a room.
             </p>
           </section>
 
@@ -153,12 +156,14 @@ export default function TermsOfServicePage() {
             </h2>
             <p>
               Users and administrators can delete their own accounts in Settings. The
-              platform-owner account is protected from deletion. Account deletion also removes
-              rooms you still own. Materials you contributed to someone else&apos;s room,
-              including shared files, Community Notes or text incorporated into an official note,
-              may remain. Room owners can delete a room together with its shared content. Consider
-              removing your own materials while you still have room access. The Privacy Policy
-              explains what happens to account records, messages, uploads and retained copies.
+              platform-owner account is protected from deletion. Account deletion removes
+              your personal files from your workspace and rooms you still own. Materials
+              you contributed to someone else&apos;s room, including shared files,
+              Community Notes or text incorporated into an official note, may remain.
+              Room owners can delete a room together with its shared content. Consider
+              removing your own materials while you still have room access. The Privacy
+              Policy explains what happens to account records, messages, uploads and
+              retained copies.
             </p>
           </section>
 
@@ -167,7 +172,7 @@ export default function TermsOfServicePage() {
               9. Availability, other services and changes
             </h2>
             <p>
-              Access can be interrupted by maintenance, connection loss or storage limits. A
+              Access can be interrupted by maintenance, connection loss or infrastructure resource constraints. A
               dashboard study-time total is an estimate based on connections. Google handles the
               Google part of optional sign-in. External links in learning materials lead to
               services with their own terms and privacy practices.

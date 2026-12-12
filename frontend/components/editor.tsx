@@ -67,7 +67,7 @@ export default function Editor({
   editable?: boolean,
   onChange?: (blocks: Block[]) => void
 }) {
-  const editor = useCreateBlockNote({ initialContent, _tiptapOptions: { extensions: [CharacterCount.configure({ limit: 50000 })] } });
+  const editor = useCreateBlockNote({ initialContent, _tiptapOptions: { extensions: [CharacterCount.configure({ limit: 20000 })] } });
   const { characters } = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -76,8 +76,8 @@ export default function Editor({
   });
 
   return (
-    <div className="flex flex-col">
-      <div className="relative z-0 min-h-10 max-h-180 overflow-y-auto">
+    <div className="flex flex-col h-full min-h-0">
+      <div className="relative z-0 flex-1 min-h-0 overflow-y-auto">
         <BlockNoteView
           editor={editor}
           editable={editable}
@@ -97,7 +97,7 @@ export default function Editor({
           <FormattingToolbarController formattingToolbar={CustomFormattingToolbar} />
         </BlockNoteView>
       </div>
-      {editable && <div className={`text-right ${characters < 50000 ? "text-gray-400" : "text-red-500"} text-gray-400 p-4`}>{characters} / 50000</div>}
+      {editable && <div className={`text-right ${characters < 20000 ? "text-gray-400" : "text-red-500"} text-gray-400 p-4`}>{characters} / 20000</div>}
     </div>
   );
 }

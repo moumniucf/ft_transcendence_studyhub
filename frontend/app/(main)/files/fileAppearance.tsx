@@ -24,7 +24,6 @@ export function getFileAppearance(extension: string) {
       icon: <LuCodeXml size={20} color="#10b981"/>,
       background: "bg-[#ecfdf5]"
   }
-  //? extension: '.txt' || '.md'
   return {
       icon: <LuFileText size={20} color="#10b981"/>,
       background: "bg-[#eff6ff]"

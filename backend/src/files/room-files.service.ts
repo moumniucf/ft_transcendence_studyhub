@@ -1,5 +1,5 @@
 
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { FilesService } from "./files.service.js";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
@@ -7,7 +7,6 @@ import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
 
 @Injectable()
 export class RoomFilesService {
-    private readonly logger = new Logger(FilesService.name)
     constructor(
         private readonly prisma: PrismaService,
         private readonly filesService: FilesService,

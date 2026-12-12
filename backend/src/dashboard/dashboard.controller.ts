@@ -1,4 +1,4 @@
-import { Controller, Get, Post } from "@nestjs/common";
+import { Controller, Get } from "@nestjs/common";
 import { DashboardService } from "./dashboard.service.js";
 import { User } from "../auth/decorator/user.decorator.js";
 import { ApiResponse } from "@nestjs/swagger";

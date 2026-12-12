@@ -35,7 +35,7 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 		return false;
 	}
 	if (!res.ok) {
-		if (res.error.code == ErrorCode.NOT_FOUND) ErrorToaster(res.error.message) //! change condition
+		if (res.error.code == ErrorCode.NOT_FOUND) ErrorToaster(res.error.message)
 		else ErrorToaster("Oops! Something went wrong");
 		return false;
 	}

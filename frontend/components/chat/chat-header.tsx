@@ -3,7 +3,7 @@ import { UserInfoSearch } from '@/lib/types';
 import { Picture } from '../Picture';
 import './RoomChat.css';
 import { GetAvatarPath } from '@/lib/getAvatarPath';
-import { ChevronLeft, ChevronsLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useFriends } from '@/hooks/use-friends';
 
 

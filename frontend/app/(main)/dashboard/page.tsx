@@ -21,11 +21,6 @@ export default async function getWeeks() {
     if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
     else return <ErrorPage />;
   }
-  const { week } = res.data;
-  const { studying } = res.data;
-  const { totalHours } = res.data;
-  const { files } = res.data;
-  const { friends } = res.data;
   return (
     <>
       <RegisterToast />

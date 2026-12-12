@@ -17,9 +17,7 @@ enum Actions {
   ACCEPT_FRIEND
   CREATE_ROOM
   JOIN_ROOM
-  SHARE_NOTE
   UPLOAD_FILE
-  // more in future
 }
 
 model User {
@@ -94,7 +92,7 @@ model Room {
 
   chatId     String @unique
   chat       Chat   @relation(fields: [chatId], references: [id])
-  maxMembers Int    @default(20)
+  maxMembers Int    @default(25)
 
   members Members[]
   note    Note?

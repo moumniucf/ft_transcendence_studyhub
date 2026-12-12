@@ -93,7 +93,7 @@ async function MyRooms({ pageNum }: { pageNum: number }) {
         ))}
       </section>
 
-      {total > items && (
+      {total && (
         <div className="mt-auto flex w-full justify-center">
           <Pagination
             page={pageNum}
@@ -152,7 +152,7 @@ async function JoinedRooms({ pageNum }: { pageNum: number }) {
         ))}
       </section>
 
-      {total > items && (
+      {total && (
         <div className="mt-auto flex w-full justify-center">
           <Pagination
             page={pageNum}
@@ -172,7 +172,6 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
   let response;
 
   try {
-    
     response = await API<SearchRoomDto>(`rooms/search?q=${encodeURIComponent(q ?? "")}&page=${pageNum}`, "GET");
   }
   catch (error) {

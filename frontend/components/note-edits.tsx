@@ -86,7 +86,7 @@ export default function EditsList({ roomId }: { roomId: string }) {
   }, [loadMore, hasMore, pagesLoaded])
 
   return (
-    <div className="flex-1 flex flex-col gap-4">
+    <div className="flex-1 min-h-0 lg:h-full flex flex-col gap-4 overflow-y-auto">
       {edits.map((edit) => (
         <NoteEditor
           key={edit.id}

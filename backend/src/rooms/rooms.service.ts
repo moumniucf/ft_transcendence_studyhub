@@ -63,7 +63,7 @@ export class CreatRoomService {
 			`You created this room: ${dto.name}`,
 			userId,
 		);
-		const chatParticipant = await this.prisma.chatParticipant.create({
+		await this.prisma.chatParticipant.create({
 			data: {
 				chatId: room.chatId,
 				userId: userId,
@@ -139,12 +139,12 @@ export class CreatRoomService {
 			throw new BadRequestException({
 				code: "invalid_queries",
 				message: "Validation failed (must be greater than 0)",
-			}); //!
+			});
 		if (typeof q !== "string")
 			throw new BadRequestException({
 				code: "invalid_queries",
 				message: "Search query must be a string",
-			}); //!
+			});
 		const n = 6;
 		q = q
 			.replaceAll("\\", "\\\\")

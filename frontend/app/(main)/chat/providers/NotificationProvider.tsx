@@ -37,7 +37,6 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 
 				if (!unreadMessages.ok) {
 
-					console.error("Can't get unread messages");
 					return;
 				}
 
@@ -51,8 +50,7 @@ export function NotificationProvider({children}: {children: React.ReactNode})
 					)
 				);
 
-			} catch (error) {
-				console.error(error);
+			} catch {
 			}
 		}
 

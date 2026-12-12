@@ -1,13 +1,11 @@
 "use client"
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from 'next/navigation';
 import { SocketContext, SocketStatus } from "../contexts/socket-context";
 import { socket } from "@/lib/socket/socket";
 
 export default function SocketProvider({children}: {children: React.ReactNode})
 {
-	const router = useRouter();
 	const [status, setStatus] = useState<SocketStatus>("connecting");
 
 	useEffect(() => {
@@ -20,13 +18,13 @@ export default function SocketProvider({children}: {children: React.ReactNode})
 
 		};
 
-		const handleDisconnection = async (reason: string) => {
+		const handleDisconnection = async () => {
 			
 			setStatus('disconnected');
 
 		}
 
-		const handleConnectError = (err: Error) => {
+		const handleConnectError = () => {
 			setStatus('error');
 		};
 

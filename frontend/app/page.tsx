@@ -65,7 +65,7 @@ export default function Page() {
             />
             <LandingBox
               icon={MdOutlineChatBubbleOutline}
-              title="Real-time Chat"
+              title="Study Rooms"
               body="Room and direct messaging with file attachments and reactions."
             />
             <LandingBox

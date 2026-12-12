@@ -2,15 +2,12 @@ import StateBox from "@/components/state-box";
 import { DashboardDto } from "@/lib/types";
 import { FiBookOpen, FiClock, FiFileText, FiUsers } from "react-icons/fi";
 
-export default function StaticCard({dashboard}:{dashboard: DashboardDto}) {
-
-  const totalSeconds = dashboard.week.reduce((sum, d) => sum + d.hours, 0);
-  const total = totalSeconds / 3600;
+export default function StaticCard({ dashboard }: { dashboard: DashboardDto }) {
   const stats = [
-  { icon: FiBookOpen, title: "Rooms", total: `${dashboard.rooms}` },
-  { icon: FiUsers, title: "Friends", total: `${dashboard.friends}` },
-  { icon: FiClock, title: "Hours", total: `${Math.floor(total)}` },
-  { icon: FiFileText, title: "Files", total: `${dashboard.files}` }];
+    { icon: FiBookOpen, title: "Rooms", total: `${dashboard.rooms}` },
+    { icon: FiUsers, title: "Friends", total: `${dashboard.friends}` },
+    { icon: FiClock, title: "Hours", total: `${Math.floor(dashboard.totalHours / 3600)}` },
+    { icon: FiFileText, title: "Files", total: `${dashboard.files}` }];
   return (
     <div className="grid w-full grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
       {stats.map((s) => (

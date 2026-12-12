@@ -1,4 +1,4 @@
-import { NotificationContext, UnreadUpdatePayload } from "@/app/(main)/chat/contexts/NotificationContext";
+import { NotificationContext } from "@/app/(main)/chat/contexts/NotificationContext";
 import { useContext } from "react";
 
 export function useNotifications() {
