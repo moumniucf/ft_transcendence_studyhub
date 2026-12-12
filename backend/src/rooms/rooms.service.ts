@@ -11,6 +11,7 @@ import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
 import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 
 @Injectable()
@@ -73,59 +74,73 @@ export class CreatRoomService {
 		return room;
 	}
 
-	async joinRoom(roomId: string, userId: string) {
-		try
-		{
-			return await this.prisma.$transaction(async tx => {
-				const memberSelect =
-				{
-					userId: true,
-					isJoined: true,
-					room: { select: { chatId: true } },
-				};
-				const max = await tx.room.findUnique({
-					where: { id: roomId },
-					select: {
-						name: true,
-						maxMembers: true,
-						_count: {
-							select: { members: { where: { isJoined: true } } },
-						},
-					},
-				});
-				if (!max) throw new NotFoundException("Room not found");
-				if (max._count.members >= max.maxMembers)
-					throw new ForbiddenException({
-						message: "Room Is Full",
-						code: "ROOM_IS_FULL",
-					});
-
-				const data = await tx.members.create({
-					data: {
-						roomId,
-						userId,
+	async joinRoom(roomId: string, userId: string, retry: number = 3) {
+		while (true) {
+			try {
+				return await this.prisma.$transaction(async tx => {
+					const memberSelect =
+					{
+						userId: true,
 						isJoined: true,
-					},
-					select: memberSelect,
-				});
-				await tx.chatParticipant.create({
-					data: {
-						chatId: data.room.chatId,
-						userId: userId,
-					},
-				});
-				this.activity.createActivityLog(
-					Actions.JOIN_ROOM,
-					`You joined this room: ${max.name}`,
-					userId,
-				);
-				return data;
-			}, {isolationLevel: "Serializable"})
+						room: { select: { chatId: true } },
+					};
+					const max = await tx.room.findUnique({
+						where: { id: roomId },
+						select: {
+							name: true,
+							maxMembers: true,
+							_count: {
+								select: { members: { where: { isJoined: true } } },
+							},
+						},
+					});
+					if (!max) throw new NotFoundException("Room not found");
+					if (max._count.members >= max.maxMembers)
+						throw new ForbiddenException({
+							message: "Room Is Full",
+							code: "ROOM_IS_FULL",
+						});
 
-		}
-		catch(error)
-		{
-			throw error;
+					const data = await tx.members.create({
+						data: {
+							roomId,
+							userId,
+							isJoined: true,
+						},
+						select: memberSelect,
+					});
+					await tx.chatParticipant.create({
+						data: {
+							chatId: data.room.chatId,
+							userId: userId,
+						},
+					});
+					await tx.activityLogs.create({
+						data: {
+							action: Actions.JOIN_ROOM,
+							message: `You joined this room: ${max.name}`,
+							userID: userId,
+						},
+					});
+					return data;
+				}, { isolationLevel: "Serializable" })
+
+			}
+			catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError &&
+					error.code === "P2034" &&
+					retry > 0
+				) {
+					retry--;
+
+					await new Promise(resolve => setTimeout(resolve, 25));
+
+					continue;
+				}
+
+				throw error;
+			}
 		}
 	}
 
@@ -393,64 +408,78 @@ export class CreatRoomService {
 		return deletedRoom;
 	}
 
-	async leaveRoom(roomId: string, userId: string) {
-		try {
-			 return await this.prisma.$transaction(async tx => {
-				const existing = await tx.members.findFirst({
-					where: { roomId, userId, isJoined: true },
-					include: {
-						room: {
-							select: {
-								ownerId: true,
-								chatId: true
+	async leaveRoom(roomId: string, userId: string, retry: number = 3) {
+		while (true) {
+			try {
+				return await this.prisma.$transaction(async tx => {
+					const existing = await tx.members.findFirst({
+						where: { roomId, userId, isJoined: true },
+						include: {
+							room: {
+								select: {
+									ownerId: true,
+									chatId: true
+								}
 							}
 						}
+					});
+
+					if (!existing)
+						throw new BadRequestException("User is not a member of this room");
+
+					if (existing.room.ownerId == userId) {
+						const nextOwner = await tx.members.findFirst({
+							where: { roomId, isJoined: true, userId: { not: userId } },
+							orderBy: { joinedAt: "asc" },
+							select: { userId: true }
+						});
+
+						if (!nextOwner) throw new ForbiddenException({ code: "CANT_LEAVE" });
+
+						await tx.room.update({
+							where: { id: roomId },
+							data: { ownerId: nextOwner.userId },
+						});
 					}
-				});
 
-				if (!existing)
-					throw new BadRequestException("User is not a member of this room");
-
-				if (existing.room.ownerId == userId) {
-					const nextOwner = await tx.members.findFirst({
-						where: { roomId, isJoined: true, userId: { not: userId } },
-						orderBy: { joinedAt: "asc" },
-						select: { userId: true }
+					const dataDelete = await tx.members.delete({
+						where: { id: existing.id },
+						select: {
+							room: {
+								select: {
+									chatId: true,
+								},
+							},
+							userId: true,
+						},
 					});
 
-					if (!nextOwner) throw new ForbiddenException({ code: "CANT_LEAVE" });
-
-					await tx.room.update({
-						where: { id: roomId },
-						data: { ownerId: nextOwner.userId },
+					await tx.chatParticipant.deleteMany({
+						where: {
+							userId: userId,
+							chatId: dataDelete.room.chatId,
+						},
 					});
+
+					return { ...dataDelete, isJoined: false };
+
+				}, { isolationLevel: "Serializable" })
+			} catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError &&
+					error.code === "P2034" &&
+					retry > 0
+				) {
+					retry--;
+
+					await new Promise(resolve => setTimeout(resolve, 25));
+
+					continue;
 				}
 
-				const dataDelete = await tx.members.delete({
-					where: { id: existing.id },
-					select: {
-						room: {
-							select: {
-								chatId: true,
-							},
-						},
-						userId: true,
-					},
-				});
-
-				await tx.chatParticipant.deleteMany({
-					where: {
-						userId: userId,
-						chatId: dataDelete.room.chatId,
-					},
-				});
-
-				return { ...dataDelete, isJoined: false };
-
-			}, { isolationLevel: "Serializable" })
-		} catch (error) {
-			throw error;
-		};
+				throw error;
+			}
+		}
 	}
 
 	async getUserJoinedChatIds(userId: string) {

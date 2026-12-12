@@ -1,7 +1,22 @@
+# Environment variables
 .env
-nginx/ssl/
-tmp
-.vscode
-*.tmp
-setup.sh
+.env.*
+!.env.example
+
+# SSL certificates and private keys
+/nginx/ssl/
+*.pem
+*.key
+
+# Dependencies
 /node_modules
+
+# Temporary files
+tmp/
+*.tmp
+
+# IDE
+.vscode/
+
+# Local setup script
+setup.sh

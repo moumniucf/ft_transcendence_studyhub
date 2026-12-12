@@ -28,9 +28,14 @@ export default function TermsOfServicePage() {
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
               1. Introduction
             </h2>
-            <p>
-              StudyHub is a collaborative educational platform developed by students. By creating an account or using its collaborative features, you agree to these terms. Read the <Link href="/privacy" className="text-indigo-600 hover:text-indigo-500">StudyHub Privacy Policy</Link> to understand how the service handles your information.
-            </p>
+           <p>
+            StudyHub is a collaborative educational platform developed by students.
+            By using StudyHub, you agree to these Terms of Service. Please read our{" "}
+            <Link href="/privacy" className="text-indigo-600 hover:text-indigo-500">
+              Privacy Policy
+            </Link>{" "}
+            to understand how we handle your information.
+          </p>
           </section>
 
           <section>
@@ -122,16 +127,29 @@ export default function TermsOfServicePage() {
             </p>
           </section>
 
-          <section>
+         <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
               6. Friendships and messages
             </h2>
             <p>
-              You can send and respond to friend requests and remove friendships. New direct
-              messages are for friends. Room messages are shared with room participants. Treat
-              conversations and downloaded resources with care. Removing a friendship or leaving a
-              room does not erase the other participants&apos; history or copies they have already
-              made.
+              You can send and respond to friend requests and remove friendships.
+              Starting a direct conversation and sending new direct messages require
+              an existing friendship. Direct conversations are accessible to their
+              authorized participants, and room messages are shared with authorized
+              room participants.
+            </p>
+            <p className="mt-2">
+              Once a message has been sent, it cannot be edited or individually
+              deleted by users. Review your messages carefully before sending them.
+            </p>
+            <p className="mt-2">
+              Users can view the online or offline status of their friends.
+              The presence interface displays the status of friends only.
+            </p>
+            <p className="mt-2">
+              Treat conversations and downloaded resources with care. Removing a
+              friendship or leaving a room does not erase the other participants&apos;
+              history or copies they have already made.
             </p>
           </section>
 
@@ -164,6 +182,13 @@ export default function TermsOfServicePage() {
               removing your own materials while you still have room access. The Privacy
               Policy explains what happens to account records, messages, uploads and
               retained copies.
+            </p>
+            <p className="mt-2">
+              When one participant&apos;s account is deleted, messages sent by that
+              account are removed, but the direct conversation and messages sent by
+              the remaining participant may be retained. When both participants&apos;
+              accounts have been deleted, the direct conversation and its remaining
+              associated records are permanently deleted from the active database.
             </p>
           </section>
 

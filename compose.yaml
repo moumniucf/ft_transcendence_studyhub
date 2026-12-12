@@ -36,10 +36,10 @@ services:
     volumes:
       - private_files:/app/upload
       - avatars_data:/app/uploads/avatars
-    restart: unless-stopped
     depends_on:
       db-init:
         condition: service_completed_successfully
+    restart: unless-stopped
 
   db-init:
     image: backend-app:dev
@@ -63,9 +63,9 @@ services:
       API_INTERNAL_URL: ${API_INTERNAL_URL}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
       CONTACT_EMAIL: ${CONTACT_EMAIL}
-    restart: unless-stopped
     depends_on:
       - backend
+    restart: unless-stopped
 
   nginx:
     image: nginx:alpine
