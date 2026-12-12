@@ -18,7 +18,8 @@ export const CATEGORIES = [
 export class UpdateRoomDto{
     @IsString()
     @IsOptional()
-    @Length(3, 20)
+    @Length(3, 15)
+    @Matches(/\S/)
     name ?: string;
 
     @IsString()
@@ -29,7 +30,6 @@ export class UpdateRoomDto{
 
     @IsString()
     @IsOptional()
-    @Length(6, 700)
     description ?: string;
 }
 
@@ -56,9 +56,6 @@ export class Member {
   @ApiProperty()
   id: string;
 
-  //leftedAt: string;
-  //joinedAt: string;
-  //isJoined: string;
   @ApiProperty()
   userId: string;
 
@@ -79,7 +76,6 @@ export class RoomInfo {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  //@Length(6, 700)
   description: string;
 
   @ApiProperty()
