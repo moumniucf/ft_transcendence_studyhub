@@ -131,7 +131,7 @@ export default function UpdateRoomData({ room }: any) {
                             </SelectContent>
                         </Select>
                         <div className="flex justify-center">
-                            <Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} disabled={IsLoading || (!roomName.trim() && !description.trim() && !category)} className=" w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit"> Update Room </Button>
+                            <Button onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.stopPropagation()} disabled={IsLoading || (roomName.trim().length < 3 && !description.trim() && !category)} className=" w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit"> Update Room </Button>
                         </div>
                     </form>
                 </DialogContent>

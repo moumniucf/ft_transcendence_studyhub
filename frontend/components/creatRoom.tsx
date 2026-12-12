@@ -133,7 +133,7 @@ export default function CreateRoom() {
                         </SelectContent>
                     </Select>
                     <div className="flex justify-center">
-                        <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || !roomName.trim() || !category} type="submit">Create Room</Button>
+                        <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || roomName.trim().length < 3 || !category} type="submit">Create Room</Button>
                     </div>
                 </form>
             </DialogContent>

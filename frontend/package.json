@@ -17,6 +17,7 @@
     "@mantine/hooks": "^9.8.2",
     "@mantine/utils": "^6.0.22",
     "@tiptap/extension-character-count": "3.35.2",
+    "class-validator": "^0.15.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",

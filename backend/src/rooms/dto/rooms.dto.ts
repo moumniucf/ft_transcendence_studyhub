@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsString, IsNotEmpty, IsOptional, Length, IsIn, Matches } from "class-validator";
+import { IsString, IsNotEmpty, IsOptional, Length, IsIn, Matches, MaxLength } from "class-validator";
 
 
 export const CATEGORIES = [
@@ -30,6 +30,7 @@ export class UpdateRoomDto{
 
     @IsString()
     @IsOptional()
+    @MaxLength(80)
     description ?: string;
 }
 
@@ -49,6 +50,7 @@ export class CreatRoomDto{
 
   @IsString()
   @IsOptional()
+  @MaxLength(80)
   description?: string;
 }
 
