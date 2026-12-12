@@ -21,15 +21,14 @@ export default async function MyProfile() {
     if (res.error.code === ErrorCode.NOT_FOUND) redirect("/logout");
     else return <ErrorPage />;
   }
-  const totalSeconds = res.data.week.reduce((sum, d) => sum + d.hours, 0);
-  const total = totalSeconds / 3600;
+
   return (
     <div className="flex flex-col gap-4 max-w-4xl mx-auto pb-4">
       <ProfileCard />
       <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StateBox icon={FiBookOpen} title="Rooms" total={res.data.rooms.toString()} />
         <StateBox icon={FiUsers} title="Friends" total={res.data.friends.toString()} />
-        <StateBox icon={FiClock} title="Hours" total={`${Math.floor(total)}`} />
+        <StateBox icon={FiClock} title="Hours" total={Math.floor(res.data.totalHours / 3600).toString()} />
         <StateBox icon={FiFileText} title="Files" total={res.data.files.toString()} />
       </div>
       <Activities path="activity-logs" />
