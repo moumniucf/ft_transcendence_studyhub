@@ -21,6 +21,17 @@ async function changeAvatar(path: string, method: string, event: ChangeEvent<HTM
 
 	if (!file || !form) return false;
 
+	const allowedTypes = [
+		"image/jpeg",
+		"image/png",
+		"image/webp"
+	];
+
+	if (!allowedTypes.includes(file.type)) {
+		ErrorToaster("Unsupported image format");
+		return false;
+	}
+	
 	if (file.size > limit) {
 		ErrorToaster("Upload failed: avatar exceeds 2 MB");
 		return false;
