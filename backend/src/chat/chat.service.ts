@@ -10,7 +10,7 @@ export class MessagesService
 {
 	constructor (private readonly prisma: PrismaService) { }
 
-
+	
 	async getOrCreateDirectChat(
 		userOneId: string,
 		userTwoId: string
@@ -61,7 +61,7 @@ export class MessagesService
 
 			throw error;
 		}
-	}
+	}	
 
 	async getLastMessagesUsers(
 		currentUserId: string,
@@ -395,23 +395,23 @@ export class MessagesService
 			}
 		});
 
-	return Promise.all(
-		participants.map(async participant => {
-			const readFrom =
-				participant.lastReadAt ?? participant.joinedAt;
+		return Promise.all(
+			participants.map(async participant => {
+				const readFrom =
+					participant.lastReadAt ?? participant.joinedAt;
 
-			return {
-				chatId: participant.chatId,
-				chatType: participant.chat.type,
-				unreadCount: await this.countUnreadMessages(
-					userId,
-					participant.chatId,
-					readFrom
-				)
-			};
-		})
-	);
-}
+				return {
+					chatId: participant.chatId,
+					chatType: participant.chat.type,
+					unreadCount: await this.countUnreadMessages(
+						userId,
+						participant.chatId,
+						readFrom
+					)
+				};
+			})
+		);
+	}
 
 	async markAsRead(
 		userId: string,

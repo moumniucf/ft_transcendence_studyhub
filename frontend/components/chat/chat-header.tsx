@@ -23,7 +23,7 @@ export function HeaderChatWindow({
     return (
             <div className="flex items-center gap-3 h-16
                 px-4 bg-white
-                shadow-sm rounded-t-2xl border-b-gray-200 border-b-2">
+                shadow-sm rounded-t-2xl border-b-gray-200 border-b-2 ">
 
                 <button
                     className="md:hidden shrink-0 p-2
@@ -50,7 +50,7 @@ export function HeaderChatWindow({
 
                 <div className="flex flex-col flex-1 min-w-0">
                     <span className="text-sm font-semibold
-                        text-gray-900 truncate">
+                        text-gray-900 truncate ">
                         <a className='hover:underline' href={`profile/${friend.username}`}>{friend.username}</a>
                     </span>
                 </div>
