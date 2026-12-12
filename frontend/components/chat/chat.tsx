@@ -282,7 +282,6 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 						mergeMessages(prev, [ack.savedMessage])
 					);
 
-
 					updateLastMessage(ack.savedMessage);
 
 				} else {
