@@ -525,3 +525,32 @@ Final module validation is subject to evaluation.
 | Securing real-time communication. | Integrated authentication and conversation-level authorization checks. |
 | Managing message history efficiently. | Implemented cursor-based pagination to retrieve messages incrementally. |
 | Tracking unread messages. | Implemented persistent read-state management and notification updates across the chat interface. |
+
+### `youmoumn` — Developer & PO / Rooms, Dashboard & Community Notes
+
+#### Contributions
+
+**Public Study Rooms System**
+- Designed and implemented the Public Study Rooms module using **React**, **Next.js**, **Tailwind CSS**, and **shadcn/ui**.
+- Built full room lifecycle management allowing users to create, browse, join, and leave public study sessions via REST API integration.
+- Implemented capacity enforcement capping each study room at a strict maximum of **25 active members**.
+- Developed room owner privileges and controls, enabling owners to edit room settings/metadata or permanently delete the room.
+- Built dynamic participant lists, capacity indicators (e.g., `24/25`), and role-based UI controls distinguishing room owners from regular members.
+
+**Dashboard & Community Notes**
+- Developed the main user **Dashboard** interface, providing quick access to active study rooms, user stats, and platform navigation.
+- Implemented complete **CUD** (Create, Update, Delete) operations and UI workflows for **Community Notes**, allowing users to share and manage study resources.
+- Created reusable, responsive UI components with **shadcn/ui** and **Tailwind CSS** to ensure a consistent user experience across desktop and mobile devices.
+
+**Product Ownership & Project Vision**
+- Initiated the core project concept and overall vision for the platform.
+- Collaborated with team members to align individual modules and ensure all core features fit together coherently.
+
+#### Technical Challenges and Solutions
+
+| Challenge | Solution |
+| :--- | :--- |
+| **Concurrent join requests on the last available spot (25/25 capacity)** | Handled race conditions during room joins by pairing backend capacity validation with frontend error handling and automatic UI state refresh, ensuring only the first request succeeds while the second displays immediate feedback that the room is full. |
+| **Preventing orphaned rooms when the sole owner tries to leave** | Enforced role-based exit rules in both UI and API logic: disabled/restricted the standard "Leave Room" action for the last remaining owner, requiring them to explicitly delete the room instead. |
+| **Keeping room state and member counts accurate after user actions** | Implemented clean state management and API data revalidation after every join, leave, edit, or delete request so participant lists, capacity badges, and owner controls stay up to date. |
+| **Maintaining UI consistency across Dashboard, Rooms, and Notes** | Built a modular component architecture using **shadcn/ui** primitives and standardized validation and error-handling patterns across all forms and CUD modals. |
