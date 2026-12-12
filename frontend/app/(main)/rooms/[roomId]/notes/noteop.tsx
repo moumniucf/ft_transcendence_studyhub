@@ -18,7 +18,6 @@ function DeleteNote({ roomId, noteId }: { roomId: string, noteId: string }) {
         e.stopPropagation();
         let response
         try {
-            // response = await API<any>(`notes/${roomId}/community/fa68307b-8c35-4ddb-b064-befdc256b8fa`, "DELETE");
             response = await API<any>(`notes/${roomId}/community/${noteId}`, "DELETE");
             if (!response.ok) {
                 console.log(response);
