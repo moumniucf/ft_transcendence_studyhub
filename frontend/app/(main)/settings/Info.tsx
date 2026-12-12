@@ -10,6 +10,7 @@ import { ErrorCode, Message, User } from "@/lib/types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { Loading } from "@/components/loading";
+import { isEmail } from "class-validator";
 
 async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLFormElement>, { refresh }: { refresh: () => void }) {
 	event.preventDefault();
@@ -19,6 +20,11 @@ async function updateInfo(path: string, method: string, event: SubmitEvent<HTMLF
 		username: formData.get("username"),
 		email: formData.get("email"),
 		bio: formData.get("bio"),
+	}
+	if (body.email && !isEmail(body.email))
+	{
+		ErrorToaster("Email is not valid")
+		return false;
 	}
 	let res;
 	try {
@@ -67,11 +73,12 @@ export function Info({ user, router }: { user: User, router: AppRouterInstance }
 				className="flex flex-col items-end gap-6 w-full"
 			>
 				<Field defaultValue={`${user.fullname}`} lable="Full Name" name="fullname" type="text" minLength={2} maxLength={100} />
-				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" minLength={3} maxLength={50} />
+				<Field defaultValue={`${user.username}`} lable="Username" name="username" type="text" minLength={3} maxLength={50}  pattern="[a-zA-Z0-9_]+" />
 				<Field defaultValue={`${user.email}`} lable="Email Address" name="email" type="email" maxLength={254} />
 				<div className="w-full">
 					<p className="text-sm font-medium mb-1.5 text-gray-700">Bio</p>
 					<textarea
+						required
 						name="bio"
 						defaultValue={user.bio}
 						maxLength={254}
