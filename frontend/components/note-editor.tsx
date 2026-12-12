@@ -14,6 +14,7 @@ export default function NoteEditor({
   initialContent,
   editable = false,
   state = "save",
+  fill = false,
   head,
   onChange
 }: {
@@ -22,6 +23,7 @@ export default function NoteEditor({
   editable?: boolean,
   state?: string,
   head?: string,
+  fill?: boolean;
   onChange?: (id: string) => void;
 }) {
   const latestContent = useRef<PartialBlock[]>(initialContent);
@@ -107,7 +109,7 @@ export default function NoteEditor({
 
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-lg border border-gray-300 p-2">
+      <div className={`${fill ? "flex-1 min-h-0" : "shrink-0"} flex flex-col gap-2 rounded-lg border border-gray-300 p-2`}>
         {head && <span className="text-sm text-gray-500">{head}</span>}
         {action &&
           <button
@@ -116,7 +118,7 @@ export default function NoteEditor({
             {action.label}
           </button>
         }
-        <div className="flex-1 bg-white border border-gray-200 rounded-md">
+        <div className={`${fill ? "flex-1 min-h-0" : ""} bg-white border border-gray-200 rounded-md min-h-0`}>
           <Editor
             key={resetKey}
             initialContent={latestContent.current}

@@ -19,7 +19,7 @@ export default function NotesTabs(
   const tab = searchParams.get("tab");
   const active = tab === "community" ? "community" : "room"
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 h-full min-h-0">
       <div className="flex flex-row items-center justify-between gap-2 sm:gap-4">
 
         <div className="flex h-10 sm:h-11 w-fit items-center gap-1 bg-gray-200 p-1 rounded-lg">
@@ -53,6 +53,7 @@ export default function NotesTabs(
           noteId={note.id}
           initialContent={note.content}
           state="static"
+          fill
         />
       )}
 
@@ -64,7 +65,6 @@ export default function NotesTabs(
           roomId={roomId}
         />
       )}
-
 
     </div>
   );
