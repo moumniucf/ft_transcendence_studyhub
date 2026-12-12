@@ -300,9 +300,10 @@ export class NotesService {
     data: UpdateCommunityNoteDto,
   ) {
 
-    await this.blocknote.validate(data.content);
+    if (data.content)
+      await this.blocknote.validate(data.content);
 
-    await this.prisma.communityNote.update({
+    const result = await this.prisma.communityNote.updateMany({
       where: {
         id: communityNoteId,
         roomId,
@@ -313,6 +314,9 @@ export class NotesService {
       },
       data: data,
     });
+
+    if (result.count === 0)
+      throw new ForbiddenException('Community note not found or not editable');
 
     return { message: "Community Note Updated successfully" };
   }

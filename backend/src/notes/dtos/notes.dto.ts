@@ -88,18 +88,18 @@ export class UpdateCommunityNoteDto {
   @IsOptional()
   @MinLength(3)
   @MaxLength(50)
-  title: string;
+  title?: string;
 
   @ApiPropertyOptional({ example: 'A quick summary of the study plan' })
   @IsString()
   @IsOptional()
   @MinLength(3)
   @MaxLength(255)
-  description: string;
+  description?: string;
 
-  @ApiPropertyOptional({ example: "[]" })
+  @ApiPropertyOptional({ example: "[{...}]" })
   @IsArray()
   @ArrayNotEmpty()
   @IsOptional()
-  content: Prisma.InputJsonValue;
+  content?: Prisma.InputJsonValue;
 }

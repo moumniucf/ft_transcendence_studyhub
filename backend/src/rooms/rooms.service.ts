@@ -139,12 +139,12 @@ export class CreatRoomService {
 			throw new BadRequestException({
 				code: "invalid_queries",
 				message: "Validation failed (must be greater than 0)",
-			}); //!
+			});
 		if (typeof q !== "string")
 			throw new BadRequestException({
 				code: "invalid_queries",
 				message: "Search query must be a string",
-			}); //!
+			});
 		const n = 6;
 		q = q
 			.replaceAll("\\", "\\\\")
