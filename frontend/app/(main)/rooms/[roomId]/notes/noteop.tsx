@@ -132,7 +132,7 @@ function UpdateNote({ roomId, note }: { roomId: string, note: any }) {
                             ]} editable={true} onChange={(blocks) => {setContent(blocks); setContentChanged(true)}} />
                         </div>
                         <div className="flex justify-center">
-                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit" disabled={IsLoading || !noteName.trim() || !description.trim()} >Update</Button>
+                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" type="submit" disabled={IsLoading || noteName.trim().length < 3 || !description.trim()} >Update</Button>
                         </div>
                     </form>
                 </DialogContent>
@@ -212,7 +212,7 @@ function CreatNote({ roomId }: { roomId: string }) {
                             ]} editable={true} onChange={(blocks) => { setContent(blocks) }} />
                         </div>
                         <div className="flex justify-center">
-                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || !NoteName.trim() || !hasContent || !description.trim()} type="submit">{IsLoading ? "Create Note..." : "Create Note"}</Button>
+                            <Button className="w-60 bg-(--specific-color) hover:bg-(--hover-color) text-white" disabled={IsLoading || NoteName.trim().length < 3 || !hasContent || !description.trim()} type="submit">{IsLoading ? "Create Note..." : "Create Note"}</Button>
                         </div>
                     </form>
                 </DialogContent>
