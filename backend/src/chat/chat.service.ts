@@ -397,23 +397,23 @@ export class MessagesService
 			}
 		});
 
-	return Promise.all(
-		participants.map(async participant => {
-			const readFrom =
-				participant.lastReadAt ?? participant.joinedAt;
+		return Promise.all(
+			participants.map(async participant => {
+				const readFrom =
+					participant.lastReadAt ?? participant.joinedAt;
 
-			return {
-				chatId: participant.chatId,
-				chatType: participant.chat.type,
-				unreadCount: await this.countUnreadMessages(
-					userId,
-					participant.chatId,
-					readFrom
-				)
-			};
-		})
-	);
-}
+				return {
+					chatId: participant.chatId,
+					chatType: participant.chat.type,
+					unreadCount: await this.countUnreadMessages(
+						userId,
+						participant.chatId,
+						readFrom
+					)
+				};
+			})
+		);
+	}
 
 	async markAsRead(
 		userId: string,

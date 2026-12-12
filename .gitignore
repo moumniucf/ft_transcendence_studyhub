@@ -4,3 +4,4 @@ tmp
 .vscode
 *.tmp
 setup.sh
+/node_modules

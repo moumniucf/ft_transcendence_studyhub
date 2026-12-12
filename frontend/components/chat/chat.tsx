@@ -1,16 +1,14 @@
 'use client'
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHAT_EVENTS, MessageDto, SendMessagePayload, MessageResponse, SimpleMessageDto } from "./types.chat";
 import { HeaderChatWindow } from "./chat-header";
 import { ChatWindow } from "./chat-window";
 import { InputChat } from "./chat-input";
 import { API } from "@/lib/getAPI";
 import { toast } from "sonner";
-import { CurrentUserContext } from "@/lib/auth-provider";
 import { ErrorToaster } from "../Toasts";
 import { useSocket } from "@/hooks/use-socket";
-import { SocketContext } from "@/app/(main)/chat/contexts/socket-context";
 import { useFriends } from "@/hooks/use-friends";
 import { UserInfoSearch } from "@/lib/types";
 import { ChatEmptyState } from "./chat-empty";
