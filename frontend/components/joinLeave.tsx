@@ -5,7 +5,6 @@ import { ErrorToaster, SuccessToaster } from './Toasts';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { useRouter } from 'next/navigation';
 import { useSocket } from '@/hooks/use-socket';
-import { SocketContext } from '@/app/(main)/chat/contexts/socket-context';
 import { CHAT_EVENTS } from './chat/types.chat';
 
 

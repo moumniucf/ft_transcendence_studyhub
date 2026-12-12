@@ -29,26 +29,13 @@ export default async function Layout({ children }: { children: React.ReactNode }
     return <ErrorPage />;
   }
 
-  type FileStats = {
-    totalSize: number;
-  };
-  let totalSize: number | null = null;
-  try {
-    const stats = await API<FileStats>("files/stats", 'GET');
-    if (stats.ok)
-      totalSize = stats.data.totalSize;
-  } catch (error) {
-    if (isRedirectError(error))
-      throw error;
-  }
-
   return (
     <CurrentUserProvider user={res.data}>
       <SocketProvider>
         <FriendsProvider>
           <NotificationProvider>
             <FriendReqProvider initialValue={res.data.hasNotification}>
-              <DashboardLayout totalSize={totalSize}>
+              <DashboardLayout>
                 {children}
               </DashboardLayout>
             </FriendReqProvider>

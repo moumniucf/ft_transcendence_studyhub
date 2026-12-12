@@ -49,7 +49,7 @@ export class FilesController {
     @UseInterceptors(FileInterceptor('file', {
         storage: diskStorage({
             destination: './upload',
-            filename: (_req, file, callBackFun) => {
+            filename: (_req, _file, callBackFun) => {
                 callBackFun(null, randomUUID())
             }
         }),

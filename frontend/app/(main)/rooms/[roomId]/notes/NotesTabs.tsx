@@ -2,7 +2,6 @@
 
 import NoteEditor from "@/components/note-editor";
 import { CommunityNotesResponse, Note } from "@/lib/types";
-import { useState } from "react";
 import CommunityNotes from "./CommunityNotes";
 import { CreatNote } from "./noteop";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -21,12 +20,12 @@ export default function NotesTabs(
   const active = tab === "community" ? "community" : "room"
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-center justify-between gap-4">
+      <div className="flex flex-row items-center justify-between gap-2 sm:gap-4">
 
-        <div className="flex w-fit gap-1 bg-gray-200 p-1 rounded-lg">
+        <div className="flex h-10 sm:h-11 w-fit items-center gap-1 bg-gray-200 p-1 rounded-lg">
 
           <button
-            className={`px-4 py-2 text-sm font-medium rounded-md cursor-pointer
+            className={`h-full px-2.5 sm:px-4 text-xs sm:text-sm font-medium rounded-md cursor-pointer whitespace-nowrap
               ${active === "room"
                 ? "bg-indigo-500 text-white"
                 : "text-gray-600 hover:bg-gray-300"}
@@ -36,7 +35,7 @@ export default function NotesTabs(
           </button>
 
           <button
-            className={`px-4 py-2 text-sm font-medium rounded-md cursor-pointer
+            className={`h-full px-2.5 sm:px-4 text-xs sm:text-sm font-medium rounded-md cursor-pointer whitespace-nowrap
               ${active === "community"
                 ? "bg-indigo-500 text-white"
                 : "text-gray-600 hover:bg-gray-300"}
@@ -45,10 +44,8 @@ export default function NotesTabs(
             Community Notes
           </button>
         </div>
-        <CreatNote roomId={roomId} />
+        {active === "community" && <CreatNote roomId={roomId} />}
       </div>
-
-
 
       {active === "room" && note && (
 

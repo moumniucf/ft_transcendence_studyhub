@@ -3,9 +3,9 @@ import { ConnectedSocket,
 	SubscribeMessage,
 	WebSocketGateway,
 	WebSocketServer,
-	Ack, 
-	OnGatewayInit, 
-	OnGatewayConnection, 
+	Ack,
+	OnGatewayInit,
+	OnGatewayConnection,
 	OnGatewayDisconnect,
 	} from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
@@ -183,7 +183,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 				if (this.statusService.activeUsers.get(userId)?.size === 1)
 				{
 					const leftedAt = new Date();
-					
+
 					this.statusService.activeUsers.delete(userId);
 					this.server.emit(CHAT_EVENTS.PRESENCE_UPDATE, {
 						userId: userId,
@@ -202,7 +202,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 					}
 				}
 				else
-				{	
+				{
 					this.statusService.activeUsers.get(userId)?.delete(client.id);
 					if (connectedAt !== undefined)
 					{
@@ -223,7 +223,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
 	handleStatusUsers(client: ISocket)
 	{
-		
+
 		if (this.statusService.activeUsers.has(client.data.userId))
 		{
 			this.statusService.activeUsers.get(client.data.userId)?.add(client.id);
@@ -241,7 +241,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 	async handleConnection(client: ISocket): Promise<void> {
-	
+
 		try {
 
 			const chatIds = await this.creatRoomService.getUserJoinedChatIds(client.data.userId);
@@ -430,7 +430,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 						);
 					}
 				}
-				
+
 
 				await this.notifyUnreadUpdate(
 					createChat.friendId,
@@ -641,4 +641,3 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 	}
 
 }
-

@@ -160,20 +160,6 @@ model CommunityNote {
   room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
 }
 
-
-
-
-model Category {
-  id      Int    @id @default(autoincrement())
-  name    String
-  nameKey String
-  userId  String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  files   File[]
-
-  @@unique([userId, nameKey])
-}
-
 model RoomFile {
   id         String   @id @default(uuid())
   name       String
@@ -188,6 +174,17 @@ model RoomFile {
   mimeType   String
 
   @@index([roomId])
+}
+
+model Category {
+  id      Int    @id @default(autoincrement())
+  name    String
+  nameKey String
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files   File[]
+
+  @@unique([userId, nameKey])
 }
 
 model File {

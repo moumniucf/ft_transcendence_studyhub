@@ -488,16 +488,5 @@ export class MessagesService
 			},
 		});
 	}
-	
+
 }
-
-
-
-
-
-
-
-
-
-
-

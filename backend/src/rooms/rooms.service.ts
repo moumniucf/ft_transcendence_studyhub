@@ -11,7 +11,6 @@ import { FilesService } from "../files/files.service.js";
 import { UpdateRoomDto } from "./dto/rooms.dto.js";
 import { EditsPaginationDto } from "../notes/dtos/notes.dto.js";
 import { ActivityLogsService } from "../activityLogs/activityLogs.service.js";
-import { Prisma } from "../generated/prisma/client.js";
 
 
 @Injectable()
@@ -76,9 +75,9 @@ export class CreatRoomService {
 
 	async joinRoom(roomId: string, userId: string) {
 		try
-		{	
+		{
 			return await this.prisma.$transaction(async tx => {
-				const memberSelect = 
+				const memberSelect =
 				{
 					userId: true,
 					isJoined: true,
@@ -100,7 +99,7 @@ export class CreatRoomService {
 						message: "Room Is Full",
 						code: "ROOM_IS_FULL",
 					});
-				
+
 				const data = await tx.members.create({
 					data: {
 						roomId,
@@ -122,7 +121,7 @@ export class CreatRoomService {
 				);
 				return data;
 			}, {isolationLevel: "Serializable"})
-			
+
 		}
 		catch(error)
 		{

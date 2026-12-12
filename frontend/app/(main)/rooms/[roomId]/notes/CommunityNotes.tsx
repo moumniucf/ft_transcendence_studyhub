@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useRef } from "react";
-import { FiFileText, FiMoreVertical, FiSearch } from "react-icons/fi";
+import { useState, useRef, useEffect } from "react";
+import { FiFileText, FiSearch, FiX, FiMoreVertical } from "react-icons/fi";
 import { Editor } from "@/components/dynamic-editor";
-import { PartialBlock } from "@blocknote/core";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { CommunityNote } from "@/lib/types";
@@ -11,7 +10,6 @@ import { formatUploadDate } from "@/app/(main)/files/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DeleteNote, UpdateNote } from "./noteop";
 import Button from "@/components/button";
-import { boolean } from "zod";
 
 export default function CommunityNotes({ notes, total, roomId }: { notes: CommunityNote[]; total: number; roomId: string }) {
 
@@ -68,9 +66,19 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
     event.preventDefault();
     changeSearch(search);
   }
+
+
+  useEffect(() => {
+    if (currentPage > (totalPages || 1))
+      changePage(totalPages || 1);
+  }, [currentPage, totalPages, changePage])
+
+  useEffect(() => {
+    setSearch(query)
+  }, [query])
+
   return (
     <div className="flex flex-col gap-4">
-      <p>Community Notes</p>
 
       <form
         onSubmit={handleSearch}
@@ -95,13 +103,13 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
         </button>
       </form>
 
-      <div className="flex gap-2">
+      <div className="flex gap-6 border-b border-gray-200">
         <button
           type="button"
           onClick={() => changeScope(false)}
-          className={`px-4 py-2 rounded-md cursor-pointer ${!isMine
-            ? "bg-indigo-500 text-white"
-            : "bg-gray-100 text-gray-600"
+          className={`pb-2 text-sm font-medium cursor-pointer border-b-2 ${!isMine
+            ? "border-indigo-500 text-indigo-500"
+            : "border-transparent text-gray-500 hover:text-indigo-500"
             }`}
         >
           All Notes
@@ -110,28 +118,47 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
         <button
           type="button"
           onClick={() => changeScope(true)}
-          className={`px-4 py-2 rounded-md cursor-pointer ${isMine
-            ? "bg-indigo-500 text-white"
-            : "bg-gray-100 text-gray-600"
+          className={`pb-2 text-sm font-medium cursor-pointer border-b-2 ${isMine
+            ? "border-indigo-500 text-indigo-500"
+            : "border-transparent text-gray-500 hover:text-indigo-500"
             }`}
         >
           My Notes
         </button>
       </div>
       <dialog
+        onClose={() => setSelectedId(null)}
         ref={dialogRef}
-        className="m-auto w-full max-w-3xl p-4 bg-white rounded-lg backdrop:bg-black/50"
+        className="m-auto w-[95%] max-w-3xl p-4 max-h-[90%] bg-white rounded-lg backdrop:bg-black/50"
       >
-        <h2 className="text-lg font-semibold text-gray-900 border-b border-gray-200 pb-3">
-          {selectedNote?.title}
-        </h2>
+        <div className="flex items-start justify-between gap-3 border-b border-gray-200 pb-3">
+
+          <div className="min-w-0">
+            <h2 className=" text-lg font-semibold text-gray-900 truncate">
+              {selectedNote?.title}
+            </h2>
+            <p className="text-xs text-gray-500 mt-1 break-all">
+              {selectedNote?.owner?.fullname ?? "Deleted user"} · {selectedNote && formatUploadDate(selectedNote.createdAt)}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="close note"
+            className="p-2 rounded-md text-gray-500 hover:bg-gray-100 cursor-pointer"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <FiX size={20} />
+          </button>
+        </div>
         {selectedNote && (
 
-          <Editor
-            key={selectedNote.id}
-            initialContent={selectedNote.content}
-            editable={false}
-          />
+          <div className="overflow-y-scroll max-h-150">
+            <Editor
+              key={selectedNote.id}
+              initialContent={selectedNote.content}
+              editable={false}
+            />
+          </div>
         )}
 
         <button
@@ -158,11 +185,11 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
         >
           <div className="flex items-center justify-between">
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <FiFileText className="text-indigo-500" size={20} />
               <button
                 type="button"
-                className="text-lg font-semibold text-gray-900 cursor-pointer text-left"
+                className="text-lg font-semibold text-gray-900 cursor-pointer text-left truncate"
                 onClick={() => {
                   setSelectedId(note.id)
                   dialogRef.current?.showModal()
@@ -171,11 +198,11 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
                 {note.title}
               </button>
             </div>
-            <div className="">
+            <div >
               {note.canDelete && <>
-              <Popover>
-                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer">⋮</Button>} />
-                  <PopoverContent className="w-50 ring-0! border border-gray-300! bg-white">
+              <Popover >
+                <PopoverTrigger render={<Button className="border-white! text-gray-900! bg-white! cursor-pointer"><FiMoreVertical size={17}/></Button>} />
+                  <PopoverContent align="end" alignOffset={5} className="w-35 ring-0! border border-gray-300! bg-white">
                     <DeleteNote roomId={roomId} noteId={note.id} />
                     {note.canEdit && <UpdateNote roomId={roomId} note={note} />}
                   </PopoverContent>
@@ -184,7 +211,7 @@ export default function CommunityNotes({ notes, total, roomId }: { notes: Commun
             </div>
           </div>
 
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 truncate">
             {note.description}
           </p>
 

@@ -94,7 +94,7 @@ export default function ChatPage() {
 		}
 
 		SetDataFriends();
-	
+
 	}, [setFriends]);
 
 
@@ -123,7 +123,7 @@ export default function ChatPage() {
 		}
 
 	}
-	
+
 	const handleBack = () => {
 		setSelectedFriend(null);
 		setChatId(null);
@@ -131,10 +131,10 @@ export default function ChatPage() {
 
 	return (
 		<div className="flex w-full h-full min-h-0 gap-4">
-			<div className={`w-full overflow-y-auto md:block md:w-[300px] md:rounded-3xl md:border-gray-300 bg-white ${chatId ? "hidden" : "block"}`}>
+			<div className={`w-full overflow-y-auto md:block md:w-[300px] rounded-3xl bg-white ${chatId ? "hidden" : "block"}`}>
 				<FriendsList onSelect={handleSelectFriend} />
 			</div>
-			<div className={` md:rounded-3xl md:border-gray-100 flex-1 min-w-0 min-h-0 md:block ${chatId ? "block" : "hidden"}`}>
+			<div className={`flex-1 min-w-0 min-h-0 md:block ${chatId ? "block" : "hidden"}`}>
 				<Chat
 					key={chatId ?? "empty"}
 					chatId={chatId}

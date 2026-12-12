@@ -7,8 +7,6 @@ import { useSocket } from "@/hooks/use-socket";
 import { CHAT_EVENTS } from "@/components/chat/types.chat";
 
 
-
-
 export function NotificationProvider({children}: {children: React.ReactNode})
 {
 

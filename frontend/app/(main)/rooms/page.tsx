@@ -172,7 +172,7 @@ export default async function Rooms({ searchParams, }: { searchParams: Promise<{
   let response;
 
   try {
-    //response = await API<any>("rooms", "GET");
+    
     response = await API<SearchRoomDto>(`rooms/search?q=${encodeURIComponent(q ?? "")}&page=${pageNum}`, "GET");
   }
   catch (error) {

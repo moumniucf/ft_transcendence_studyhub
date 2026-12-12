@@ -7,16 +7,17 @@ import { Clock } from "lucide-react";
 
 export default function StudyHoursChart({ dashboard }: { dashboard: DashboardDto }) {
   const dailyGoal = 24;
-  const studying = Math.min(Number(dashboard?.studying) || 0, dailyGoal);
+  const rawhour = Number(dashboard?.studying || 0) / 3600;
+  const studying = Math.min(Math.floor(rawhour), dailyGoal);
+  const percentage = Math.min(Math.round((studying / dailyGoal) * 100), 100);
   const remaining = Math.max(dailyGoal - studying, 0);
-  const percentage = Math.round((studying / dailyGoal) * 100);
 
   const pieData =
-    studying === 0 ? [{ name: "Remaining", value: dailyGoal, color: "#f4f4f5" }] : 
-    [
-      { name: "Study hours", value: studying, color: "#615fff" },
-      { name: "Remaining", value: remaining, color: "#f4f4f5" },
-    ];
+    studying === 0 ? [{ name: "Remaining", value: dailyGoal, color: "#f4f4f5" }] :
+      [
+        { name: "Study hours", value: studying, color: "#615fff" },
+        { name: "Remaining", value: remaining, color: "#f4f4f5" },
+      ];
 
   return (
     <Card className="w-full h-full rounded-3xl ring-0! border border-gray-300! shadow-sm bg-white flex flex-col justify-between">
