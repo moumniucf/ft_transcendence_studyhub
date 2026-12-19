@@ -21,30 +21,30 @@ const LIMIT_MESSAGE = 50;
 
 
 function mergeMessages(
-    current: MessageDto[],
-    incoming: MessageDto[]
+	current: MessageDto[],
+	incoming: MessageDto[]
 ): MessageDto[] {
 
-    const merged = new Map<string, MessageDto>();
+	const merged = new Map<string, MessageDto>();
 
-    for (const message of current) {
-        merged.set(message.id, message);
-    }
+	for (const message of current) {
+		merged.set(message.id, message);
+	}
 
-    for (const message of incoming) {
-        merged.set(message.id, message);
-    }
+	for (const message of incoming) {
+		merged.set(message.id, message);
+	}
 
-    return Array.from(merged.values()).sort(
-        (a, b) => {
-            const difference =
-                new Date(a.createdAt).getTime() -
-                new Date(b.createdAt).getTime();
+	return Array.from(merged.values()).sort(
+		(a, b) => {
+			const difference =
+				new Date(a.createdAt).getTime() -
+				new Date(b.createdAt).getTime();
 
-            return difference ||
-                a.id.localeCompare(b.id);
-        }
-    );
+			return difference ||
+				a.id.localeCompare(b.id);
+		}
+	);
 }
 
 
@@ -70,7 +70,7 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 		messagesRef.current = messages;
 	}, [messages]);
 
-
+	
 	useEffect(() => {
 
 		if (!chatId)
@@ -281,7 +281,6 @@ export function Chat({ chatId, friend, handleBack }: { chatId: (string | null), 
 					setMessages(prev =>
 						mergeMessages(prev, [ack.savedMessage])
 					);
-
 
 					updateLastMessage(ack.savedMessage);
 

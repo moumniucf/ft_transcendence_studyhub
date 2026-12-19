@@ -82,6 +82,7 @@
     line-height: 1.4;
     word-wrap: break-word;
     overflow-wrap: anywhere;
+    white-space: break-spaces;
 }
 
 .message-wrapper.own .message-bubble {

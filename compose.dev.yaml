@@ -1,8 +1,4 @@
 services:
-  db:
-    ports:
-      - 127.0.0.1:9090:5432
-
   backend:
     command: sh -c "npx prisma generate && npm run start:dev -- --no-shell"
     environment:

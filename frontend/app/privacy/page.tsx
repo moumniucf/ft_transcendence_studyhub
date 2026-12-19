@@ -129,16 +129,20 @@ export default function PrivacyPolicyPage() {
               6. Activity and study statistics
             </h2>
             <p>
-              StudyHub records actions such as accepting a friend request, creating or joining a
-              room and uploading a personal file. These entries can include a username, room name
-              or filename. You can view recent entries. Administrators and the platform owner can
-              view another user&apos;s recent activity. Other ordinary accounts do not have that
-              activity view.
+              StudyHub records certain activities, including accepting friend requests,
+              creating or joining rooms, and uploading personal files. These records may
+              include usernames, room names or filenames.
             </p>
             <p className="mt-2">
-              The dashboard estimates study time from how long your account stays connected. An
-              idle connection can count. It displays daily and weekly figures, cumulative hours
-              and counts of personal files, friends and rooms you own.
+              Users can view their own recent activity. Administrators and the platform
+              owner can also view other users&apos; recent activity. Regular users cannot
+              access this information about other accounts.
+            </p>
+            <p className="mt-2">
+              StudyHub estimates study time based on how long your account remains
+              connected, including periods of inactivity. Your dashboard displays daily
+              and weekly study statistics, total study hours, and the number of personal
+              files, friends and rooms you own.
             </p>
           </section>
 
@@ -175,30 +179,36 @@ export default function PrivacyPolicyPage() {
 
           <section>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              8. Your choices and deletion
+              8. Leaving and deleting content
             </h2>
             <p>
-              You can edit your profile, reset your avatar, manage personal files, remove a
-              friendship or leave a room. Leaving a room does not erase contributions there.
-              Deleting a room removes its records, including its notes, membership and room
-              conversation, and triggers cleanup of uploaded room files.
+              Users and administrators can delete their own accounts through Settings.
+              The platform-owner account is protected from deletion. Account deletion
+              also removes rooms the account still owns. Contributions to other rooms,
+              including shared files, Community Notes and text incorporated into
+              official notes, may remain.
             </p>
             <p className="mt-2">
-              From Settings, a user or administrator can delete their own account. The
-              platform-owner account is protected. Account deletion removes the profile, personal
-              file records, categories, memberships, social links, dashboard and associated
-              activity entries, authored proposals and messages sent by that account. It also
-              removes rooms the account still owns. The service attempts to remove the associated
-              personal files, owned-room uploads and custom avatar from disk.
+              Removing a friendship does not delete the existing direct conversation,
+              and leaving a room does not delete previously sent messages. Individual
+              chat messages cannot be edited or manually deleted by users.
             </p>
             <p className="mt-2">
-              Room files and Community Notes you contributed to someone else&apos;s surviving room
-              can remain with their author or uploader link cleared. Text already incorporated
-              into an official note, other participants&apos; messages, chat identifiers,
-              references to you in other people&apos;s records and copies they saved can remain.
-              Removing a database record and cleaning up files are separate steps. Logs, backups
-              if present and files left by cleanup failures may outlast deletion. StudyHub does
-              not specify a common expiry date for all stored content.
+              When one participant&apos;s account is deleted, their sent messages are
+              removed, while the direct conversation and messages sent by the remaining
+              participant may be retained. When both participants&apos; accounts are
+              deleted, the conversation and its remaining associated records are
+              permanently removed from the active database.
+            </p>
+            <p className="mt-2">
+              Room owners can delete their rooms together with their shared content,
+              including conversations and messages. Consider removing your own removable
+              materials while you still have access to the room.
+            </p>
+            <p className="mt-2">
+              The StudyHub Privacy Policy explains what happens to account records,
+              messages, uploads, retained copies and other information that may
+              remain after deletion.
             </p>
           </section>
 

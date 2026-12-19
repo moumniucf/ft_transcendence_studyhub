@@ -8,6 +8,7 @@ import { formatMessageTime } from "./HelperFunction";
 import { GetAvatarPath } from "@/lib/getAvatarPath";
 
 function OwnMsg({ message }: { message: MessageDto }) {
+
 	return (
 		<div className="message-wrapper own ">
 
