@@ -28,10 +28,10 @@ export class UpdateRoomDto{
 		message: `Category must be one of: ${CATEGORIES.join(", ")}`,})
 		category ?: string;
 
-		@IsString()
-		@IsOptional()
-		@MaxLength(80)
-		description ?: string;
+    @IsString()
+    @IsOptional()
+    @MaxLength(80)
+    description ?: string;
 }
 
 export class CreatRoomDto{
@@ -48,10 +48,10 @@ export class CreatRoomDto{
 	})
 	category: string;
 
-	@IsString()
-	@IsOptional()
-	@MaxLength(80)
-	description?: string;
+  @IsString()
+  @IsOptional()
+  @MaxLength(80)
+  description?: string;
 }
 
 export class Member {
